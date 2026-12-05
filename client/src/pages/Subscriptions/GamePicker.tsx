@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Clock, Heart, Info, Star, UsersThree } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useAuth } from '../../context/AuthContext'
+import { errorMessage } from '../../lib/api'
 import type { SubscriptionCatalog, SubscriptionCatalogGame } from '../../lib/types'
 
 export interface StaticGame {
@@ -26,17 +28,21 @@ export const TIER_COLORS: Record<'A' | 'B' | 'C', string> = {
 
 /* ── خطوة ١: اختيار الألعاب ── */
 export function StepGames({
-  plan, selectedGames, catalog, catalogLoading, onToggle, footer,
+  plan, selectedGames, catalog, catalogLoading, catalogError, onRetry, onToggle, footer,
 }: {
   plan: { gamesPerWeek: number; maxC: number }
   selectedGames: Record<'A' | 'B' | 'C', number[]>
   catalog: SubscriptionCatalog | null
   catalogLoading: boolean
+  /** خطأ تحميل الكتالوج (لو في) وزر إعادة المحاولة */
+  catalogError?: unknown
+  onRetry?: () => void
   onToggle: (tier: 'A' | 'B' | 'C', id: number) => void
   /** أزرار آخر الخطوة (رجوع / التالي) */
   footer: ReactNode
 }) {
   const { t } = usePreferences()
+  const { user } = useAuth()
   const totalSelected = Object.values(selectedGames).flat().length
   const totalRequired = plan.gamesPerWeek
   /* فئة C بتختفي إذا الباقة ما فيها ولا لعبة C */
@@ -74,17 +80,32 @@ export function StepGames({
         </p>
       )}
 
-      {/* الكتالوج بدو تسجيل دخول (401 للزائر): منطلب الدخول بدل ما نعرض ألعاب وهمية */}
-      {!catalogLoading && !catalog && (
-        <p className="subs-loading-note" style={{ textAlign: 'center', padding: '2rem 0' }}>
-          <Info size={14} />{' '}
-          {t('سجّل دخول لتشوف الألعاب المتاحة لاشتراكك وتختار منها.', 'Log in to see the games available for your subscription.')}{' '}
-          <Link to="/login?next=/subscriptions">{t('تسجيل الدخول', 'Log in')}</Link>
-        </p>
+      {/* الكتالوج بدو تسجيل دخول: للزائر زر دخول، ولمسجّل الدخول رسالة الخطأ الحقيقية وزر إعادة المحاولة */}
+      {!catalogLoading && !catalog && !user && (
+        <div className="subs-catalog-gate">
+          <p>{t('سجّل دخول لتشوف الألعاب المتاحة لاشتراكك وتختار منها.', 'Log in to see the games available for your subscription.')}</p>
+          <Link className="subs-btn-primary" to={`/login?next=${encodeURIComponent(window.location.pathname)}`}>
+            {t('تسجيل الدخول', 'Log in')}
+          </Link>
+        </div>
+      )}
+      {!catalogLoading && !catalog && user && (
+        <div className="subs-catalog-gate">
+          <p>
+            {catalogError
+              ? t('ما قدرنا نحمّل الألعاب: ', "Couldn't load the games: ") + errorMessage(catalogError)
+              : t('ما قدرنا نحمّل الألعاب.', "Couldn't load the games.")}
+          </p>
+          {onRetry && (
+            <button type="button" className="subs-btn-primary" onClick={onRetry}>
+              {t('إعادة المحاولة', 'Try again')}
+            </button>
+          )}
+        </div>
       )}
 
       {/* قسم كل فئة */}
-      {tiers.map((tier) => {
+      {catalog && tiers.map((tier) => {
         /* الألعاب الحقيقية بس؛ بلا كتالوج ما منعرض شي */
         const games: SubscriptionCatalogGame[] = catalog ? catalog[tier] : []
         const chosen = selectedGames[tier].length

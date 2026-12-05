@@ -135,6 +135,8 @@ function Finalize({ sub }: { sub: Subscription }) {
           setWeeks={setWeeks}
           catalog={catalog.data ?? null}
           catalogLoading={catalog.loading}
+          catalogError={catalog.error}
+          onRetry={catalog.reload}
           backLabel={t('رجوع لاشتراكاتي', 'Back to my subscriptions')}
           onBack={() => navigate('/account?tab=subscriptions')}
           doneLabel={t('التالي: موعد التوصيل', 'Next: delivery')}
@@ -226,6 +228,8 @@ function EditActive({ sub }: { sub: Subscription }) {
       setWeeks={setWeeks}
       catalog={catalog.data ?? null}
       catalogLoading={catalog.loading}
+          catalogError={catalog.error}
+          onRetry={catalog.reload}
       backLabel={t('رجوع لاشتراكاتي', 'Back to my subscriptions')}
       onBack={() => navigate('/account?tab=subscriptions')}
       doneLabel={t('تم', 'Done')}

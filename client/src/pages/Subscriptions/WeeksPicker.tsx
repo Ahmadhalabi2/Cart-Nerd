@@ -10,7 +10,7 @@ import { StepGames } from './GamePicker'
  * بيستعمله الـ wizard قبل الطلب، وصفحة تثبيت الألعاب بعد موافقة الإدارة.
  */
 export function WeeksPicker({
-  quota, weeks, setWeeks, catalog, catalogLoading,
+  quota, weeks, setWeeks, catalog, catalogLoading, catalogError, onRetry,
   backLabel, onBack, doneLabel, onDone, doneDisabled, weekExtra, lockedWeeks,
 }: {
   quota: { gamesPerWeek: number; maxC: number }
@@ -18,6 +18,8 @@ export function WeeksPicker({
   setWeeks: (w: WeekPick[]) => void
   catalog: SubscriptionCatalog | null
   catalogLoading: boolean
+  catalogError?: unknown
+  onRetry?: () => void
   backLabel: string
   onBack: () => void
   doneLabel: string
@@ -80,6 +82,8 @@ export function WeeksPicker({
           selectedGames={weeks[active]}
           catalog={catalog}
           catalogLoading={catalogLoading}
+          catalogError={catalogError}
+          onRetry={onRetry}
           onToggle={(tier, id) => {
             if (locked) return
             setWeeks(weeks.map((w, i) => (i === active ? toggleInWeek(w, tier, id, quota) : w)))

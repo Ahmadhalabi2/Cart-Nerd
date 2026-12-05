@@ -197,7 +197,7 @@ export function AccountSubscriptions() {
             const [ar, en, tone] = SUB_STATUS_LABELS[s.status] ?? [s.status, s.status, 'neutral']
             const cancellable = ['PENDING', 'APPROVED', 'ACTIVE'].includes(s.status)
             return (
-              <li key={s.id} className="acc-box">
+              <li key={s.id} className="acc-box acc-sub">
                 <div className="acc-address">
                   <div>
                     <b>

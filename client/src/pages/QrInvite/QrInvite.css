@@ -1,0 +1,506 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   /qr-invite: صفحة QR البوستر. مصممة للموبايل (375)، وعلى الشاشات الكبيرة
+   عمود بالنص. الألوان كلها tokens من variables.css.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.qr-page {
+  --wm-fill: var(--text);   /* الليلي: حروف بيضا */
+  --wm-line: var(--purple); /* وإطار بنفسجي متل اللوغو */
+  --wm-gold: var(--gold);
+  width: min(480px, 100%);
+  margin-inline: auto;
+  padding-bottom: var(--space-8);
+  overflow-x: clip;
+}
+
+[data-theme='light'] .qr-page {
+  --wm-fill: var(--purple); /* النهاري: حروف بنفسجية */
+  --wm-line: var(--surface); /* وإطار أبيض متل لوغو النهاري */
+}
+
+/* ── كريم + الفقاعة ── */
+.qr-hero {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+}
+
+.qr-hero::before {
+  content: '';
+  position: absolute;
+  inset: -40px -30px auto auto;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow-c), transparent);
+  opacity: var(--decor-opacity);
+}
+
+.qr-kareem {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: -44px;
+  height: 252px;
+  width: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+}
+
+[dir='ltr'] .qr-kareem {
+  transform: scaleX(-1);
+}
+
+.qr-bubble {
+  position: absolute;
+  top: 40px;
+  inset-inline-start: var(--space-4);
+  width: 206px;
+  padding: 14px 16px 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* الذيل باتجاه كريم */
+.qr-bubble::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  inset-inline-end: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface-2);
+  transform: rotate(45deg);
+}
+
+[dir='rtl'] .qr-bubble::after {
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+[dir='ltr'] .qr-bubble::after {
+  border-top: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-strong);
+}
+
+.qr-bubble b {
+  display: block;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.qr-bubble span {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+/* ── العنوان والسطر ── */
+.qr-copy {
+  padding-inline: var(--space-4);
+}
+
+.qr-copy h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 41px;
+  line-height: 1.12;
+  font-weight: var(--fw-black);
+  color: var(--accent-text);
+}
+
+.qr-copy p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ── «كرت ونرد» بشكل اللوغو ──
+   نص حقيقي (بيتقرا وبينسخ وقارئ الشاشة بيقول «كرت ونرد» مرة وحدة)، وفوقه علامات اللوغو:
+   .qr-wm-line إطار بـ text-shadow من 32 خطوة (‎-webkit-text-stroke بيترك فراغات عند وصلات الحروف العربية)،
+   «و» ذهبية، دائرتين ذهبيات فوق نقطتي «ت»، ونجمة ذهبية مكان نقطة «ن» (النقطة مقصوصة من النص والإطار).
+   كل المواقع بالـ em مقاسة لـ Zain Black «كرت ونرد» بمسافة عادية جوّا سطر ارتفاعه 1.12em،
+   فلا تغيّر الكلمة ولا الخط ولا line-height. العلامات بتطلع بس بعد ما يحمل الخط (.is-ready). */
+.qr-wm {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.12;
+}
+
+.qr-wm-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  color: var(--wm-line);
+  text-shadow:
+    0.085em 0.000em 0 var(--wm-line), 0.083em 0.017em 0 var(--wm-line), 0.079em 0.033em 0 var(--wm-line),
+    0.071em 0.047em 0 var(--wm-line), 0.060em 0.060em 0 var(--wm-line), 0.047em 0.071em 0 var(--wm-line),
+    0.033em 0.079em 0 var(--wm-line), 0.017em 0.083em 0 var(--wm-line), 0.000em 0.085em 0 var(--wm-line),
+    -0.017em 0.083em 0 var(--wm-line), -0.033em 0.079em 0 var(--wm-line), -0.047em 0.071em 0 var(--wm-line),
+    -0.060em 0.060em 0 var(--wm-line), -0.071em 0.047em 0 var(--wm-line), -0.079em 0.033em 0 var(--wm-line),
+    -0.083em 0.017em 0 var(--wm-line), -0.085em 0.000em 0 var(--wm-line), -0.083em -0.017em 0 var(--wm-line),
+    -0.079em -0.033em 0 var(--wm-line), -0.071em -0.047em 0 var(--wm-line), -0.060em -0.060em 0 var(--wm-line),
+    -0.047em -0.071em 0 var(--wm-line), -0.033em -0.079em 0 var(--wm-line), -0.017em -0.083em 0 var(--wm-line),
+    0.000em -0.085em 0 var(--wm-line), 0.017em -0.083em 0 var(--wm-line), 0.033em -0.079em 0 var(--wm-line),
+    0.047em -0.071em 0 var(--wm-line), 0.060em -0.060em 0 var(--wm-line), 0.071em -0.047em 0 var(--wm-line),
+    0.079em -0.033em 0 var(--wm-line), 0.083em -0.017em 0 var(--wm-line);
+}
+
+.qr-wm-fill {
+  color: var(--wm-fill);
+}
+
+.qr-wm-g {
+  color: var(--wm-gold);
+}
+
+.qr-wm-tdots,
+.qr-wm-star {
+  display: none;
+}
+
+/* نقطتي «ت»: مراكزهن 2.410/.267 و 2.582/.267em */
+.qr-wm-ar.is-ready .qr-wm-tdots {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: calc(2.410em - 0.095em);
+  top: calc(0.267em - 0.095em);
+  width: 0.362em;
+  height: 0.19em;
+  fill: var(--wm-gold);
+}
+
+/* نقطة «ن» (مركزها 1.134/.196em) مقصوصة: فتحة بالـ clip-path بين x ‎.97–1.30em فوق ‎.31em (النص) / ‎.30em (الإطار).
+   سن «ن» بيبلّش من ‎.344em، فالحروف بتضل كاملة. */
+.qr-wm-ar.is-ready .qr-wm-fill {
+  display: inline-block;
+  clip-path: polygon(-1em -1em, 0.97em -1em, 0.97em 0.31em, 1.30em 0.31em, 1.30em -1em, 6em -1em, 6em 3em, -1em 3em);
+}
+
+.qr-wm-ar.is-ready .qr-wm-line {
+  clip-path: polygon(-1em -1em, 0.97em -1em, 0.97em 0.30em, 1.30em 0.30em, 1.30em -1em, 6em -1em, 6em 3em, -1em 3em);
+}
+
+/* النجمة مكان النقطة، بنفس إطار الحروف (stroke 10 من مربع 20 = ‎.085em، تحت الذهبي) */
+.qr-wm-ar.is-ready .qr-wm-star {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  left: calc(1.134em - 0.17em);
+  top: calc(0.196em - 0.17em);
+  width: 0.34em;
+  height: 0.34em;
+  overflow: visible;
+  fill: var(--wm-gold);
+  stroke: var(--wm-line);
+  stroke-width: 10;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* ── الأزرار ── */
+.qr-actions {
+  display: grid;
+  gap: 14px;
+  padding: var(--space-5) var(--space-4) 0;
+}
+
+.qr-quiz {
+  display: flex;
+  width: 100%;
+  min-height: 78px;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 14px;
+  text-align: start;
+}
+
+.qr-quiz-ic {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--on-gold) 10%, transparent);
+}
+
+.qr-quiz-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.qr-quiz-t1 {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: var(--fw-heavy);
+}
+
+.qr-quiz-t2 {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: var(--fw-bold);
+  opacity: 0.8;
+}
+
+.qr-browse {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+  font-weight: var(--fw-bold);
+}
+
+/* ── وصل جديد ── */
+.qr-sec {
+  padding: 30px var(--space-4) 0;
+}
+
+.qr-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.qr-head h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.qr-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  color: var(--accent-text);
+}
+
+.qr-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: var(--space-3);
+}
+
+.qr-card {
+  display: block;
+  min-width: 0;
+  color: inherit;
+}
+
+.qr-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--space-3);
+  overflow: hidden;
+  background: var(--img-bg);
+}
+
+.qr-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--dur) var(--ease);
+}
+
+.qr-card:hover .qr-cover img {
+  transform: scale(1.04);
+}
+
+.qr-card-nm {
+  margin-top: var(--space-2);
+  font-size: var(--fs-base);
+  line-height: 1.3;
+  font-weight: var(--fw-bold);
+  color: var(--heading);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.qr-card-pr {
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: var(--fw-bold);
+  color: var(--muted);
+}
+
+.qr-sk {
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: qr-sk 1.4s linear infinite;
+  border-radius: var(--space-2);
+}
+
+.qr-sk.qr-cover {
+  border-radius: var(--space-3);
+}
+
+.qr-sk-l1 {
+  height: 14px;
+  margin-top: 10px;
+  width: 90%;
+}
+
+.qr-sk-l2 {
+  height: 12px;
+  margin-top: var(--space-2);
+  width: 60%;
+}
+
+@keyframes qr-sk {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ── المقاهي + الفريق ── */
+.qr-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 18px var(--space-4) 0;
+}
+
+.qr-tile {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--space-4);
+  padding: 14px;
+  color: inherit;
+  transition: border-color var(--dur-fast), transform var(--dur-fast) var(--ease);
+}
+
+.qr-tile:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.qr-tile-ic {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--accent-text);
+}
+
+.qr-tile-t1 {
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.qr-tile-t2 {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ── جوز مش فرد ── */
+.qr-share {
+  margin: var(--space-4) var(--space-4) 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding-block: 14px;
+  padding-inline: 14px 10px;
+}
+
+.qr-share-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.qr-share h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.1;
+  font-weight: var(--fw-black);
+  color: var(--accent-text);
+}
+
+.qr-share p {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.qr-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.qr-share-btn:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+}
+
+.qr-share img {
+  width: 104px;
+  height: auto;
+  flex: none;
+}
+
+/* ── 11 يوم عمل ── */
+.qr-made {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4) 0;
+}
+
+.qr-made span {
+  padding: 6px var(--space-4);
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--accent-text);
+  border: 1px solid rgb(var(--gold-rgb) / 0.35);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-sk {
+    animation: none;
+  }
+}

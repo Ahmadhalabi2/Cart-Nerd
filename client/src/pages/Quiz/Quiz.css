@@ -42,12 +42,13 @@
   /* ── ضبط مكان النص بقلب الغيمة (عدّلهم إذا بدك تحريك بسيط) ── */
   --cloud-x: 52%;   /* مركز الغيمة أفقياً من عرض الصورة */
   --cloud-y: 41%;   /* مركز الغيمة عمودياً من ارتفاع الصورة */
-  --cloud-w: 32%;   /* عرض منطقة النص (أصغر من الغيمة شوي) */
+  --cloud-w: 27%;   /* عرض منطقة النص: ضمن الجزء العريض من الغيمة، بعيد عن أطرافها */
 
   position: relative;
   flex: none;
   width: min(1200px, 100%);
-  margin-top: -11rem; /* الصورة فيها فراغ شفاف من فوق، فنرفعها عليه (غيّر الرقم للرفع أكتر أو أقل) */
+  /* الصورة فيها فراغ شفاف من فوق (~14.6% من عرضها)، فنرفعها بنفس النسبة ليضل مكانها صح بكل الشاشات */
+  margin-top: calc(min(1200px, 100vw - var(--gutter) * 2) * -0.146);
   container-type: inline-size;
   animation: quiz-welcome-float 6s ease-in-out infinite;
 }
@@ -92,16 +93,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5cqw;
+  gap: 1cqw;
   text-align: center;
 }
 
 .quiz-welcome-bubble h2 {
-  margin: 0 0 0.4cqw;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(0.8rem, 1.8cqw, 1.5rem);
+  font-size: clamp(0.9rem, 1.75cqw, 1.5rem);
   font-weight: var(--fw-display);
-  line-height: 1.3;
+  line-height: 1.25;
   color: #2D2654;
   text-wrap: balance;
   animation: quiz-welcome-title 0.8s cubic-bezier(0.34, 1.2, 0.64, 1) 0.5s both;
@@ -109,18 +110,26 @@
 
 .quiz-welcome-bubble p {
   margin: 0;
-  color: #2D2654;
-  font-size: clamp(0.68rem, 1.3cqw, 1.02rem);
+  color: #4A4068;
+  font-size: clamp(0.72rem, 1.2cqw, 1.02rem);
   font-weight: var(--fw-semibold);
-  line-height: 1.45;
+  line-height: 1.55;
   text-wrap: balance;
   animation: quiz-welcome-text 0.8s cubic-bezier(0.34, 1.2, 0.64, 1) 0.6s both;
 }
 
+/* «5 أسئلة بس»: شارة صغيرة مرتبة بدل سطر عايم */
 .quiz-welcome-bubble p.quiz-welcome-note {
-  color: #5A4F7A;
-  font-size: clamp(0.62rem, 1.25cqw, 1rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.35cqw 1.1cqw;
+  border-radius: 999px;
+  background: rgb(var(--purple-rgb) / 0.12);
+  color: #4E498E;
+  font-size: clamp(0.64rem, 1cqw, 0.9rem);
   font-weight: var(--fw-heavy);
+  line-height: 1.2;
   animation-delay: 0.7s;
 }
 
@@ -135,22 +144,19 @@
 }
 
 .quiz-welcome-btn {
-  margin-top: 1cqw;
+  gap: 0.6cqw;
+  margin: 0.3cqw 0 0;
   min-width: 0;
-  min-height: clamp(32px, 3.6cqw, 48px);
-  /* padding: 0 clamp(14px, 2.6cqw, 32px); */
-  padding: 10px;
-  margin: 0px;
-  /* font-size: clamp(0.72rem, 1.45cqw, 1.1rem); */
+  min-height: clamp(34px, 3.4cqw, 52px);
+  padding: 0 clamp(18px, 2.6cqw, 36px);
+  border-radius: 999px;
+  font-size: clamp(0.8rem, 1.35cqw, 1.15rem);
   animation: quiz-welcome-btn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both;
-  /* transition:
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.3s ease; */
 }
 
 .quiz-welcome-btn svg {
-  width: 1.2em;
-  height: 1.2em;
+  width: 1.15em;
+  height: 1.15em;
 }
 
 @keyframes quiz-welcome-btn {
@@ -184,6 +190,7 @@
     width: 200%;
     max-width: none;
     --cloud-w: 36%;
+    margin-top: calc(100vw * -0.292); /* عرض الصورة 200% من الشاشة */
   }
 }
 

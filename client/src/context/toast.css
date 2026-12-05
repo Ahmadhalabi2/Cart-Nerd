@@ -4,7 +4,7 @@
 
 :root {
   --toastify-font-family: var(--font-body, 'Zain', system-ui, sans-serif);
-  --toastify-z-index: var(--z-toast);
+  --toastify-z-index: 1200; /* فوق نوافذ الأسابيع (1000) ونافذة التراجع (1100) */
   --toastify-toast-width: 360px;
   --toastify-toast-min-height: 60px;
   --toastify-toast-bd-radius: var(--r-md);

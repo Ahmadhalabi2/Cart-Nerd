@@ -1167,3 +1167,12 @@
   margin-top: var(--space-2);
   box-sizing: border-box;
 }
+
+.acc-week-lock {
+  font-size: var(--fs-xs);
+  color: var(--subtle);
+}
+
+.acc-week-edit {
+  justify-self: start;
+}

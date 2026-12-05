@@ -1,0 +1,76 @@
+/* نافذة تعديل ألعاب أسبوع */
+.ew-backdrop {
+  position: fixed;
+  inset: 0;
+  /* فوق الزر العايم (z 999) حتى ما يغطي زر «حفظ» */
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  background: rgb(8 7 18 / 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.ew-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
+}
+
+.ew-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ew-head h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.ew-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.ew-close:hover {
+  border-color: var(--gold);
+}
+
+.ew-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .ew-backdrop {
+    padding: var(--space-2);
+  }
+  .ew-card {
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--r-lg);
+  }
+  /* شريط الأزرار تحت داخل النافذة: بدون رفع فوق زر المساعد (النافذة فوقه أصلاً) */
+  .ew-card .subs-step1-footer {
+    bottom: var(--space-2);
+  }
+}

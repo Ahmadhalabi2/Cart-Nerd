@@ -11,8 +11,10 @@ import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { cafeReservationsApi, ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
-import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery, Subscription, SubscriptionSelections } from '../../lib/types'
+import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery, Subscription, SubscriptionSelections, SubscriptionWeekSelection } from '../../lib/types'
 import { couponDiscount, formatDate, formatPrice, ORDER_STATUS_LABEL } from '../../lib/format'
+import { weekFromGames, type WeekPick } from '../../lib/subscriptionDraft'
+import { EditWeekModal } from './EditWeekModal'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
@@ -290,9 +292,27 @@ export function AccountSubscriptions() {
   )
 }
 
-/** ألعاب الأسابيع الأربعة مصنّفة بالفئات (GET /subscriptions/:id/selections) */
+/** هامش صغير فوق الـ 24 ساعة: ساعة الجهاز ممكن تختلف عن ساعة السيرفر (السيرفر بيرفض لو الباقي 24:00 أو أقل) */
+const EDIT_CUTOFF_MS = 24 * 3600 * 1000 + 10 * 60 * 1000
+const EDITABLE_ORDER = ['PENDING', 'CONFIRMED', 'PROCESSING']
+
+/** سبب قفل تعديل الأسبوع، أو null إذا لسا بينعدّل */
+function weekLockReason(w: SubscriptionWeekSelection, t: (ar: string, en: string) => string): string | null {
+  if (!w.order_status || !EDITABLE_ORDER.includes(w.order_status)) {
+    if (w.order_status === 'DELIVERING') return t('بالطريق إليك', 'On its way')
+    if (w.order_status === 'DELIVERED' || w.order_status === 'COMPLETED') return t('تم التسليم', 'Delivered')
+    return t('مقفول', 'Locked')
+  }
+  if (w.scheduled_delivery_at && new Date(w.scheduled_delivery_at).getTime() - Date.now() <= EDIT_CUTOFF_MS) {
+    return t('قرب موعد التوصيل (أقل من 24 ساعة)', 'Delivery is close (under 24 hours)')
+  }
+  return null
+}
+
+/** ألعاب الأسابيع الأربعة مصنّفة بالفئات (GET /subscriptions/:id/selections)، وتعديل الأسابيع المفتوحة للاشتراك الفعّال */
 function SubscriptionWeeks({ sub }: { sub: Subscription }) {
   const { t } = usePreferences()
+  const [editing, setEditing] = useState<{ week: number; initial: WeekPick } | null>(null)
   const sel = useAsync((signal) => subscriptionsApi.selections(sub.id, signal) as Promise<SubscriptionSelections>, [sub.id])
   const weeks = sel.data?.weeks ?? []
   /* احتياط: إذا الرد ما فيه فئة اللعبة، منجيبها من كتالوج الاشتراكات */
@@ -339,10 +359,42 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
                 )
               })}
               {chosen.length === 0 && <small>{t('بدون ألعاب', 'No games')}</small>}
+              {sub.status === 'ACTIVE' && (() => {
+                const lock = weekLockReason(w, t)
+                return lock ? (
+                  <small className="acc-week-lock">{t('التعديل مقفول: ', 'Editing locked: ')}{lock}</small>
+                ) : (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn--ghost ui-btn--sm acc-week-edit"
+                    disabled={catalog.loading && !catalog.data}
+                    onClick={() => setEditing({
+                      week: w.week_number,
+                      initial: weekFromGames(chosen.flatMap((g) => {
+                        const tier = g.subscription_tier ?? tierOf.get(g.game_id)
+                        return tier ? [{ game_id: g.game_id, subscription_tier: tier }] : []
+                      })),
+                    })}
+                  >
+                    {t('تعديل ألعاب هالأسبوع', 'Edit this week')}
+                  </button>
+                )
+              })()}
             </div>
             )
           })}
         </div>
+      )}
+      {editing && (
+        <EditWeekModal
+          sub={sub}
+          week={editing.week}
+          initial={editing.initial}
+          catalog={catalog.data ?? null}
+          catalogLoading={catalog.loading}
+          onClose={() => setEditing(null)}
+          onSaved={sel.reload}
+        />
       )}
     </div>
   )

@@ -2,7 +2,7 @@
 .us-backdrop {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-toast) + 1);
+  z-index: 1100;
   display: grid;
   place-items: center;
   padding: var(--space-4);

@@ -5,11 +5,11 @@ import { FormError } from '../../components/ui/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
-import { addressesApi, invalidate, ordersApi } from '../../lib/endpoints'
+import { addressesApi, couponsApi, invalidate, ordersApi } from '../../lib/endpoints'
 import { ApiError, errorMessage } from '../../lib/api'
-import { formatPrice, toNumber } from '../../lib/format'
+import { couponDiscount, formatDate, formatPrice, toNumber } from '../../lib/format'
 import { formatAddress } from '../Account/AddressForm'
-import type { CreateOrderInput, OrderType } from '../../lib/types'
+import type { CreateOrderInput, MyCoupon, OrderType } from '../../lib/types'
 import type { CartItem } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -111,11 +111,43 @@ export default function Checkout() {
     return () => ctrl.abort()
   }, [user, isAdmin])
 
+  /* ── كوبونات الإيجار (GET /coupons/me): بس المتاحة هلق واللي بتنطبق على الإيجار.
+     الكوبون بينبعت مع طلب الإيجار بس (coupon_code)، والشراء بدون كوبون ── */
+  const hasRental = groups.some((g) => g.mode === 'RENTAL')
+  const [coupons, setCoupons] = useState<MyCoupon[]>([])
+  const [couponCode, setCouponCode] = useState('')
+  const [couponsNonce, setCouponsNonce] = useState(0)
+
+  useEffect(() => {
+    if (!user || isAdmin || !hasRental) return
+    const ctrl = new AbortController()
+    couponsApi
+      .listMine(ctrl.signal)
+      .then((list) => {
+        if (ctrl.signal.aborted) return
+        const usable = list.filter((c) => c.status === 'AVAILABLE' && c.applicable_to !== 'PURCHASE')
+        setCoupons(usable)
+        setCouponCode((cur) => (usable.some((c) => c.code === cur) ? cur : ''))
+      })
+      .catch(() => undefined)
+    return () => ctrl.abort()
+  }, [user, isAdmin, hasRental, couponsNonce])
+
   /* ── حسابات السعر ── */
   const groupTotal = (items: CartItem[]) => items.reduce((s, i) => s + lineSubtotal(i), 0)
   const purchaseTotal = groupTotal(items.filter((i) => i.mode === 'PURCHASE'))
   const rentalTotal = groupTotal(items.filter((i) => i.mode === 'RENTAL'))
-  const grandTotal = purchaseTotal + rentalTotal + SHIPPING_FEE
+  /* خصم تقديري على فاتورة الإيجار؛ الخصم الفعلي بيحسبه السيرفر وبيبيّن بصفحة الطلب */
+  const coupon = hasRental ? coupons.find((c) => c.code === couponCode) : undefined
+  const couponOff = coupon
+    ? Math.min(
+        rentalTotal,
+        coupon.discount_type === 'PERCENTAGE'
+          ? (rentalTotal * toNumber(coupon.discount_value)) / 100
+          : toNumber(coupon.discount_value),
+      )
+    : 0
+  const grandTotal = purchaseTotal + rentalTotal - couponOff + SHIPPING_FEE
 
   const durationLabel = (days: number) => {
     if (days % 7 !== 0) return t(`${days} يوم`, `${days} days`)
@@ -170,6 +202,7 @@ export default function Checkout() {
         const input: CreateOrderInput = {
           order_type: g.mode,
           address,
+          ...(g.mode === 'RENTAL' && coupon ? { coupon_code: coupon.code } : {}),
           items: g.items.map((i) => ({
             game_id: i.gameId,
             quantity: i.quantity,
@@ -196,6 +229,11 @@ export default function Checkout() {
     } catch (err) {
       placing.current = false
       if (created.length > 0) invalidate('games')
+      // الكوبون انرفض (مستخدم، منتهي، الحد الأدنى…): منشيله ومنحدّث القائمة، والرسالة بالعربي من الباك
+      if (err instanceof ApiError && /coupon/i.test(err.raw ?? '')) {
+        setCouponCode('')
+        setCouponsNonce((n) => n + 1)
+      }
       const why = orderError(err, failing)
       setError(
         created.length > 0
@@ -358,11 +396,44 @@ export default function Checkout() {
                   <dd>{formatPrice(groupTotal(group))}</dd>
                 </div>
               ))}
+              {coupon && couponOff > 0 && (
+                <div>
+                  <dt>{t(`خصم الكوبون ${coupon.code} (تقديري)`, `Coupon ${coupon.code} discount (estimate)`)}</dt>
+                  <dd>− {formatPrice(couponOff)}</dd>
+                </div>
+              )}
               <div>
                 <dt>{t('رسوم التوصيل', 'Delivery fee')}</dt>
                 <dd>{formatPrice(SHIPPING_FEE)}</dd>
               </div>
             </dl>
+
+            {user && !isAdmin && hasRental && coupons.length > 0 && (
+              <div className="co-field" style={{ marginBottom: 'var(--space-4)' }}>
+                <span>{two ? t('كوبون خصم (على فاتورة الإيجار بس)', 'Discount coupon (rental invoice only)') : t('كوبون خصم', 'Discount coupon')}</span>
+                <CustomSelect
+                  value={couponCode}
+                  onChange={setCouponCode}
+                  ariaLabel={t('كوبون خصم', 'Discount coupon')}
+                  placeholder={t('بدون كوبون', 'No coupon')}
+                  options={[
+                    { value: '', label: t('بدون كوبون', 'No coupon') },
+                    ...coupons.map((c) => {
+                      const min = toNumber(c.min_order_amount)
+                      const hint = [
+                        min > 0 ? t(`الحد الأدنى ${formatPrice(min)}`, `Min ${formatPrice(min)}`) : '',
+                        c.expires_at ? t(`ينتهي ${formatDate(c.expires_at)}`, `Expires ${formatDate(c.expires_at)}`) : '',
+                      ].filter(Boolean).join(' · ')
+                      return {
+                        value: c.code,
+                        label: `${c.code} · ${couponDiscount(c)} ${t('خصم', 'off')}`,
+                        ...(hint ? { hint } : {}),
+                      }
+                    }),
+                  ]}
+                />
+              </div>
+            )}
 
             <div className="co-summary-total">
               <span>{t('المجموع النهائي المستحق:', 'Total due:')}</span>

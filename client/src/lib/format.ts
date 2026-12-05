@@ -71,6 +71,10 @@ export function formatPrice(value: string | number): string {
   return `${toNumber(value).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${tr('ل.س', 'SYP')}`
 }
 
+/** قيمة خصم الكوبون: «10%» أو «5,000 ل.س» */
+export const couponDiscount = (c: { discount_type: string; discount_value: string | number }) =>
+  c.discount_type === 'PERCENTAGE' ? `${toNumber(c.discount_value)}%` : formatPrice(c.discount_value)
+
 export function formatDate(iso: string | null | undefined, withTime = false): string {
   if (!iso) return '—'
   const d = new Date(iso)

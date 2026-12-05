@@ -256,8 +256,33 @@ export interface CreateOrderItemInput {
 export interface CreateOrderInput {
   order_type: OrderType
   address: string
-  coupon_code?: string
+  /** كود كوبون من كوبوناتي (GET /coupons/me): للإيجار بس، أو null بدون كوبون */
+  coupon_code?: string | null
   items: CreateOrderItemInput[]
+}
+
+/* ───────────────────────── الكوبونات ───────────────────────── */
+
+/** AVAILABLE = فيك تستعمله هلق. الحالة محسوبة بالسيرفر من التواريخ */
+export type CouponStatus = 'AVAILABLE' | 'USED' | 'EXPIRED' | 'INACTIVE' | 'SCHEDULED'
+
+/** كوبون مخصص لحسابي كما يرجعه GET /coupons/me */
+export interface MyCoupon {
+  /** رقم الكوبون المخصص للحساب (user_coupon) */
+  id: number
+  coupon_id: number
+  code: string
+  name: string
+  discount_type: 'PERCENTAGE' | 'FIXED'
+  /** رقم عشري كنص، مثال "10.00" */
+  discount_value: string
+  min_order_amount: string
+  applicable_to: 'RENTAL' | 'PURCHASE' | 'BOTH'
+  status: CouponStatus
+  valid_from: string
+  expires_at: string | null
+  used_at: string | null
+  created_at: string
 }
 
 export interface RegisterInput {

@@ -11,22 +11,12 @@ import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { cafeReservationsApi, ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
-import type { CafeReservationStatus, MyCafeReservation, OrderQuery } from '../../lib/types'
+import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery } from '../../lib/types'
+import { couponDiscount, formatDate, formatPrice } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
 import OrdersTable, { OrderFilters } from '../Orders/OrdersTable'
-
-/* ═══════════════ Types ═══════════════ */
-interface Coupon {
-  id: number
-  code: string
-  discount_type: 'PERCENTAGE' | 'FIXED'
-  discount_value: number
-  status: 'ACTIVE' | 'USED' | 'EXPIRED'
-  expires_at: string
-  min_order_amount?: number
-}
 
 /* ═══════════════ طلباتي ═══════════════ */
 export function AccountOrders() {
@@ -267,23 +257,22 @@ export function AccountSubscriptions() {
   )
 }
 
-/* ═══════════════ كوبوناتي ═══════════════ */
+/* ═══════════════ كوبوناتي ═══════════════
+ * من السيرفر: GET /coupons/me. الكوبون بينستعمل مرة وحدة على طلب إيجار من صفحة إتمام الطلب.
+ */
+const COUPON_STATUS: Record<CouponStatus, { ar: string; en: string; tone: 'success' | 'muted' | 'danger' }> = {
+  AVAILABLE: { ar: 'متاح', en: 'Available', tone: 'success' },
+  SCHEDULED: { ar: 'لسا ما بلّش', en: 'Not started yet', tone: 'muted' },
+  USED: { ar: 'مستخدم', en: 'Used', tone: 'muted' },
+  EXPIRED: { ar: 'منتهي', en: 'Expired', tone: 'danger' },
+  INACTIVE: { ar: 'موقوف', en: 'Inactive', tone: 'muted' },
+}
+
 export function AccountCoupons() {
   const { t } = usePreferences()
+  const { notify } = useToast()
   const { data, error, loading, reload } = useAsync((signal) => couponsApi.listMine(signal), [])
-  const coupons = (data as any)?.items || []
-
-  const statusLabels = {
-    ACTIVE: t('نشط', 'Active'),
-    USED: t('مستخدم', 'Used'),
-    EXPIRED: t('منتهي', 'Expired'),
-  }
-
-  const statusColors = {
-    ACTIVE: 'success',
-    USED: 'muted',
-    EXPIRED: 'danger',
-  }
+  const coupons = data ?? []
 
   return (
     <section className="ui-card" aria-labelledby="acc-coupons">
@@ -293,7 +282,7 @@ export function AccountCoupons() {
         </h2>
       </div>
 
-      {loading ? (
+      {loading && !data ? (
         <div className="loading-state">
           <div className="spinner" />
           <p>{t('جارٍ التحميل...', 'Loading...')}</p>
@@ -304,57 +293,56 @@ export function AccountCoupons() {
         <EmptyState
           icon={<Ticket size={28} />}
           title={t('ما في كوبونات', 'No coupons')}
-          text={t('رح تحصل على كوبونات خصم مع كل طلب', 'You will receive discount coupons with each order')}
+          text={t('بتوصلك كوبونات خصم على الإيجار كمكافأة لما تكمّل طلباتك.', 'You get rental discount coupons as a reward for completing orders.')}
         />
       ) : (
         <div className="coupons-grid">
-          {coupons.map((coupon: Coupon) => (
-            <article key={coupon.id} className={`coupon-card coupon-card--${statusColors[coupon.status]}`}>
-              <div className="coupon-header">
-                <Ticket size={24} weight="duotone" />
-                <span className={`coupon-status coupon-status--${statusColors[coupon.status]}`}>
-                  {statusLabels[coupon.status]}
-                </span>
-              </div>
-              
-              <div className="coupon-code">{coupon.code}</div>
-              
-              <div className="coupon-discount">
-                {coupon.discount_type === 'PERCENTAGE' 
-                  ? `${coupon.discount_value}%` 
-                  : `${coupon.discount_value.toLocaleString()} ل.س`}
-                {' '}
-                {t('خصم', 'off')}
-              </div>
+          {coupons.map((coupon) => {
+            const st = COUPON_STATUS[coupon.status] ?? { ar: coupon.status, en: coupon.status, tone: 'muted' as const }
+            const min = Number(coupon.min_order_amount)
+            return (
+              <article key={coupon.id} className={`coupon-card coupon-card--${st.tone}`}>
+                <div className="coupon-header">
+                  <Ticket size={24} weight="duotone" />
+                  <span className={`coupon-status coupon-status--${st.tone}`}>
+                    {t(st.ar, st.en)}
+                  </span>
+                </div>
 
-              {coupon.min_order_amount && (
+                <div className="coupon-code" dir="ltr">{coupon.code}</div>
+
+                <div className="coupon-discount">
+                  {couponDiscount(coupon)} {t('خصم', 'off')}
+                </div>
+
                 <p className="coupon-condition">
-                  {t(`الحد الأدنى: ${coupon.min_order_amount.toLocaleString()} ل.س`, `Min: ${coupon.min_order_amount.toLocaleString()} SYP`)}
+                  {coupon.applicable_to === 'PURCHASE'
+                    ? t('على الشراء', 'On purchases')
+                    : t('على طلبات الإيجار', 'On rental orders')}
+                  {min > 0 && t(` · الحد الأدنى ${formatPrice(min)}`, ` · Min ${formatPrice(min)}`)}
                 </p>
-              )}
 
-              <time className="coupon-expiry">
-                {t('ينتهي في', 'Expires')} {new Date(coupon.expires_at).toLocaleDateString('ar-SY', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
+                {coupon.status === 'SCHEDULED' && coupon.valid_from ? (
+                  <time className="coupon-expiry">{t('بيبلّش', 'Starts')} {formatDate(coupon.valid_from)}</time>
+                ) : coupon.expires_at ? (
+                  <time className="coupon-expiry">{t('ينتهي في', 'Expires')} {formatDate(coupon.expires_at)}</time>
+                ) : null}
 
-              {coupon.status === 'ACTIVE' && (
-                <button
-                  type="button"
-                  className="coupon-copy-btn"
-                  onClick={() => {
-                    navigator.clipboard.writeText(coupon.code)
-                    useToast().notify(t('تم نسخ الكود', 'Code copied'))
-                  }}
-                >
-                  {t('نسخ الكود', 'Copy Code')}
-                </button>
-              )}
-            </article>
-          ))}
+                {coupon.status === 'AVAILABLE' && (
+                  <button
+                    type="button"
+                    className="coupon-copy-btn"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(coupon.code)
+                      notify(t('تم نسخ الكود', 'Code copied'))
+                    }}
+                  >
+                    {t('نسخ الكود', 'Copy Code')}
+                  </button>
+                )}
+              </article>
+            )
+          })}
         </div>
       )}
     </section>

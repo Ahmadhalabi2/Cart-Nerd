@@ -6,7 +6,7 @@ import { ApiError, api, qs } from './api'
 import type {
   Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
   CafeApplicationInput, CafeAvailabilitySlot, CafeDetail, CafeInput, CafeListItem,
-  CafeReservationCreated, CafeReservationInput, MyCafeReservation,
+  CafeReservationCreated, CafeReservationInput, MyCafeReservation, MyCoupon,
   CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
   FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
   Order, OrderItemStatus, OrderQuery, OrderStatus,
@@ -339,8 +339,11 @@ export const adminCafeBookingSlotsApi = {
 
 /* ═══════════════════════ الكوبونات ═══════════════════════ */
 export const couponsApi = {
-  /** كوبوناتي */
-  listMine: (signal?: AbortSignal) => api.get('/coupons/me', { signal }),
+  /** كوبوناتي (الأحدث أولاً، حتى 100). الرد { items, next_cursor } وطبقة api بترجّع items بس */
+  listMine: async (signal?: AbortSignal): Promise<MyCoupon[]> => {
+    const res = await api.get(`/coupons/me${qs({ limit: 100 })}`, { signal })
+    return Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : []
+  },
 }
 
 /* ═══════════════════════ إدارة الكوبونات (مدير) ═══════════════════════ */

@@ -1104,3 +1104,66 @@
     max-width: 100%;
   }
 }
+
+/* ════════════════ ريسبونسيف الملف الشخصي (زبون وأدمن) ════════════════ */
+
+/* شريط الأقسام: شبكة متساوية بدل أزرار بأعراض مختلفة */
+@media (max-width: 860px) {
+  .acc-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .acc-nav-item {
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .acc-nav-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 540px) {
+  .acc-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* معلومات الحساب: الاسم فوق القيمة، فالإيميل الطويل ما بينكسر بنص الكلمة */
+  .acc-main .ui-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .acc-main .ui-dl dt {
+    margin-top: var(--space-3);
+    font-size: var(--fs-xs);
+  }
+
+  .acc-main .ui-dl dt:first-child {
+    margin-top: 0;
+  }
+
+  .acc-main .ui-dl dd {
+    text-align: start !important;
+  }
+
+  .acc-main > section.ui-card {
+    padding: var(--space-4);
+  }
+
+  .acc-head {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
+
+/* الملاحظات داخل بطاقة الاشتراك: بعرض البطاقة كلها بشكل موحّد */
+.acc-sub .ui-note {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  box-sizing: border-box;
+}

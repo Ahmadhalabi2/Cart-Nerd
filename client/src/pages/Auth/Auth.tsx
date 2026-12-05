@@ -106,6 +106,13 @@ export default function Auth() {
       const destination = user.role === 'ADMIN' && !params.get('next') ? '/admin' : next
       navigate(destination, { replace: true })
     } catch (err) {
+      // حساب جديد ما تأكّد إيميله: منوديه على صفحة الكود، وهي بتبعتلو كود جديد لحالها
+      if (err instanceof ApiError && err.status === 403 &&
+          (err.code === 'EMAIL_NOT_VERIFIED' || /verification required/i.test(err.raw ?? ''))) {
+        const email = loginEmail.trim().toLowerCase()
+        navigate(`/verify?email=${encodeURIComponent(email)}&resend=1`, { replace: true })
+        return
+      }
       setLoginError(errorMessage(err))
     } finally {
       setLoginSubmitting(false)

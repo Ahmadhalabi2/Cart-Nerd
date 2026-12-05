@@ -12,7 +12,11 @@ const Assistant = lazy(() => import('../Assistant/Assistant'))
 const SEEN_KEY = 'kareem-seen'
 /** بيتحط قبل ما يروح الزائر يسجّل دخول من المحادثة، لنرجع نفتحها بعد الدخول */
 const REOPEN_KEY = 'kareem-reopen'
+/** التلميح بيطلع مرة بكل جلسة (مو مرة بالعمر): نفس القيمة بتنحفظ بالجلسة لحتى ما يزعج وقت التنقل بين الصفحات */
+const TEASER_SESSION_KEY = 'kareem-teaser-dismissed'
 const TEASER_DELAY_MS = 6000
+/** بيختفي لحاله بعد هالمدة */
+const TEASER_VISIBLE_MS = 12000
 
 export default function AssistantButton() {
   const { t } = usePreferences()
@@ -24,9 +28,14 @@ export default function AssistantButton() {
   const [seen, setSeen] = useState(() => localStorage.getItem(SEEN_KEY) === '1')
   const [teaser, setTeaser] = useState(false)
 
+  const dismissTeaser = () => {
+    setTeaser(false)
+    sessionStorage.setItem(TEASER_SESSION_KEY, '1')
+  }
+
   const markSeen = () => {
     setSeen(true)
-    setTeaser(false)
+    dismissTeaser()
     localStorage.setItem(SEEN_KEY, '1')
   }
 
@@ -44,12 +53,18 @@ export default function AssistantButton() {
     }
   }, [user])
 
-  // تلميح مرة وحدة للزائر الجديد بعد 6 ثواني (مو بلوحة الأدمن)
+  // تلميح بعد 6 ثواني مرة بكل جلسة (مو بلوحة الأدمن)، وبيختفي لحاله بعد 12 ثانية
   useEffect(() => {
-    if (seen || open || pathname.startsWith('/admin')) return
+    if (open || pathname.startsWith('/admin') || sessionStorage.getItem(TEASER_SESSION_KEY)) return
     const timer = window.setTimeout(() => setTeaser(true), TEASER_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [seen, open, pathname])
+  }, [open, pathname])
+
+  useEffect(() => {
+    if (!teaser) return
+    const timer = window.setTimeout(dismissTeaser, TEASER_VISIBLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [teaser])
 
   // بالموبايل المحادثة شاشة كاملة: منوقف سكرول الصفحة تحتها
   useEffect(() => {
@@ -65,7 +80,7 @@ export default function AssistantButton() {
             {t('محتار شو تلعب؟', 'Not sure what to play?')}
             <small>{t('اسألني، بلاقيلك لعبة بدقيقة 👋', "Ask me, I'll find you a game in a minute 👋")}</small>
           </button>
-          <button type="button" className="kareem-teaser-x" onClick={markSeen} aria-label={t('إخفاء', 'Hide')}>
+          <button type="button" className="kareem-teaser-x" onClick={dismissTeaser} aria-label={t('إخفاء', 'Hide')}>
             <X size={16} weight="bold" />
           </button>
         </div>

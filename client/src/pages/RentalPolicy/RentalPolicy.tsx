@@ -31,7 +31,7 @@ const getSections = (t: T): Section[] => [
           {t('فيك تستأجر اللعبة من ', 'You can rent a game for anywhere from ')}
           <b>{t('يوم واحد', '1 day')}</b>
           {t(' لحد ', ' up to ')}
-          <b>{t('365 يوم', '365 days')}</b>.
+          <b>{t('30 يوم', '30 days')}</b>.
         </li>
         <li>
           {t(

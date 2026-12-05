@@ -16,7 +16,7 @@ export interface CartItem {
   gameId: number
   mode: OrderType
   quantity: number
-  /** أيام الإيجار (1..365)، بتنتجاهل للشراء */
+  /** أيام الإيجار (1..30)، بتنتجاهل للشراء */
   days: number
   /** تاريخ التوصيل (YYYY-MM-DD)، للإيجار فقط */
   deliveryDate?: string

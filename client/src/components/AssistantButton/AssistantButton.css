@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Assistant FAB - زر المساعد الذكي العائم
+   زر كريم العائم: دائرة ذهبية فيها وجهه، وتلميح مرة وحدة للزائر الجديد
    ═══════════════════════════════════════════════════════════════════════ */
 
 .assistant-fab {
@@ -9,41 +9,147 @@
   z-index: 999;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 62px;
+  height: 62px;
+  padding: 4px;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--purple) 0%, #34306b 100%);
-  color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(var(--purple-rgb), 0.2);
-  transition: transform var(--dur-fast), box-shadow var(--dur-fast);
-  animation: pulse 2s infinite;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.35), 0 4px 0 var(--gold-dark);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast);
 }
-
+[data-theme='light'] .assistant-fab {
+  box-shadow: 0 10px 26px rgb(39 30 84 / 0.22), 0 4px 0 #d99a2b;
+}
 .assistant-fab:hover {
-  transform: translateY(-4px) scale(1.05);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(var(--purple-rgb), 0.3);
+  transform: translateY(-3px);
 }
-
 .assistant-fab:active {
-  transform: translateY(-2px) scale(1.02);
+  transform: translateY(1px);
+}
+.assistant-fab:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.assistant-fab-face {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: block;
+  background: #ffe2a8;
+  object-fit: cover;
+}
+[dir='ltr'] .assistant-fab-face {
+  transform: scaleX(-1);
+}
+.assistant-fab-badge {
+  position: absolute;
+  top: -2px;
+  inset-inline-start: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 2px solid var(--bg);
 }
 
-@keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(var(--purple-rgb), 0.2);
-  }
-  50% {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 8px rgba(var(--purple-rgb), 0.3);
+/* التلميح */
+.kareem-teaser {
+  position: fixed;
+  bottom: 98px;
+  inset-inline-end: 24px;
+  z-index: 999;
+  max-width: 260px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  animation: kareem-teaser-in var(--dur-slow) var(--ease);
+}
+.kareem-teaser::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  inset-inline-end: 26px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-2);
+  transform: rotate(45deg);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+.kareem-teaser-open {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  padding-inline-end: 36px;
+  background: transparent;
+  border: 0;
+  text-align: start;
+  font: var(--fw-heavy) 16px/1.35 var(--font-body);
+  color: var(--heading);
+  cursor: pointer;
+}
+.kareem-teaser-open small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.kareem-teaser-x {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--subtle);
+  cursor: pointer;
+}
+.kareem-teaser-x:hover {
+  background: var(--surface-3);
+}
+@keyframes kareem-teaser-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .assistant-fab {
     bottom: var(--space-4);
     inset-inline-end: var(--space-4);
-    width: 56px;
-    height: 56px;
+    width: 58px;
+    height: 58px;
+  }
+  .assistant-fab-face {
+    width: 50px;
+    height: 50px;
+  }
+  .kareem-teaser {
+    bottom: 88px;
+    inset-inline-end: var(--space-4);
+  }
+  /* المحادثة شاشة كاملة: الزر تحتها، والصفحة ما بتسكرول */
+  .assistant-fab--open {
+    display: none;
+  }
+  html.kareem-open,
+  html.kareem-open body {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kareem-teaser {
+    animation: none;
   }
 }

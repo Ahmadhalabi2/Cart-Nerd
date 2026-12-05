@@ -336,14 +336,44 @@ export interface AssistantPendingAction {
   draft_id: string
   expires_in_seconds: number
   summary: {
-    order_type?: string
-    items?: { name: string; quantity: number; unit_price?: number; line_total?: number }[]
-    subtotal?: number
-    discount?: number
-    total?: number
+    order_type?: 'RENTAL' | 'PURCHASE' | string
+    items?: {
+      game_id?: number
+      name: string
+      quantity: number
+      unit_price?: string | number
+      line_total?: string | number
+      rental_days?: number
+      start_date?: string
+      end_date?: string
+    }[]
+    address?: string
+    subtotal?: string | number
+    discount?: string | number
+    total?: string | number
     coupon_code?: string | null
     [key: string]: unknown
   }
 }
-export interface AssistantChatResponse { reply: string; pending_action?: AssistantPendingAction | null }
-export interface AssistantConfirmResponse { status: 'created' | 'failed' | 'expired'; message: string; order?: { id?: number } }
+/** لعبة رشّحها كريم: كل القيم من قاعدة البيانات وقت الرد، إلا reason (سطر كريم ليش بتناسب) */
+export interface AssistantGameCard {
+  game_id: number
+  name: string
+  image_url: string | null
+  reason: string
+  rental_price_per_day: string
+  purchase_price: string
+  available_quantity: number
+  min_players: number
+  max_players: number
+  play_duration_minutes: number
+  min_age: number
+  level_game: string
+}
+export interface AssistantChatResponse {
+  reply: string
+  pending_action?: AssistantPendingAction | null
+  /** 1–3 ألعاب بتنعرض ككروت تحت الرد (من الباك إند) */
+  games?: AssistantGameCard[]
+}
+export interface AssistantConfirmResponse { status: 'created' | 'failed' | 'expired'; message: string; order?: { id?: number; status?: string; total_amount?: number } }

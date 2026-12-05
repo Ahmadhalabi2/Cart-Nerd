@@ -300,7 +300,10 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
         <p className="ui-note">{t('لا توجد ألعاب محفوظة بعد.', 'No saved games yet.')}</p>
       ) : (
         <div className="acc-weeks-grid">
-          {[...weeks].sort((a, b) => a.week_number - b.week_number).map((w) => (
+          {[...weeks].sort((a, b) => a.week_number - b.week_number).map((w) => {
+            /* بس الألعاب اللي اختارها فعلاً لهالأسبوع (كمية > 0)، بدون تكرار */
+            const chosen = w.games.filter((g, i, arr) => g.quantity > 0 && arr.findIndex((x) => x.game_id === g.game_id) === i)
+            return (
             <div key={w.week_number} className="acc-week">
               <div className="acc-week-title">
                 <b>{t(`الأسبوع ${w.week_number}`, `Week ${w.week_number}`)}</b>
@@ -310,7 +313,7 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
                 </small>
               </div>
               {(['A', 'B', 'C'] as const).map((tier) => {
-                const games = w.games.filter((g) => (g.subscription_tier ?? tierOf.get(g.game_id)) === tier)
+                const games = chosen.filter((g) => (g.subscription_tier ?? tierOf.get(g.game_id)) === tier)
                 if (games.length === 0) return null
                 return (
                   <div key={tier} className="acc-week-tier">
@@ -319,9 +322,10 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
                   </div>
                 )
               })}
-              {w.games.length === 0 && <small>{t('بدون ألعاب', 'No games')}</small>}
+              {chosen.length === 0 && <small>{t('بدون ألعاب', 'No games')}</small>}
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

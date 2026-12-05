@@ -13,6 +13,8 @@ import { formatDate, formatPrice } from '../../lib/format'
 import type { Subscription, SubscriptionStatus } from '../../lib/types'
 import { usePageMeta } from '../../lib/usePageMeta'
 import AdminNav from './AdminNav'
+import AdminSubscriptionWeeks from './AdminSubscriptionWeeks'
+import '../Subscriptions/Subscriptions.css'
 import './AdminCafes.css'
 
 type Tone = 'neutral' | 'gold' | 'success' | 'danger' | 'info'
@@ -39,6 +41,7 @@ export default function AdminSubscriptions() {
   const [loading, setLoading] = useState(true)
   const [loaded, setLoaded] = useState(false)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [weeksId, setWeeksId] = useState<number | null>(null)
 
   /** تحميل القائمة */
   const reload = useCallback(async () => {
@@ -223,6 +226,13 @@ export default function AdminSubscriptions() {
                         })()}
                       </td>
                       <td className="ui-td-actions">
+                        {s.games_finalized_at && (
+                          <span className="acf-actions">
+                            <button type="button" className="ui-btn ui-btn--sm" onClick={() => setWeeksId(s.id)}>
+                              {t('ألعاب الأسابيع', 'Weekly games')}
+                            </button>
+                          </span>
+                        )}
                         {s.status === 'PENDING' && (
                           <span className="acf-actions">
                             <button type="button" className="ui-btn ui-btn--sm" disabled={busyId === s.id} onClick={() => act(s, 'approve')}>
@@ -249,6 +259,7 @@ export default function AdminSubscriptions() {
           </div>
         )}
       </section>
+      {weeksId != null && <AdminSubscriptionWeeks id={weeksId} onClose={() => setWeeksId(null)} />}
     </PageShell>
   )
 }

@@ -1,0 +1,13 @@
+.asw-backdrop { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: var(--space-4); background: rgba(0,0,0,.55); }
+.asw-modal { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--heading); }
+.asw-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.asw-head h2 { margin: 0; font-size: var(--fs-lg); }
+.asw-close { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--heading); cursor: pointer; }
+.asw-note { color: var(--muted); text-align: center; padding: var(--space-5) 0; }
+.asw-weeks { display: grid; gap: var(--space-3); }
+.asw-week { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r-md, 10px); }
+.asw-week-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-2); font-size: var(--fs-sm); }
+.asw-week-head span { color: var(--muted); }
+.asw-order { margin-inline-start: auto; color: var(--heading); text-decoration: underline; }
+.asw-games { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.asw-games li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-sm); }

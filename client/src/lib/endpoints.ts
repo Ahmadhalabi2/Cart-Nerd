@@ -221,6 +221,8 @@ export const adminSubscriptionsApi = {
   /** طلبات الاشتراك، مع فلتر اختياري بالحالة */
   list: (params: { status?: string } = {}, signal?: AbortSignal) =>
     api.get(`/admin/subscriptions${qs(params)}`, { signal }),
+  /** تفاصيل اشتراك مع ألعاب كل أسبوع ورقم طلبه */
+  get: (id: number, signal?: AbortSignal) => api.get(`/admin/subscriptions/${id}`, { signal }),
   /** قبول طلب PENDING (بعد استلام الدفعة) */
   approve: (id: number) => api.patch(`/admin/subscriptions/${id}/approve`),
   /** رفض طلب PENDING */

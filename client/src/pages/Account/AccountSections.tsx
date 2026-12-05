@@ -137,6 +137,8 @@ export function AccountSubscriptions() {
   const { notify } = useToast()
   const confirm = useConfirm()
   const [cancellingId, setCancellingId] = useState<number | null>(null)
+  /* اشتراكات فاتح ألعابها (عرض فقط) */
+  const [openGames, setOpenGames] = useState<number[]>([])
   const subs = useAsync((signal) => subscriptionsApi.me(signal), [])
 
   async function cancel(id: number) {
@@ -196,6 +198,8 @@ export function AccountSubscriptions() {
           {subs.data.map((s) => {
             const [ar, en, tone] = SUB_STATUS_LABELS[s.status] ?? [s.status, s.status, 'neutral']
             const cancellable = ['PENDING', 'APPROVED', 'ACTIVE'].includes(s.status)
+            const hasGames = ['ACTIVE', 'COMPLETED'].includes(s.status)
+            const gamesOpen = openGames.includes(s.id)
             return (
               <li key={s.id} className="acc-box acc-sub">
                 <div className="acc-address">
@@ -207,7 +211,7 @@ export function AccountSubscriptions() {
                       <span className={`ui-badge ui-badge--${tone}`}>{t(ar, en)}</span>
                     </b>
                     <p>
-                      {t('الدفع عند التوصيل', 'Cash on delivery')} —{' '}
+                      {t('طلب', 'Request')} #{s.id} — {t('الدفع عند التوصيل', 'cash on delivery')} —{' '}
                       {Number(s.package_price_snapshot).toLocaleString('en-US')} {t('ل.س', 'SYP')}
                     </p>
                     {s.first_delivery_at && (
@@ -246,25 +250,37 @@ export function AccountSubscriptions() {
                       <p className="ui-note">{t('لا يوجد استرجاع', 'No refund')}</p>
                     )}
                   </div>
-                  {cancellable && (
+                  {(cancellable || hasGames) && (
                     <div className="acc-address-actions">
-                      {(s.status === 'APPROVED' || s.status === 'ACTIVE') && (
+                      {s.status === 'APPROVED' && (
                         <Link className="ui-btn ui-btn--sm" to={`/subscriptions/${s.id}/games`}>
-                          {s.status === 'APPROVED' ? t('اختر ألعاب الأسابيع الأربعة', 'Choose your 4 weeks of games') : t('عدّل ألعابك', 'Edit your games')}
+                          {t('اختر ألعاب الأسابيع الأربعة', 'Choose your 4 weeks of games')}
                         </Link>
                       )}
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn--danger ui-btn--sm"
-                        onClick={() => void cancel(s.id)}
-                        disabled={cancellingId === s.id}
-                      >
-                        {cancellingId === s.id ? t('جارٍ الإلغاء…', 'Cancelling…') : t('إلغاء', 'Cancel')}
-                      </button>
+                      {hasGames && (
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--sm"
+                          aria-expanded={gamesOpen}
+                          onClick={() => setOpenGames((cur) => (gamesOpen ? cur.filter((x) => x !== s.id) : [...cur, s.id]))}
+                        >
+                          {gamesOpen ? t('إخفاء الألعاب', 'Hide games') : t('عرض ألعابي', 'View my games')}
+                        </button>
+                      )}
+                      {cancellable && (
+                        <button
+                          type="button"
+                          className="ui-btn ui-btn--danger ui-btn--sm"
+                          onClick={() => void cancel(s.id)}
+                          disabled={cancellingId === s.id}
+                        >
+                          {cancellingId === s.id ? t('جارٍ الإلغاء…', 'Cancelling…') : t('إلغاء', 'Cancel')}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
-                {['ACTIVE', 'COMPLETED'].includes(s.status) && <SubscriptionWeeks sub={s} />}
+                {hasGames && gamesOpen && <SubscriptionWeeks sub={s} />}
               </li>
             )
           })}

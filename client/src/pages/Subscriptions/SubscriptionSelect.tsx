@@ -11,9 +11,9 @@ import { addressesApi, subscriptionsApi } from '../../lib/endpoints'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
 import {
-  clearDraft, emptyWeeks, loadDraft, weekFromGames, weekIds, WEEKS, type WeekPick,
+  clearDraft, emptyWeeks, loadDraft, weekIds, WEEKS, type WeekPick,
 } from '../../lib/subscriptionDraft'
-import type { Address, Subscription, SubscriptionSelections } from '../../lib/types'
+import type { Address, Subscription } from '../../lib/types'
 import { formatAddress } from '../Account/AddressForm'
 import { WeeksPicker } from './WeeksPicker'
 import './Subscriptions.css'
@@ -23,8 +23,8 @@ const dayStr = (d: Date) => d.toISOString().split('T')[0]
 const minDelivery = () => dayStr(new Date(Date.now() + 2 * 86400000))
 
 /**
- * تثبيت ألعاب الأسابيع الأربعة بعد موافقة الإدارة (APPROVED)، أو تعديل أسبوع بعد التفعيل (ACTIVE).
- * POST /subscriptions/:id/selections  و  PATCH /subscriptions/:id/weeks/:n/selections
+ * تثبيت ألعاب الأسابيع الأربعة بعد موافقة الإدارة (APPROVED). بعد التفعيل الألعاب للعرض بس.
+ * POST /subscriptions/:id/selections
  */
 export default function SubscriptionSelect() {
   const { t } = usePreferences()
@@ -49,7 +49,7 @@ export default function SubscriptionSelect() {
       ) : sub.status === 'APPROVED' ? (
         <Finalize sub={sub} />
       ) : sub.status === 'ACTIVE' ? (
-        <EditActive sub={sub} />
+        <NoticeBox text={t('ألعابك مثبّتة للأسابيع الأربعة. شوفها من «عرض ألعابي» بصفحة اشتراكاتي.', 'Your games are confirmed for the four weeks. See them with "View my games" in your subscriptions.')} />
       ) : sub.status === 'PENDING' ? (
         <NoticeBox text={t('طلبك لسا عند الإدارة. بعد الموافقة بتقدر تثبّت ألعابك من هون.', 'Your request is still with the team. Once approved you can confirm your games here.')} />
       ) : (
@@ -169,79 +169,5 @@ function Finalize({ sub }: { sub: Subscription }) {
         </div>
       )}
     </>
-  )
-}
-
-/* ── ACTIVE: تعديل أسبوع بعد التفعيل (مسموح لحد 24 ساعة قبل التوصيل) ── */
-function EditActive({ sub }: { sub: Subscription }) {
-  const { t } = usePreferences()
-  const { notify } = useToast()
-  const quota = { gamesPerWeek: sub.games_per_week, maxC: sub.max_c_games }
-  const [weeks, setWeeks] = useState<WeekPick[] | null>(null)
-  const [locked, setLocked] = useState<number[]>([])
-  const [busy, setBusy] = useState<number | null>(null)
-  const sel = useAsync((signal) => subscriptionsApi.selections(sub.id, signal) as Promise<SubscriptionSelections>, [sub.id])
-  const catalog = useAsync((signal) => subscriptionsApi.catalog(signal), [])
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    if (!sel.data) return
-    const byNum = new Map(sel.data.weeks.map((w) => [w.week_number, w]))
-    setWeeks(WEEKS.map((n) => weekFromGames(byNum.get(n)?.games ?? [])))
-    setLocked(
-      WEEKS.filter((n) => {
-        const w = byNum.get(n)
-        if (!w) return true
-        const started = w.order_status && ['DELIVERING', 'DELIVERED', 'COMPLETED'].includes(w.order_status)
-        const soon = w.scheduled_delivery_at ? new Date(w.scheduled_delivery_at).getTime() - Date.now() < 24 * 3600 * 1000 : false
-        return started || soon
-      }),
-    )
-  }, [sel.data])
-
-  if (sel.loading && !weeks) return <Loader />
-  if (sel.error) return <ErrorState error={sel.error} onRetry={sel.reload} />
-  if (!weeks) return null
-
-  async function saveWeek(n: number) {
-    if (!weeks) return
-    const ids = weekIds(weeks[n - 1])
-    if (ids.length < quota.gamesPerWeek) {
-      notify(t(`لازم تختار ${quota.gamesPerWeek} ألعاب للأسبوع.`, `Pick ${quota.gamesPerWeek} games for the week.`), 'error')
-      return
-    }
-    setBusy(n)
-    try {
-      await subscriptionsApi.updateWeek(sub.id, n, ids.map((game_id) => ({ game_id, quantity: 1 })))
-      notify(t(`تم حفظ ألعاب الأسبوع ${n}.`, `Week ${n} games saved.`), 'success')
-    } catch (err) {
-      notify(errorMessage(err), 'error')
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  return (
-    <WeeksPicker
-      quota={quota}
-      weeks={weeks}
-      setWeeks={setWeeks}
-      catalog={catalog.data ?? null}
-      catalogLoading={catalog.loading}
-          catalogError={catalog.error}
-          onRetry={catalog.reload}
-      backLabel={t('رجوع لاشتراكاتي', 'Back to my subscriptions')}
-      onBack={() => navigate('/account?tab=subscriptions')}
-      doneLabel={t('تم', 'Done')}
-      onDone={() => navigate('/account?tab=subscriptions')}
-      lockedWeeks={locked}
-      weekExtra={(n) =>
-        locked.includes(n) ? null : (
-          <button type="button" className="subs-btn-primary" disabled={busy === n} onClick={() => void saveWeek(n)}>
-            {busy === n ? t('جارٍ الحفظ…', 'Saving…') : t(`حفظ الأسبوع ${n}`, `Save week ${n}`)}
-          </button>
-        )
-      }
-    />
   )
 }

@@ -33,7 +33,8 @@ export default function Navbar() {
         { to: '/quiz', label: t('محتار؟', 'Not sure?') },
         { to: '/cafes', label: t('المقاهي', 'Cafés') },
         { to: '/subscriptions', label: t('اشتراكاتنا', 'Subscriptions') },
-        { to: '/about', label: t('كيف تشتغل؟', 'How it works') },
+        { to: '/how-it-works', label: t('كيف تشتغل؟', 'How it works') },
+        { to: '/about', label: t('عن كرت ونرد', 'About') },
       ]
 
   return (

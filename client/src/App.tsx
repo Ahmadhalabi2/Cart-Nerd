@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar/Navbar'
 import Footer from './components/Footer/Footer'
-import PromoBar from './components/PromoBar/PromoBar'
 import OfflineNotice from './components/OfflineNotice/OfflineNotice'
 import BackToTop from './components/BackToTop/BackToTop'
 import PageLoader from './components/PageLoader/PageLoader'
@@ -94,7 +93,6 @@ export default function App() {
     <>
       <ScrollToTop />
       <Navbar />
-      <PromoBar />
 
       <Suspense fallback={<PageLoader />}>
         <Routes>

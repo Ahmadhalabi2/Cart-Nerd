@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Storefront, MagnifyingGlass, PencilSimpleLine, Plus, TrashSimple } from '@phosphor-icons/react'
+import { Storefront, MagnifyingGlass, PencilSimpleLine, TrashSimple } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -70,12 +70,7 @@ export default function AdminCafes() {
       className="adm-page"
       eyebrow={t('الإدارة', 'Admin')}
       title={t('إدارة المقاهي', 'Manage cafés')}
-      subtitle={t('مقاهي الشركاء: أضف مقهى جديد أو عدّل بياناته وصوره وألعابه.', 'Partner cafés: add a new café or edit its details, images and games.')}
-      actions={
-        <Link className="ui-btn" to="/admin/cafes/new">
-          <Plus size={15} aria-hidden="true" /> {t('مقهى جديد', 'New café')}
-        </Link>
-      }
+      subtitle={t('مقاهي الشركاء: عدّل بيانات المقهى وصوره وألعابه. المقهى الجديد بينضاف لما توافق على طلب انضمامه.', "Partner cafés: edit a café's details, images and games. A new café is added when you approve its application.")}
     >
       <AdminNav />
 

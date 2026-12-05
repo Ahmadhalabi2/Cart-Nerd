@@ -125,8 +125,10 @@ function CafeCard({ cafe }: { cafe: CafeListItem }) {
           ? <img src={cafe.primary_image_url} alt={cafe.name} loading="lazy" />
           : <div className="cafe-card-img-placeholder"><Coffee size={42} /></div>
         }
-        {/* Badge تقييم ثابت بسبب عدم وجود rating بالـ API */}
-        <span className="cafe-card-rating">4.9 ★</span>
+        {/* التقييم بيظهر بس إذا السيرفر بعت رقم حقيقي */}
+        {Number(cafe.rating_avg) > 0 && (
+          <span className="cafe-card-rating">{Number(cafe.rating_avg).toFixed(1)} ★</span>
+        )}
       </Link>
 
       {/* ── محتوى ── */}

@@ -1,15 +1,16 @@
 // ══════════════════════════════════════════════════════════════════════
 // Backend API - Frontend متصل بالـ Backend الحقيقي
 // ══════════════════════════════════════════════════════════════════════
-import { api, qs } from './api'
+import { ApiError, api, qs } from './api'
 
 import type {
   Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
-  CafeApplicationInput, CafeDetail, CafeInput, CafeListItem,
+  CafeApplicationInput, CafeAvailabilitySlot, CafeDetail, CafeInput, CafeListItem,
+  CafeReservationCreated, CafeReservationInput, MyCafeReservation, MyCoupon,
   CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
   FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
   Order, OrderItemStatus, OrderQuery, OrderStatus,
-  OrderSummary, Package, Page, RegisterInput, Review, ReviewsPage,
+  OrderSummary, Package, Page, RegisterInput, ReturnInspectionInput, Review, ReviewsPage,
   Subscription, SubscriptionCatalog, SubscriptionCreated, SubscriptionSelections,
   TopRatedGame, User,
 } from './types'
@@ -275,18 +276,48 @@ export const adminStatisticsApi = {
 /* ═══════════════════════ فحص المرتجعات (مدير) ═══════════════════════ */
 export const adminReturnInspectionsApi = {
   /** فحص لعبة مرجعة وإنهاء العنصر */
-  inspect: (orderId: number, itemId: number, input: { condition: string; notes?: string }) =>
+  inspect: (orderId: number, itemId: number, input: ReturnInspectionInput) =>
     api.post(`/admin/orders/${orderId}/items/${itemId}/return-inspection`, input),
 }
 
 /* ═══════════════════════ حجوزات المقاهي ═══════════════════════ */
+
+/** الرد الحقيقي { date, duration_minutes, available_slots: [{ start_time, end_time }] }؛
+ *  منقبل كمان مصفوفة نصوص 'HH:MM' أو عناصر فيها time، احتياطاً. */
+function toSlots(data: unknown): CafeAvailabilitySlot[] {
+  const obj = (data ?? {}) as Record<string, unknown>
+  const list = Array.isArray(data) ? data : (obj.available_slots ?? obj.slots ?? obj.available_times ?? [])
+  if (!Array.isArray(list)) return []
+  return list
+    .map((x): CafeAvailabilitySlot => {
+      if (typeof x === 'string') return { start_time: x, end_time: null }
+      const o = (x ?? {}) as Record<string, unknown>
+      const start = o.start_time ?? o.time ?? o.start ?? ''
+      const end = o.end_time ?? o.end ?? null
+      return { start_time: String(start), end_time: typeof end === 'string' ? end.slice(0, 5) : null }
+    })
+    .filter((s) => /^\d{2}:\d{2}/.test(s.start_time))
+    .map((s) => ({ ...s, start_time: s.start_time.slice(0, 5) }))
+}
+
+/** لازم جلسة زبون: 401 بدون دخول، 403 لحساب غير زبون (أدمن) */
 export const cafeReservationsApi = {
-  /** الأوقات المتاحة للحجز */
-  availability: (cafeId: number, gameId: number, params: { date: string }, signal?: AbortSignal) =>
-    api.get(`/cafes/${cafeId}/games/${gameId}/availability${qs(params)}`, { signal }),
-  /** إنشاء حجز جديد */
-  create: (cafeId: number, gameId: number, input: { date: string; start_time: string }) =>
+  /** أوقات البداية المتاحة للعبة بالمقهى بتاريخ معيّن (404 إذا اللعبة مو عرف المقهى) */
+  availability: async (cafeId: number, gameId: number, date: string, signal?: AbortSignal): Promise<CafeAvailabilitySlot[]> =>
+    toSlots(await api.get(`/cafes/${cafeId}/games/${gameId}/availability${qs({ date })}`, { signal })),
+  /** إنشاء حجز وتأكيده فوراً (409 إذا الوقت انحجز) */
+  create: (cafeId: number, gameId: number, input: CafeReservationInput): Promise<CafeReservationCreated> =>
     api.post(`/cafes/${cafeId}/games/${gameId}/reservations`, input),
+  /** حجوزاتي، الأحدث أولاً. إذا الراوت لسا مو منشور (404) منرجّع قائمة فاضية */
+  mine: async (signal?: AbortSignal): Promise<MyCafeReservation[]> => {
+    try {
+      const res = await api.get('/cafe-reservations/me', { signal })
+      return Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : []
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return []
+      throw err
+    }
+  },
   /** إلغاء حجزي */
   cancel: (reservationId: number) => api.patch(`/cafe-reservations/${reservationId}/cancel`),
 }
@@ -308,8 +339,11 @@ export const adminCafeBookingSlotsApi = {
 
 /* ═══════════════════════ الكوبونات ═══════════════════════ */
 export const couponsApi = {
-  /** كوبوناتي */
-  listMine: (signal?: AbortSignal) => api.get('/coupons/me', { signal }),
+  /** كوبوناتي (الأحدث أولاً، حتى 100). الرد { items, next_cursor } وطبقة api بترجّع items بس */
+  listMine: async (signal?: AbortSignal): Promise<MyCoupon[]> => {
+    const res = await api.get(`/coupons/me${qs({ limit: 100 })}`, { signal })
+    return Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : []
+  },
 }
 
 /* ═══════════════════════ إدارة الكوبونات (مدير) ═══════════════════════ */
@@ -336,14 +370,44 @@ export interface AssistantPendingAction {
   draft_id: string
   expires_in_seconds: number
   summary: {
-    order_type?: string
-    items?: { name: string; quantity: number; unit_price?: number; line_total?: number }[]
-    subtotal?: number
-    discount?: number
-    total?: number
+    order_type?: 'RENTAL' | 'PURCHASE' | string
+    items?: {
+      game_id?: number
+      name: string
+      quantity: number
+      unit_price?: string | number
+      line_total?: string | number
+      rental_days?: number
+      start_date?: string
+      end_date?: string
+    }[]
+    address?: string
+    subtotal?: string | number
+    discount?: string | number
+    total?: string | number
     coupon_code?: string | null
     [key: string]: unknown
   }
 }
-export interface AssistantChatResponse { reply: string; pending_action?: AssistantPendingAction | null }
-export interface AssistantConfirmResponse { status: 'created' | 'failed' | 'expired'; message: string; order?: { id?: number } }
+/** لعبة رشّحها كريم: كل القيم من قاعدة البيانات وقت الرد، إلا reason (سطر كريم ليش بتناسب) */
+export interface AssistantGameCard {
+  game_id: number
+  name: string
+  image_url: string | null
+  reason: string
+  rental_price_per_day: string
+  purchase_price: string
+  available_quantity: number
+  min_players: number
+  max_players: number
+  play_duration_minutes: number
+  min_age: number
+  level_game: string
+}
+export interface AssistantChatResponse {
+  reply: string
+  pending_action?: AssistantPendingAction | null
+  /** 1–3 ألعاب بتنعرض ككروت تحت الرد (من الباك إند) */
+  games?: AssistantGameCard[]
+}
+export interface AssistantConfirmResponse { status: 'created' | 'failed' | 'expired'; message: string; order?: { id?: number; status?: string; total_amount?: number } }

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { CalendarCheck, CaretDown, Crown, Heart, Package, Tag, Ticket, Trash } from '@phosphor-icons/react'
 
@@ -9,23 +10,13 @@ import { useCart } from '../../context/CartContext'
 import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
-import { ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
-import type { OrderQuery } from '../../lib/types'
+import { cafeReservationsApi, ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
+import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery } from '../../lib/types'
+import { couponDiscount, formatDate, formatPrice } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
 import OrdersTable, { OrderFilters } from '../Orders/OrdersTable'
-
-/* ═══════════════ Types ═══════════════ */
-interface Coupon {
-  id: number
-  code: string
-  discount_type: 'PERCENTAGE' | 'FIXED'
-  discount_value: number
-  status: 'ACTIVE' | 'USED' | 'EXPIRED'
-  expires_at: string
-  min_order_amount?: number
-}
 
 /* ═══════════════ طلباتي ═══════════════ */
 export function AccountOrders() {
@@ -266,23 +257,22 @@ export function AccountSubscriptions() {
   )
 }
 
-/* ═══════════════ كوبوناتي ═══════════════ */
+/* ═══════════════ كوبوناتي ═══════════════
+ * من السيرفر: GET /coupons/me. الكوبون بينستعمل مرة وحدة على طلب إيجار من صفحة إتمام الطلب.
+ */
+const COUPON_STATUS: Record<CouponStatus, { ar: string; en: string; tone: 'success' | 'muted' | 'danger' }> = {
+  AVAILABLE: { ar: 'متاح', en: 'Available', tone: 'success' },
+  SCHEDULED: { ar: 'لسا ما بلّش', en: 'Not started yet', tone: 'muted' },
+  USED: { ar: 'مستخدم', en: 'Used', tone: 'muted' },
+  EXPIRED: { ar: 'منتهي', en: 'Expired', tone: 'danger' },
+  INACTIVE: { ar: 'موقوف', en: 'Inactive', tone: 'muted' },
+}
+
 export function AccountCoupons() {
   const { t } = usePreferences()
+  const { notify } = useToast()
   const { data, error, loading, reload } = useAsync((signal) => couponsApi.listMine(signal), [])
-  const coupons = (data as any)?.items || []
-
-  const statusLabels = {
-    ACTIVE: t('نشط', 'Active'),
-    USED: t('مستخدم', 'Used'),
-    EXPIRED: t('منتهي', 'Expired'),
-  }
-
-  const statusColors = {
-    ACTIVE: 'success',
-    USED: 'muted',
-    EXPIRED: 'danger',
-  }
+  const coupons = data ?? []
 
   return (
     <section className="ui-card" aria-labelledby="acc-coupons">
@@ -292,7 +282,7 @@ export function AccountCoupons() {
         </h2>
       </div>
 
-      {loading ? (
+      {loading && !data ? (
         <div className="loading-state">
           <div className="spinner" />
           <p>{t('جارٍ التحميل...', 'Loading...')}</p>
@@ -303,57 +293,56 @@ export function AccountCoupons() {
         <EmptyState
           icon={<Ticket size={28} />}
           title={t('ما في كوبونات', 'No coupons')}
-          text={t('رح تحصل على كوبونات خصم مع كل طلب', 'You will receive discount coupons with each order')}
+          text={t('بتوصلك كوبونات خصم على الإيجار كمكافأة لما تكمّل طلباتك.', 'You get rental discount coupons as a reward for completing orders.')}
         />
       ) : (
         <div className="coupons-grid">
-          {coupons.map((coupon: Coupon) => (
-            <article key={coupon.id} className={`coupon-card coupon-card--${statusColors[coupon.status]}`}>
-              <div className="coupon-header">
-                <Ticket size={24} weight="duotone" />
-                <span className={`coupon-status coupon-status--${statusColors[coupon.status]}`}>
-                  {statusLabels[coupon.status]}
-                </span>
-              </div>
-              
-              <div className="coupon-code">{coupon.code}</div>
-              
-              <div className="coupon-discount">
-                {coupon.discount_type === 'PERCENTAGE' 
-                  ? `${coupon.discount_value}%` 
-                  : `${coupon.discount_value.toLocaleString()} ل.س`}
-                {' '}
-                {t('خصم', 'off')}
-              </div>
+          {coupons.map((coupon) => {
+            const st = COUPON_STATUS[coupon.status] ?? { ar: coupon.status, en: coupon.status, tone: 'muted' as const }
+            const min = Number(coupon.min_order_amount)
+            return (
+              <article key={coupon.id} className={`coupon-card coupon-card--${st.tone}`}>
+                <div className="coupon-header">
+                  <Ticket size={24} weight="duotone" />
+                  <span className={`coupon-status coupon-status--${st.tone}`}>
+                    {t(st.ar, st.en)}
+                  </span>
+                </div>
 
-              {coupon.min_order_amount && (
+                <div className="coupon-code" dir="ltr">{coupon.code}</div>
+
+                <div className="coupon-discount">
+                  {couponDiscount(coupon)} {t('خصم', 'off')}
+                </div>
+
                 <p className="coupon-condition">
-                  {t(`الحد الأدنى: ${coupon.min_order_amount.toLocaleString()} ل.س`, `Min: ${coupon.min_order_amount.toLocaleString()} SYP`)}
+                  {coupon.applicable_to === 'PURCHASE'
+                    ? t('على الشراء', 'On purchases')
+                    : t('على طلبات الإيجار', 'On rental orders')}
+                  {min > 0 && t(` · الحد الأدنى ${formatPrice(min)}`, ` · Min ${formatPrice(min)}`)}
                 </p>
-              )}
 
-              <time className="coupon-expiry">
-                {t('ينتهي في', 'Expires')} {new Date(coupon.expires_at).toLocaleDateString('ar-SY', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
+                {coupon.status === 'SCHEDULED' && coupon.valid_from ? (
+                  <time className="coupon-expiry">{t('بيبلّش', 'Starts')} {formatDate(coupon.valid_from)}</time>
+                ) : coupon.expires_at ? (
+                  <time className="coupon-expiry">{t('ينتهي في', 'Expires')} {formatDate(coupon.expires_at)}</time>
+                ) : null}
 
-              {coupon.status === 'ACTIVE' && (
-                <button
-                  type="button"
-                  className="coupon-copy-btn"
-                  onClick={() => {
-                    navigator.clipboard.writeText(coupon.code)
-                    useToast().notify(t('تم نسخ الكود', 'Code copied'))
-                  }}
-                >
-                  {t('نسخ الكود', 'Copy Code')}
-                </button>
-              )}
-            </article>
-          ))}
+                {coupon.status === 'AVAILABLE' && (
+                  <button
+                    type="button"
+                    className="coupon-copy-btn"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(coupon.code)
+                      notify(t('تم نسخ الكود', 'Code copied'))
+                    }}
+                  >
+                    {t('نسخ الكود', 'Copy Code')}
+                  </button>
+                )}
+              </article>
+            )
+          })}
         </div>
       )}
     </section>
@@ -361,30 +350,83 @@ export function AccountCoupons() {
 }
 
 
-/* ═══════════════ حجوزاتي (مقاهي) ═══════════════ */
-const BOOKINGS_KEY = 'kart-cafe-bookings'
-
-interface CafeBooking {
-  id: string
-  cafeName: string
-  gameName: string
-  players: number
-  date: string
-  slot: string
-  name: string
-  status: 'confirmed' | 'completed' | 'cancelled'
-  createdAt: string
+/* ═══════════════ حجوزاتي (مقاهي) ═══════════════
+ * من السيرفر: GET /cafe-reservations/me (الأحدث أولاً)
+ */
+const STATUS_LABEL: Record<CafeReservationStatus, { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
+  CONFIRMED: { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
+  COMPLETED: { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
+  CANCELLED: { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
 }
 
-function readBookings(): CafeBooking[] {
-  try { return JSON.parse(localStorage.getItem(BOOKINGS_KEY) ?? '[]') as CafeBooking[] }
-  catch { return [] }
+const bookingStatus = (status: string) =>
+  STATUS_LABEL[status as CafeReservationStatus] ?? { ar: status, en: status, tone: 'neutral' as const }
+
+/** الإلغاء بس لحجز مؤكد لسا ما بلّش (المواعيد بتوقيت دمشق، +03:00). السيرفر كمان بيرفض قبل الموعد بأقل من ساعتين */
+function canCancelBooking(b: MyCafeReservation) {
+  if (b.status !== 'CONFIRMED') return false
+  const startsAt = new Date(`${b.date}T${b.start_time.slice(0, 5)}:00+03:00`).getTime()
+  return Number.isFinite(startsAt) && startsAt > Date.now()
 }
 
-const STATUS_LABEL: Record<CafeBooking['status'], { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
-  confirmed:  { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
-  completed:  { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
-  cancelled:  { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
+/* ── نافذة تفاصيل الحجز ── */
+function BookingDetails({ booking: b, onClose, onCancel }: {
+  booking: MyCafeReservation
+  onClose: () => void
+  onCancel?: () => void
+}) {
+  const { t, language } = usePreferences()
+  const s = bookingStatus(b.status)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return createPortal(
+    <div className="kc-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="kc-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-details-title">
+        <span className="kc-icon" aria-hidden="true">
+          <CalendarCheck size={24} />
+        </span>
+        <h2 id="bk-details-title">{t(`حجز #${b.id}`, `Booking #${b.id}`)}</h2>
+        <dl className="ui-dl" style={{ marginTop: 'var(--space-4)', textAlign: 'start' }}>
+          <dt>{t('المقهى', 'Café')}</dt>
+          <dd>{b.cafe_name}</dd>
+          {b.cafe_address && (
+            <>
+              <dt>{t('العنوان', 'Address')}</dt>
+              <dd>{b.cafe_address}</dd>
+            </>
+          )}
+          <dt>{t('اللعبة', 'Game')}</dt>
+          <dd>{b.game_name}</dd>
+          <dt>{t('التاريخ', 'Date')}</dt>
+          <dd dir="ltr">{b.date}</dd>
+          <dt>{t('الوقت', 'Time')}</dt>
+          <dd dir="ltr">{b.end_time ? `${b.start_time} - ${b.end_time}` : b.start_time}</dd>
+          <dt>{t('عدد اللاعبين', 'Players')}</dt>
+          <dd>{b.players_count}</dd>
+          <dt>{t('باسم', 'Name')}</dt>
+          <dd>{b.customer_name}</dd>
+          <dt>{t('الحالة', 'Status')}</dt>
+          <dd><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></dd>
+        </dl>
+        <div className="kc-actions" style={onCancel ? undefined : { gridTemplateColumns: '1fr' }}>
+          {onCancel && (
+            <button type="button" className="kc-btn kc-btn--confirm kc-btn--danger" onClick={onCancel}>
+              {t('إلغاء الحجز', 'Cancel booking')}
+            </button>
+          )}
+          <button type="button" className="kc-btn kc-btn--cancel" onClick={onClose} autoFocus>
+            {t('سكّر', 'Close')}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
 }
 
 const PAGE_SIZE = 10
@@ -440,15 +482,18 @@ export function AccountBookings() {
   const { t, language } = usePreferences()
   const confirm = useConfirm()
   const { notify } = useToast()
-  const [bookings, setBookings] = useState<CafeBooking[]>(() => readBookings())
+  const { data, error, loading, reload } = useAsync((signal) => cafeReservationsApi.mine(signal), [])
+  const bookings = data ?? []
+  const [details, setDetails] = useState<MyCafeReservation | null>(null)
+  const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [cafeFilter, setCafeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
 
   // فلاتر
-  const cafes = [...new Set(bookings.map((b) => b.cafeName))]
+  const cafes = [...new Set(bookings.map((b) => b.cafe_name))]
   const filtered = bookings.filter((b) => {
-    if (cafeFilter && b.cafeName !== cafeFilter) return false
+    if (cafeFilter && b.cafe_name !== cafeFilter) return false
     if (statusFilter && b.status !== statusFilter) return false
     return true
   })
@@ -456,18 +501,30 @@ export function AccountBookings() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  async function handleRemove(id: string) {
+  /* إلغاء حجز (PATCH /cafe-reservations/:id/cancel) بعد خطوة تأكيد */
+  async function handleCancel(b: MyCafeReservation) {
+    setDetails(null)
     const ok = await confirm({
-      title: t('حذف الحجز؟', 'Delete booking?'),
-      message: t('رح يُحذف الحجز من قائمتك.', 'This booking will be removed from your list.'),
-      confirmLabel: t('حذف', 'Delete'),
+      title: t('إلغاء الحجز؟', 'Cancel booking?'),
+      message: t(
+        `رح يتلغى حجز «${b.game_name}» بـ ${b.cafe_name} يوم ${b.date} الساعة ${b.start_time}. فيك تلغي لحد ساعتين قبل الموعد.`,
+        `Your booking for “${b.game_name}” at ${b.cafe_name} on ${b.date} at ${b.start_time} will be cancelled. You can cancel up to 2 hours before it starts.`,
+      ),
+      confirmLabel: t('إلغاء الحجز', 'Cancel booking'),
+      cancelLabel: t('خليه', 'Keep it'),
       tone: 'danger',
     })
     if (!ok) return
-    const updated = bookings.filter((b) => b.id !== id)
-    setBookings(updated)
-    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated))
-    notify(t('تم حذف الحجز.', 'Booking deleted.'), 'removed')
+    setCancellingId(b.id)
+    try {
+      await cafeReservationsApi.cancel(b.id)
+      notify(t('تم إلغاء الحجز.', 'Booking cancelled.'))
+      reload()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setCancellingId(null)
+    }
   }
 
   return (
@@ -501,7 +558,11 @@ export function AccountBookings() {
       </div>
 
       {/* الجدول */}
-      {bookings.length === 0 ? (
+      {loading && !data ? (
+        <TableSkeleton rows={3} cols={5} />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : bookings.length === 0 ? (
         <EmptyState
           icon={<CalendarCheck size={28} />}
           title={t('ما في حجوزات', 'No bookings yet')}
@@ -529,27 +590,37 @@ export function AccountBookings() {
               </thead>
               <tbody>
                 {slice.map((b) => {
-                  const s = STATUS_LABEL[b.status] ?? STATUS_LABEL['confirmed']
+                  const s = bookingStatus(b.status)
                   return (
                     <tr key={b.id}>
-                      <td className="acc-booking-id">{b.id}</td>
-                      <td data-label={t('المقهى', 'Café')}>{b.cafeName}</td>
+                      <td className="acc-booking-id">#{b.id}</td>
+                      <td data-label={t('المقهى', 'Café')}>{b.cafe_name}</td>
                       <td data-label={t('الحالة', 'Status')}><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
                       <td data-label={t('اللعبة / اللاعبين', 'Game / Players')}>
                         <span>
-                          <span className="acc-booking-game">{b.gameName}</span>
-                          <small> ({b.players} {t('لاعبين', 'players')})</small>
+                          <span className="acc-booking-game">{b.game_name}</span>
+                          <small> ({b.players_count} {t('لاعبين', 'players')})</small>
                         </span>
                       </td>
-                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.slot}</span></td>
+                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.start_time}</span></td>
                       <td className="acc-booking-actions">
                         <button
                           type="button"
                           className="acc-booking-detail-btn"
-                          onClick={() => void handleRemove(b.id)}
+                          onClick={() => setDetails(b)}
                         >
                           {t('التفاصيل', 'Details')}
                         </button>
+                        {canCancelBooking(b) && (
+                          <button
+                            type="button"
+                            className="ui-btn ui-btn--danger ui-btn--sm"
+                            onClick={() => void handleCancel(b)}
+                            disabled={cancellingId === b.id}
+                          >
+                            {cancellingId === b.id ? t('جارٍ الإلغاء…', 'Cancelling…') : t('إلغاء الحجز', 'Cancel booking')}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )
@@ -571,6 +642,14 @@ export function AccountBookings() {
             </div>
           )}
         </>
+      )}
+
+      {details && (
+        <BookingDetails
+          booking={details}
+          onClose={() => setDetails(null)}
+          onCancel={canCancelBooking(details) ? () => void handleCancel(details) : undefined}
+        />
       )}
     </section>
   )

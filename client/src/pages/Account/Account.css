@@ -674,6 +674,9 @@
 
 .acc-booking-detail-btn:hover { opacity: 0.75; }
 
+/* زر «إلغاء الحجز» جنب «التفاصيل» */
+.acc-booking-actions .ui-btn { margin-inline-start: var(--space-2); }
+
 .acc-booking-pag {
   display: flex;
   align-items: center;

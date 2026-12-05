@@ -128,6 +128,8 @@ export interface Cafe {
 
 export interface CafeListItem extends Cafe {
   primary_image_url: string | null
+  /** متوسط التقييم: السيرفر ما بيبعتو حالياً، وما منعرض تقييم بدونه */
+  rating_avg?: string | number | null
 }
 
 export interface CafeDetail extends Cafe {
@@ -216,6 +218,16 @@ export interface Order {
   items: OrderItem[]
 }
 
+/** جسم POST /admin/orders/:id/items/:itemId/return-inspection */
+export interface ReturnInspectionInput {
+  condition: 'GOOD' | 'DAMAGED' | 'MISSING_PARTS' | 'UNUSABLE'
+  /** السليم + المتضرر = كمية العنصر */
+  good_quantity: number
+  damaged_quantity: number
+  /** مطلوبة لكل حالة غير GOOD، حتى 1000 حرف */
+  notes?: string | null
+}
+
 export interface Page<T> {
   items: T[]
   total: number
@@ -244,8 +256,33 @@ export interface CreateOrderItemInput {
 export interface CreateOrderInput {
   order_type: OrderType
   address: string
-  coupon_code?: string
+  /** كود كوبون من كوبوناتي (GET /coupons/me): للإيجار بس، أو null بدون كوبون */
+  coupon_code?: string | null
   items: CreateOrderItemInput[]
+}
+
+/* ───────────────────────── الكوبونات ───────────────────────── */
+
+/** AVAILABLE = فيك تستعمله هلق. الحالة محسوبة بالسيرفر من التواريخ */
+export type CouponStatus = 'AVAILABLE' | 'USED' | 'EXPIRED' | 'INACTIVE' | 'SCHEDULED'
+
+/** كوبون مخصص لحسابي كما يرجعه GET /coupons/me */
+export interface MyCoupon {
+  /** رقم الكوبون المخصص للحساب (user_coupon) */
+  id: number
+  coupon_id: number
+  code: string
+  name: string
+  discount_type: 'PERCENTAGE' | 'FIXED'
+  /** رقم عشري كنص، مثال "10.00" */
+  discount_value: string
+  min_order_amount: string
+  applicable_to: 'RENTAL' | 'PURCHASE' | 'BOTH'
+  status: CouponStatus
+  valid_from: string
+  expires_at: string | null
+  used_at: string | null
+  created_at: string
 }
 
 export interface RegisterInput {
@@ -413,6 +450,56 @@ export interface CancelSubscriptionResult {
   refund_status: RefundStatus
   refund_amount: string
   refund_reason: RefundReason | null
+}
+
+/* ───────────────────────── حجوزات ألعاب المقاهي ───────────────────────── */
+
+export type CafeReservationStatus = 'CONFIRMED' | 'CANCELLED' | 'COMPLETED'
+
+/** وقت بداية متاح من GET /cafes/:cafeId/games/:gameId/availability (بتوقيت دمشق) */
+export interface CafeAvailabilitySlot {
+  start_time: string        // HH:MM
+  end_time: string | null   // HH:MM
+}
+
+/** جسم POST /cafes/:cafeId/games/:gameId/reservations (الحجز بيتأكد فوراً) */
+export interface CafeReservationInput {
+  customer_name: string
+  customer_phone: string
+  players_count: number
+  date: string        // YYYY-MM-DD
+  start_time: string  // HH:MM
+}
+
+/** رد إنشاء الحجز */
+export interface CafeReservationCreated {
+  id: number
+  cafe_game_id: number
+  customer_name: string
+  customer_phone: string
+  players_count: number
+  starts_at: string
+  ends_at: string
+  status: CafeReservationStatus
+}
+
+/** حجز من GET /cafe-reservations/me (الأحدث أولاً) */
+export interface MyCafeReservation {
+  id: number
+  cafe_id: number
+  cafe_name: string
+  cafe_address: string | null
+  game_id: number
+  game_name: string
+  game_image_url: string | null
+  date: string               // YYYY-MM-DD
+  start_time: string         // HH:MM
+  end_time: string | null    // HH:MM
+  players_count: number
+  customer_name: string
+  customer_phone: string
+  status: CafeReservationStatus | (string & {})
+  created_at: string
 }
 
 /* ───────────────────────── طلبات انضمام المقاهي ───────────────────────── */

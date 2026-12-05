@@ -223,8 +223,8 @@ export default function Cart() {
           <p className="cart-summary-note">
             💡{' '}
             {t(
-              'عند المتابعة لإتمام الدفع، فيك تختار من قسائمك المحفوظة أو تدخل رمز كوبون جديد، ورح يصدرلك النظام فاتورتين منفصلتين تلقائياً!',
-              'At checkout you can pick from your saved coupons or enter a new code, and the system will automatically issue two separate invoices!',
+              'عند المتابعة لإتمام الدفع، فيك تختار كوبون من كوبوناتك لفاتورة الإيجار، ورح يصدرلك النظام فاتورة منفصلة للإيجار وللشراء تلقائياً!',
+              'At checkout you can pick one of your coupons for the rental invoice, and the system will automatically issue separate rental and purchase invoices!',
             )}
           </p>
 

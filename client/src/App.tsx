@@ -75,6 +75,7 @@ const About = page(() => import('./pages/About/About'))
 const HowItWorks = page(() => import('./pages/HowItWorks/HowItWorks'))
 const RentalPolicy = page(() => import('./pages/RentalPolicy/RentalPolicy'))
 const PurchasePolicy = page(() => import('./pages/PurchasePolicy/PurchasePolicy'))
+const QrInvite = page(() => import('./pages/QrInvite/QrInvite'))
 const NotFound = page(() => import('./pages/NotFound/NotFound'))
 
 /** يرجع لأعلى الصفحة عند تغيير المسار (بدون الـ hash) */
@@ -110,6 +111,8 @@ export default function App() {
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/quiz" element={<Quiz />} />
+          {/* صفحة QR البوستر (Demo Day): لازم تضل شغالة، البوستر مطبوع */}
+          <Route path="/qr-invite" element={<QrInvite />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/about" element={<About />} />
           <Route path="/how-it-works" element={<HowItWorks />} />

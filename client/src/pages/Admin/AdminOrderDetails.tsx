@@ -5,7 +5,7 @@ import { ErrorState, PageShell } from '../../components/ui/ui'
 import { OrderSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../../context/ConfirmContext'
-import { errorMessage } from '../../lib/api'
+import { ApiError, errorMessage } from '../../lib/api'
 import { adminOrdersApi, adminReturnInspectionsApi, invalidate } from '../../lib/endpoints'
 import { ITEM_STATUS_FLOW, ITEM_STATUS_LABEL, STATUS_TONE } from '../../lib/format'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
@@ -36,14 +36,14 @@ export default function AdminOrderDetails() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data ? (
-        <OrderView order={data} renderItemActions={(item) => (
-            <>
+        <OrderView order={data} renderItemActions={(item) =>
+            /* إيجار تم تسليمه: بينتهي بفحص الإرجاع بدل «مكتمل» (السيرفر بيطلب الفحص قبل الإكمال) */
+            item.item_type === 'RENTAL' && item.status === 'DELIVERED' ? (
+              <ReturnInspection key={item.status} orderId={data.id} item={item} onCompleted={reload} />
+            ) : (
               <ItemStatusEditor key={item.status} orderId={data.id} item={item} onUpdated={reload} />
-              {data.order_type === 'RENTAL' && item.status === 'RETURNED' && (
-                <ReturnInspection orderId={data.id} item={item} onCompleted={reload} />
-              )}
-            </>
-          )} />
+            )
+          } />
       ) : null}
     </PageShell>
   )
@@ -54,7 +54,9 @@ function ItemStatusEditor({ orderId, item, onUpdated }: { orderId: number; item:
   const { t } = usePreferences()
   const { notify } = useToast()
   const confirm = useConfirm()
+  // الإيجار ما بيكتمل من هون: بيكتمل بفحص الإرجاع بعد التسليم
   const options = ITEM_STATUS_FLOW.slice(ITEM_STATUS_FLOW.indexOf(item.status) + 1)
+    .filter((s) => !(item.item_type === 'RENTAL' && s === 'COMPLETED'))
   const [next, setNext] = useState<OrderItemStatus | ''>(options[0] ?? '')
   const [saving, setSaving] = useState(false)
 
@@ -114,29 +116,80 @@ function ItemStatusEditor({ orderId, item, onUpdated }: { orderId: number; item:
 }
 
 
-/** فحص لعبة مرجعة */
+/** شروط السيرفر: حالة GOOD = ولا قطعة متضررة، وغيرها لازم قطعة متضررة وحدة عالأقل وملاحظات. */
+type ReturnCondition = 'GOOD' | 'DAMAGED' | 'MISSING_PARTS' | 'UNUSABLE'
+
+/**
+ * فحص لعبة مرجعة وإنهاء عنصر الإيجار (POST /admin/orders/:id/items/:itemId/return-inspection).
+ * السيرفر بيقبله بس لعنصر إيجار حالته DELIVERED، ومجموع السليم والمتضرر لازم يساوي الكمية.
+ */
 function ReturnInspection({ orderId, item, onCompleted }: { orderId: number; item: OrderItem; onCompleted: () => void }) {
   const { t } = usePreferences()
   const { notify } = useToast()
-  const [condition, setCondition] = useState<'GOOD' | 'DAMAGED' | 'LOST'>('GOOD')
+  const [condition, setCondition] = useState<ReturnCondition>('GOOD')
+  const [goodQty, setGoodQty] = useState(item.quantity)
+  const [damagedQty, setDamagedQty] = useState(0)
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [showForm, setShowForm] = useState(false)
 
-  const conditionLabels = {
-    GOOD: t('بحالة جيدة', 'Good condition'),
+  const conditionLabels: Record<ReturnCondition, string> = {
+    GOOD: t('سليمة', 'Good'),
     DAMAGED: t('متضررة', 'Damaged'),
-    LOST: t('مفقودة', 'Lost'),
+    MISSING_PARTS: t('ناقصها قطع', 'Missing parts'),
+    UNUSABLE: t('ما بتنفع للاستعمال', 'Unusable'),
   }
 
+  /* بتغيير الحالة منعدّل الكميات تلقائياً لتضل متوافقة مع شرط السيرفر */
+  function pickCondition(next: ReturnCondition) {
+    setCondition(next)
+    if (next === 'GOOD') {
+      setGoodQty(item.quantity)
+      setDamagedQty(0)
+    } else if (damagedQty === 0) {
+      setGoodQty(item.quantity - 1)
+      setDamagedQty(1)
+    }
+  }
+
+  const notesRequired = condition !== 'GOOD'
+  const error =
+    goodQty < 0 || damagedQty < 0 || goodQty + damagedQty !== item.quantity
+      ? t(`مجموع السليم والمتضرر لازم يساوي ${item.quantity}.`, `Good plus damaged must equal ${item.quantity}.`)
+      : condition === 'GOOD' && damagedQty > 0
+        ? t('إذا في قطعة متضررة، اختار حالة غير «سليمة».', 'If any copy is damaged, choose a condition other than Good.')
+        : condition !== 'GOOD' && damagedQty === 0
+          ? t('حدد كم نسخة متضررة.', 'Set how many copies are damaged.')
+          : notesRequired && !notes.trim()
+            ? t('اكتب ملاحظة عن حالة اللعبة.', 'Write a note about the game condition.')
+            : null
+
   async function handleInspect() {
+    if (error) return
     setSaving(true)
     try {
-      await adminReturnInspectionsApi.inspect(orderId, item.id, { condition, notes: notes || undefined })
+      await adminReturnInspectionsApi.inspect(orderId, item.id, {
+        condition,
+        good_quantity: goodQty,
+        damaged_quantity: damagedQty,
+        notes: notes.trim() || null,
+      })
       invalidate('games')
-      notify(t('تم فحص المرتجع بنجاح', 'Return inspected successfully'))
+      notify(t('تم فحص المرتجع وإكمال الإيجار.', 'Return inspected and rental completed.'))
       onCompleted()
     } catch (err) {
+      // فحص قديم مسجّل من قبل: السيرفر بيطلب نكمّل العنصر بتغيير الحالة
+      if (err instanceof ApiError && /^Return inspection already exists/i.test(err.raw ?? '')) {
+        try {
+          await adminOrdersApi.updateItemStatus(orderId, item.id, 'COMPLETED')
+          invalidate('games')
+          notify(t('الفحص كان مسجّل من قبل، وتم إكمال الإيجار.', 'The inspection was already logged; the rental is now completed.'))
+          onCompleted()
+        } catch (err2) {
+          notify(errorMessage(err2), 'error')
+        }
+        return
+      }
       notify(errorMessage(err), 'error')
     } finally {
       setSaving(false)
@@ -145,57 +198,61 @@ function ReturnInspection({ orderId, item, onCompleted }: { orderId: number; ite
 
   if (!showForm) {
     return (
-      <button
-        type="button"
-        className="ui-btn ui-btn--sm ui-btn--gold"
-        onClick={() => setShowForm(true)}
-      >
-        <Package size={16} weight="duotone" />
-        {t('فحص المرتجع', 'Inspect Return')}
-      </button>
+      <div className="ord-admin-actions">
+        <button type="button" className="ui-btn ui-btn--sm" onClick={() => setShowForm(true)}>
+          <Package size={16} weight="duotone" />
+          {t('فحص الإرجاع', 'Inspect return')}
+        </button>
+      </div>
     )
   }
 
   return (
-    <div className="return-inspection-form">
-      <h4>{t('فحص المرتجع', 'Inspect Return')}</h4>
-      
-      <div className="form-field">
-        <label>{t('حالة اللعبة', 'Game Condition')}</label>
-        <select value={condition} onChange={(e) => setCondition(e.target.value as any)}>
-          {Object.entries(conditionLabels).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
-      </div>
+    <div className="ord-admin-actions">
+      <div className="ui-form" style={{ width: '100%' }}>
+        <label className="ui-field">
+          <span>{t('حالة اللعبة', 'Game condition')}</span>
+          <select value={condition} onChange={(e) => pickCondition(e.target.value as ReturnCondition)}>
+            {(Object.keys(conditionLabels) as ReturnCondition[]).map((value) => (
+              <option key={value} value={value}>{conditionLabels[value]}</option>
+            ))}
+          </select>
+        </label>
 
-      <div className="form-field">
-        <label>{t('ملاحظات (اختياري)', 'Notes (optional)')}</label>
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder={t('أي ملاحظات عن حالة اللعبة...', 'Any notes about the game condition...')}
-          rows={3}
-        />
-      </div>
+        <div className="ui-form-row">
+          <label className="ui-field">
+            <span>{t('نسخ سليمة', 'Good copies')}</span>
+            <input type="number" min={0} max={item.quantity} value={goodQty}
+              onChange={(e) => setGoodQty(Math.max(0, Math.floor(Number(e.target.value) || 0)))} />
+          </label>
+          <label className="ui-field">
+            <span>{t('نسخ متضررة', 'Damaged copies')}</span>
+            <input type="number" min={0} max={item.quantity} value={damagedQty}
+              onChange={(e) => setDamagedQty(Math.max(0, Math.floor(Number(e.target.value) || 0)))} />
+          </label>
+        </div>
 
-      <div className="form-actions">
-        <button
-          type="button"
-          className="ui-btn ui-btn--sm ui-btn--ghost"
-          onClick={() => setShowForm(false)}
-          disabled={saving}
-        >
-          {t('إلغاء', 'Cancel')}
-        </button>
-        <button
-          type="button"
-          className="ui-btn ui-btn--sm"
-          onClick={handleInspect}
-          disabled={saving}
-        >
-          {saving ? t('جارٍ الحفظ...', 'Saving...') : t('إتمام الفحص', 'Complete Inspection')}
-        </button>
+        <label className="ui-field">
+          <span>{notesRequired ? t('ملاحظات *', 'Notes *') : t('ملاحظات (اختياري)', 'Notes (optional)')}</span>
+          <textarea
+            value={notes}
+            maxLength={1000}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={t('شو الضرر أو شو القطع الناقصة…', 'What is damaged or which pieces are missing…')}
+            rows={3}
+          />
+        </label>
+
+        {error && <p className="ui-field-error">{error}</p>}
+
+        <div className="ord-admin-actions" style={{ borderTop: 0, paddingTop: 0 }}>
+          <button type="button" className="ui-btn ui-btn--sm ui-btn--ghost" onClick={() => setShowForm(false)} disabled={saving}>
+            {t('إلغاء', 'Cancel')}
+          </button>
+          <button type="button" className="ui-btn ui-btn--sm" onClick={handleInspect} disabled={saving || !!error}>
+            {saving ? t('جارٍ الحفظ...', 'Saving...') : t('حفظ الفحص وإكمال الإيجار', 'Save inspection and complete rental')}
+          </button>
+        </div>
       </div>
     </div>
   )

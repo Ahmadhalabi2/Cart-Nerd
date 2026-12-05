@@ -1,0 +1,174 @@
+/* نافذة العدّاد قبل إرسال الطلب (UndoSend) — بتمشي مع الوضعين عبر المتغيرات */
+.us-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 1);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(8 7 18 / 0.62);
+  backdrop-filter: blur(4px);
+  animation: us-fade var(--dur) var(--ease);
+}
+
+.us-card {
+  width: min(400px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: us-pop var(--dur) var(--ease);
+}
+
+.us-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto var(--space-4);
+}
+
+.us-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.us-ring-bg,
+.us-ring-fg {
+  fill: none;
+  stroke-width: 6;
+}
+
+.us-ring-bg {
+  stroke: var(--divider);
+}
+
+.us-ring-fg {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  animation: us-drain linear forwards;
+}
+
+.us-count {
+  position: relative;
+  font-size: 34px;
+  font-weight: var(--fw-black);
+  line-height: 1;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.us-card h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
+  color: var(--heading);
+}
+
+.us-card h2 svg {
+  color: var(--green);
+  flex: none;
+}
+
+.us-card p {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  color: var(--muted);
+}
+
+.us-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.us-btn {
+  min-height: 46px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+
+.us-btn:active {
+  transform: scale(0.97);
+}
+
+.us-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.us-btn--cancel {
+  border-color: var(--danger, #ef4444);
+  background: transparent;
+  color: var(--danger, #ef4444);
+}
+
+.us-btn--cancel:hover {
+  background: var(--danger-soft, rgb(var(--red-rgb) / 0.12));
+}
+
+.us-btn--send {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.us-btn--send:hover {
+  background: var(--gold-hover);
+}
+
+@keyframes us-drain {
+  to {
+    stroke-dashoffset: 213.6; /* محيط الدائرة (2π·34) */
+  }
+}
+
+@keyframes us-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes us-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@media (max-width: 380px) {
+  .us-card {
+    padding: var(--space-6) var(--space-4) var(--space-4);
+  }
+  .us-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .us-backdrop,
+  .us-card {
+    animation: none;
+  }
+}

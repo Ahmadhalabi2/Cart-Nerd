@@ -6,6 +6,7 @@ import {
 } from '@phosphor-icons/react'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
 import { Link, useNavigate } from 'react-router-dom'
@@ -438,6 +439,8 @@ function B2BSection() {
     return () => window.clearTimeout(id)
   }, [draft])
 
+  const undo = useUndoSend()
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
@@ -456,6 +459,7 @@ function B2BSection() {
       return
     }
 
+    undo.start(() => void (async () => {
     setSubmitting(true)
     try {
       if (approved) {
@@ -504,6 +508,7 @@ function B2BSection() {
     } finally {
       setSubmitting(false)
     }
+    })())
   }
 
   const sendLabel = submitting
@@ -516,6 +521,7 @@ function B2BSection() {
 
   return (
     <div className="b2b-section">
+      {undo.dialog}
       {/* ── الباقتين ── */}
       <div className="b2b-plans">
         {CAFE_PLANS.map((p) => {
@@ -1123,6 +1129,8 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
 
   /* إرسال حقيقي للباك إند: POST /subscriptions — منطابق الباقة المعروضة
      بباقة B2C من السيرفر حسب عدد الألعاب بالأسبوع (٢ / ٣ / ٥) */
+  const undo = useUndoSend()
+
   async function handleConfirm() {
     if (!user) {
       notify(t('سجّل دخول أولاً لتأكيد الاشتراك.', 'Log in first to confirm your subscription.'))
@@ -1134,6 +1142,7 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
       return
     }
 
+    undo.start(() => void (async () => {
     setSubmitting(true)
     try {
       const serverPackages = await packagesApi.list('B2C')
@@ -1163,10 +1172,12 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
     } finally {
       setSubmitting(false)
     }
+    })())
   }
 
   return (
     <div className="subs-step-card subs-step-card--wide">
+      {undo.dialog}
       <h2 className="subs-step-title">{t('ملخص اشتراكك الأسبوعي', 'Your weekly subscription summary')}</h2>
 
       <div className="subs-confirm-card">

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Info } from '@phosphor-icons/react'
 import { FormError } from '../../components/ui/ui'
 import { useAuth } from '../../context/AuthContext'
+import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import { useToast } from '../../context/ToastContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { addressesApi, couponsApi, invalidate, ordersApi } from '../../lib/endpoints'
@@ -57,6 +58,7 @@ export default function Checkout() {
   const navigate = useNavigate()
   const { user, isAdmin } = useAuth()
   const { notify } = useToast()
+  const undo = useUndoSend()
   const { items, clearMode } = useShopActions()
   useCartStockCheck()
   const placing = useRef(false)
@@ -192,6 +194,7 @@ export default function Checkout() {
       .filter(Boolean)
       .join(' | ')
 
+    undo.start(() => void (async () => {
     setSubmitting(true)
     placing.current = true
     const created: { mode: OrderType; id: number | string }[] = []
@@ -243,6 +246,7 @@ export default function Checkout() {
     } finally {
       setSubmitting(false)
     }
+    })())
   }
 
   /** الباك إند بيرجّع «Insufficient stock for game 133 …»: منحكيها بالعربي مع اسم اللعبة بدل رقمها */
@@ -265,6 +269,7 @@ export default function Checkout() {
 
   return (
     <div className="co-page">
+      {undo.dialog}
       {/* ══ الرأس ══ */}
       <header className="co-head">
         <div className="co-head-text">

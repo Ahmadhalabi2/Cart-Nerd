@@ -1,3 +1,4 @@
+import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CaretDown, MapPin } from '@phosphor-icons/react'
@@ -274,6 +275,8 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cafe.id, selectedGame, date, canBook, slotsNonce])
 
+  const undo = useUndoSend()
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setFormError(null)
@@ -289,6 +292,7 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
     const gameName = shelfGames.find((g) => String(g.id) === selectedGame)?.name ?? selectedGame
     const endTime = slots.find((s) => s.start_time === slot)?.end_time
 
+    undo.start(() => void (async () => {
     setSubmitting(true)
     try {
       const created = await cafeReservationsApi.create(cafe.id, Number(selectedGame), {
@@ -323,6 +327,7 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
     } finally {
       setSubmitting(false)
     }
+    })())
   }
 
   if (confirm) {
@@ -331,6 +336,7 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
 
   return (
     <>
+    {undo.dialog}
     <form className="cd-booking-form" onSubmit={handleSubmit} noValidate>
       <p className="cd-booking-eyebrow">{t('حجز فوري ومجاني', 'Free instant booking')}</p>
       <h2 className="cd-booking-title">

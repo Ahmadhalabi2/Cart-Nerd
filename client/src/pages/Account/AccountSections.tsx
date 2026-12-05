@@ -207,7 +207,7 @@ export function AccountSubscriptions() {
                       <span className={`ui-badge ui-badge--${tone}`}>{t(ar, en)}</span>
                     </b>
                     <p>
-                      {t('طلب', 'Request')} #{s.id} — {t('الدفع عند التوصيل', 'cash on delivery')} —{' '}
+                      {t('الدفع عند التوصيل', 'Cash on delivery')} —{' '}
                       {Number(s.package_price_snapshot).toLocaleString('en-US')} {t('ل.س', 'SYP')}
                     </p>
                     {s.first_delivery_at && (

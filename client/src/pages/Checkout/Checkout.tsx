@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { addressesApi, invalidate, ordersApi } from '../../lib/endpoints'
-import { errorMessage } from '../../lib/api'
+import { ApiError, errorMessage } from '../../lib/api'
 import { formatPrice, toNumber } from '../../lib/format'
 import { formatAddress } from '../Account/AddressForm'
 import type { CreateOrderInput, OrderType } from '../../lib/types'
@@ -163,8 +163,10 @@ export default function Checkout() {
     setSubmitting(true)
     placing.current = true
     const created: { mode: OrderType; id: number | string }[] = []
+    let failing: (typeof groups)[number] | undefined
     try {
       for (const g of groups) {
+        failing = g
         const input: CreateOrderInput = {
           order_type: g.mode,
           address,
@@ -194,17 +196,29 @@ export default function Checkout() {
     } catch (err) {
       placing.current = false
       if (created.length > 0) invalidate('games')
+      const why = orderError(err, failing)
       setError(
         created.length > 0
-          ? t(
-              `تم إصدار جزء من الفواتير، لكن فشل الباقي: ${errorMessage(err)}`,
-              `Some invoices were issued, but the rest failed: ${errorMessage(err)}`,
-            )
-          : errorMessage(err),
+          ? t(`تم إصدار جزء من الفواتير، لكن فشل الباقي: ${why}`, `Some invoices were issued, but the rest failed: ${why}`)
+          : why,
       )
     } finally {
       setSubmitting(false)
     }
+  }
+
+  /** الباك إند بيرجّع «Insufficient stock for game 133 …»: منحكيها بالعربي مع اسم اللعبة بدل رقمها */
+  function orderError(err: unknown, group?: (typeof groups)[number]) {
+    const raw = err instanceof ApiError ? err.raw ?? '' : ''
+    const id = /^Insufficient stock for game (\d+)/i.exec(raw)?.[1]
+    const name = id ? group?.items.find((i) => i.gameId === Number(id))?.name : undefined
+    if (!name) return errorMessage(err)
+    return group?.mode === 'RENTAL'
+      ? t(
+          `ما في نسخ كافية من «${name}» بالتواريخ اللي اخترتها. خفّف الكمية أو غيّر تاريخ التوصيل.`,
+          `Not enough copies of "${name}" for the dates you picked. Lower the quantity or change the delivery date.`,
+        )
+      : t(`ما في نسخ كافية من «${name}» للشراء هلق. خفّف الكمية.`, `Not enough copies of "${name}" to buy right now. Lower the quantity.`)
   }
 
   if (groups.length === 0) return null

@@ -2101,3 +2101,121 @@ button.b2b-chip:hover {
     font-size: var(--fs-md);
   }
 }
+
+/* ══ ريسبونسيف الـ wizard على الموبايل (اختيار الباقة والألعاب) ══ */
+@media (max-width: 600px) {
+  .subs-wizard-page {
+    padding-inline: var(--space-4);
+    overflow-x: clip;
+  }
+
+  /* الخطوات: ما بتطلع برا الشاشة، بتلتف وبتصغر */
+  .subs-wizard-steps {
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .subs-wizard-step {
+    padding: 4px 10px;
+    white-space: normal;
+  }
+
+  .subs-wizard-step-sep {
+    display: none;
+  }
+
+  /* الألعاب: عمودين بدل عمود طويل */
+  .subs-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .sg-img-wrap {
+    aspect-ratio: 1 / 1;
+  }
+
+  .sg-body {
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .sg-desc {
+    display: none;
+  }
+
+  .sg-name {
+    font-size: var(--fs-sm);
+  }
+
+  .sg-meta {
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+    font-size: 11px;
+  }
+
+  .sg-prices {
+    grid-template-columns: 1fr;
+    padding: var(--space-2);
+  }
+
+  .sg-select-btn {
+    padding-inline: var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  /* شريط الأزرار تحت: صف واحد مضغوط بدل ما يغطي الشاشة */
+  /* bottom 92px: يضل فوق زر المساعد العايم (ما منلمس الزر) */
+  .subs-step1-footer {
+    bottom: 92px;
+    flex-wrap: nowrap;
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .subs-step1-footer .subs-btn-primary,
+  .subs-step1-footer .subs-btn-ghost {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 42px;
+    padding-inline: var(--space-2);
+    font-size: var(--fs-xs);
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .subs-tier-bar-item {
+    min-width: 0;
+    flex-basis: 100%;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .wk-tab {
+    padding-inline: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* زر «لفوق» بيغطي زر التالي بشريط الأزرار الثابت */
+  body:has(.subs-step1-footer) .back-to-top {
+    display: none;
+  }
+}
+
+/* مبدّل الباقة (Pro / Max) بنموذج المقهى: ما يطلع برا البطاقة على الشاشات الضيقة */
+@media (max-width: 600px) {
+  .b2b-plan-toggle {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .b2b-plan-toggle button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.25;
+    font-size: var(--fs-xs);
+  }
+}

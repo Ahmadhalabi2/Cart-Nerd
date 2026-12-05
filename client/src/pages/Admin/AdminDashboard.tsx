@@ -5,7 +5,8 @@ import { adminStatisticsApi } from '../../lib/endpoints'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { 
   ChartLine, Package, ShoppingCart, TrendUp, Users, 
-  CurrencyCircleDollar, GameController, Trophy, WarningCircle, ArrowRight 
+  CurrencyCircleDollar, GameController, Trophy, WarningCircle, ArrowRight,
+  CreditCard, Shapes, Storefront 
 } from '@phosphor-icons/react'
 import './AdminDashboard.css'
 
@@ -199,6 +200,18 @@ export default function AdminDashboard() {
           <Link to="/admin/cafe-applications" className="quick-link">
             <TrendUp size={24} weight="duotone" />
             <span>{t('طلبات المقاهي', 'Cafe Applications')}</span>
+          </Link>
+          <Link to="/admin/subscriptions" className="quick-link">
+            <CreditCard size={24} weight="duotone" />
+            <span>{t('الاشتراكات', 'Subscriptions')}</span>
+          </Link>
+          <Link to="/admin/categories" className="quick-link">
+            <Shapes size={24} weight="duotone" />
+            <span>{t('التصنيفات', 'Categories')}</span>
+          </Link>
+          <Link to="/" className="quick-link">
+            <Storefront size={24} weight="duotone" />
+            <span>{t('عرض الموقع', 'View site')}</span>
           </Link>
         </div>
       </div>

@@ -72,6 +72,11 @@
   white-space: nowrap;
 }
 
+.nav-links.nav-links--admin a {
+  padding-inline: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
 .nav-links a {
   position: relative;
   display: flex;

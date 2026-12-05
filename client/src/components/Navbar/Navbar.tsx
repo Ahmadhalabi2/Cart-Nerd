@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { DiceFive, List, Moon, SignIn, Sun, Tote, Translate, User, UserPlus, X } from '@phosphor-icons/react'
+import { DiceFive, List, Moon, SignIn, Storefront, Sun, Tote, Translate, User, UserPlus, X } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
 
 import logoImg from '../../assets/images/logo.svg'
@@ -18,14 +18,17 @@ export default function Navbar() {
   const { count } = useCart()
   const closeMenu = useCallback(() => setOpen(false), [])
   const pending = useAdminPending(isAdmin)
-  const pendingTotal = (pending?.orders ?? 0) + (pending?.subscriptions ?? 0)
   const onHomeClick = useHomeLink(closeMenu)
 
   // المدير بيشوف أدوات الإدارة بس: بلا روابط الموقع العامة وبلا سلة (حسابات الإدارة ما بتطلب)
-  const links = isAdmin
+  const links: { to: string; label: string; badge?: number }[] = isAdmin
     ? [
         { to: '/admin', label: t('لوحة التحكم', 'Dashboard') },
-        { to: '/admin/games', label: t('إدارة الألعاب', 'Manage games') },
+        { to: '/admin/games', label: t('الألعاب', 'Games') },
+        { to: '/admin/orders', label: t('الطلبات', 'Orders'), badge: pending?.orders },
+        { to: '/admin/cafes', label: t('المقاهي', 'Cafés') },
+        { to: '/admin/subscriptions', label: t('الاشتراكات', 'Subscriptions'), badge: pending?.subscriptions },
+        { to: '/admin/cafe-applications', label: t('طلبات المقاهي', 'Café applications'), badge: pending?.cafe_applications },
       ]
     : [
         { to: '/', label: t('الرئيسية', 'Home') },
@@ -49,13 +52,13 @@ export default function Navbar() {
           <img src={theme === 'light' ? logoLightImg : logoImg} alt={t('كرت ونرد', 'Kart W Nard')} className="brand-logo" />
         </Link>
 
-        <nav className={open ? 'nav-links is-open' : 'nav-links'} aria-label={t('القائمة الرئيسية', 'Main menu')}>
+        <nav className={`nav-links${isAdmin ? ' nav-links--admin' : ''}${open ? ' is-open' : ''}`} aria-label={t('القائمة الرئيسية', 'Main menu')}>
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.to === '/' || link.to === '/admin'} onClick={link.to === '/' ? onHomeClick : closeMenu}>
               {link.label}
-              {isAdmin && link.to === '/admin' && pendingTotal > 0 && (
-                <span className="nav-link-dot" aria-label={t(`${pendingTotal} طلب معلّق`, `${pendingTotal} pending`)}>
-                  {pendingTotal > 99 ? '99+' : pendingTotal}
+              {!!link.badge && (
+                <span className="nav-link-dot" aria-label={t(`${link.badge} معلّق`, `${link.badge} pending`)}>
+                  {link.badge > 99 ? '99+' : link.badge}
                 </span>
               )}
             </NavLink>
@@ -76,6 +79,12 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          {isAdmin && (
+            <Link to="/" className="nav-play-btn nav-site-btn" aria-label={t('عرض الموقع', 'View site')}>
+              <Storefront size={18} weight="fill" className="nav-play-icon" aria-hidden="true" />
+              <span className="nav-play-label">{t('عرض الموقع', 'View site')}</span>
+            </Link>
+          )}
           {!isAdmin && (
             <Link to="/games" className="nav-play-btn" aria-label={t('تصفّح الألعاب', 'Browse games')}>
               <DiceFive size={18} weight="fill" className="nav-play-icon" aria-hidden="true" />

@@ -323,10 +323,27 @@ export const adminCouponsApi = {
 
 /* ═══════════════════════ المساعد الذكي ═══════════════════════ */
 export const assistantApi = {
-  /** إرسال رسالة للمساعد */
-  chat: (message: string) => api.post('/assistant/chat', { message }),
-  /** تأكيد الطلب المقترح */
-  confirm: () => api.post('/assistant/confirm'),
-  /** إلغاء الطلب المقترح */
-  cancel: () => api.post('/assistant/cancel'),
+  /** إرسال رسالة للمساعد (لازم تسجيل دخول). الواجهة بتبعت آخر الرسائل لأن السيرفر ما بيحفظ المحادثة */
+  chat: (message: string, history: { role: 'user' | 'assistant'; content: string }[] = []): Promise<AssistantChatResponse> =>
+    api.post('/assistant/chat', { message, history }),
+  /** تأكيد الطلب اللي جهّزه المساعد (بزر «تأكيد») */
+  confirm: (draftId: string): Promise<AssistantConfirmResponse> => api.post('/assistant/confirm', { draft_id: draftId }),
+  /** إلغاء الطلب اللي جهّزه المساعد */
+  cancel: (draftId: string): Promise<{ cancelled: boolean; message: string }> => api.post('/assistant/cancel', { draft_id: draftId }),
 }
+
+export interface AssistantPendingAction {
+  draft_id: string
+  expires_in_seconds: number
+  summary: {
+    order_type?: string
+    items?: { name: string; quantity: number; unit_price?: number; line_total?: number }[]
+    subtotal?: number
+    discount?: number
+    total?: number
+    coupon_code?: string | null
+    [key: string]: unknown
+  }
+}
+export interface AssistantChatResponse { reply: string; pending_action?: AssistantPendingAction | null }
+export interface AssistantConfirmResponse { status: 'created' | 'failed' | 'expired'; message: string; order?: { id?: number } }

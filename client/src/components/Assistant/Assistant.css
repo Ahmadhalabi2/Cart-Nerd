@@ -288,3 +288,41 @@
     border-radius: 0;
   }
 }
+
+/* ملخص الطلب المقترح */
+.assistant-pending {
+  border-top: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+.assistant-pending .assistant-actions {
+  border-top: 0;
+  padding-top: var(--space-3);
+}
+.assistant-summary {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-4) var(--space-5) 0;
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+}
+.assistant-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.assistant-summary-total {
+  font-weight: var(--fw-bold);
+  border-top: 1px dashed var(--border);
+  padding-top: var(--space-2);
+}
+.action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* زائر مو مسجّل */
+.assistant-login {
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.assistant-login a { color: var(--accent-text); font-weight: var(--fw-bold); }

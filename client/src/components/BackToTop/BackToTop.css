@@ -5,8 +5,9 @@
 .back-to-top {
   position: fixed;
   z-index: calc(var(--z-header) - 1);
-  inset-block-end: var(--space-6);
-  inset-inline-end: var(--space-6);
+  /* فوق زر المساعد (60px) بنفس العمود، عشان ما يتغطوا فوق بعض */
+  inset-block-end: calc(var(--space-6) + 72px);
+  inset-inline-end: calc(var(--space-6) + 4px);
   display: grid;
   place-items: center;
   width: 52px;
@@ -101,8 +102,8 @@
 
 @media (max-width: 560px) {
   .back-to-top {
-    inset-block-end: var(--space-4);
-    inset-inline-end: var(--space-4);
+    inset-block-end: calc(var(--space-4) + 68px);
+    inset-inline-end: calc(var(--space-4) + 5px);
     width: 46px;
     height: 46px;
   }

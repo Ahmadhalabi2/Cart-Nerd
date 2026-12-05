@@ -41,7 +41,8 @@
 
 @media (max-width: 768px) {
   .assistant-fab {
-    bottom: 80px;
+    bottom: var(--space-4);
+    inset-inline-end: var(--space-4);
     width: 56px;
     height: 56px;
   }

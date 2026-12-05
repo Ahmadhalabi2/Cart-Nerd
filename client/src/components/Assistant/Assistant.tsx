@@ -1,9 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { X, PaperPlaneRight, Robot, User } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
-import { assistantApi } from '../../lib/endpoints'
+import { useAuth } from '../../context/AuthContext'
+import { assistantApi, type AssistantPendingAction } from '../../lib/endpoints'
 import { errorMessage } from '../../lib/api'
+import { formatPrice } from '../../lib/format'
 import './Assistant.css'
 
 interface Message {
@@ -19,6 +22,8 @@ interface Props {
 export default function Assistant({ onClose }: Props) {
   const { t } = usePreferences()
   const { notify } = useToast()
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '0',
@@ -28,39 +33,32 @@ export default function Assistant({ onClose }: Props) {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [hasPreparedOrder, setHasPreparedOrder] = useState(false)
+  // الطلب اللي جهّزه المساعد وبانتظار زر «تأكيد» (بيصلح 10 دقايق بس)
+  const [pending, setPending] = useState<AssistantPendingAction | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [messages, pending])
+
+  const addAssistantMessage = (content: string) =>
+    setMessages((prev) => [...prev, { id: `${Date.now()}-a`, role: 'assistant', content }])
 
   const sendMessage = async () => {
-    if (!input.trim() || loading) return
+    const text = input.trim()
+    if (!text || loading) return
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: input,
-    }
+    // السيرفر ما بيحفظ المحادثة: منبعتله آخر الرسائل (بدون رسالة الترحيب)
+    const history = messages.slice(1).slice(-10).map((m) => ({ role: m.role, content: m.content }))
 
-    setMessages((prev) => [...prev, userMessage])
+    setMessages((prev) => [...prev, { id: `${Date.now()}-u`, role: 'user', content: text }])
     setInput('')
     setLoading(true)
 
     try {
-      const response = await assistantApi.chat(input)
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: response.message || t('عذراً، لم أفهم طلبك', 'Sorry, I did not understand your request'),
-      }
-      setMessages((prev) => [...prev, assistantMessage])
-      
-      // Check if assistant prepared an order
-      if (response.has_prepared_order) {
-        setHasPreparedOrder(true)
-      }
+      const response = await assistantApi.chat(text, history)
+      addAssistantMessage(response.reply || t('عذراً، ما فهمت طلبك', 'Sorry, I did not understand your request'))
+      setPending(response.pending_action ?? null)
     } catch (err) {
       notify(errorMessage(err), 'error')
     } finally {
@@ -69,24 +67,35 @@ export default function Assistant({ onClose }: Props) {
   }
 
   const handleConfirm = async () => {
+    if (!pending || loading) return
+    setLoading(true)
     try {
-      await assistantApi.confirm()
-      notify(t('تم تأكيد الطلب!', 'Order confirmed!'))
-      onClose()
-      // Redirect to cart or orders page
-      window.location.href = '/cart'
+      const res = await assistantApi.confirm(pending.draft_id)
+      addAssistantMessage(res.message)
+      setPending(null)
+      if (res.status === 'created') {
+        notify(t('تم تأكيد الطلب!', 'Order confirmed!'), 'success')
+        onClose()
+        navigate(res.order?.id ? `/orders/${res.order.id}` : '/orders')
+      }
     } catch (err) {
       notify(errorMessage(err), 'error')
+    } finally {
+      setLoading(false)
     }
   }
 
   const handleCancel = async () => {
+    if (!pending || loading) return
+    setLoading(true)
     try {
-      await assistantApi.cancel()
-      setHasPreparedOrder(false)
-      notify(t('تم إلغاء الطلب', 'Order cancelled'))
+      const res = await assistantApi.cancel(pending.draft_id)
+      addAssistantMessage(res.message)
+      setPending(null)
     } catch (err) {
       notify(errorMessage(err), 'error')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -129,32 +138,56 @@ export default function Assistant({ onClose }: Props) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Order Actions */}
-        {hasPreparedOrder && (
-          <div className="assistant-actions">
-            <button onClick={handleConfirm} className="action-btn action-btn--confirm">
-              {t('تأكيد الطلب', 'Confirm Order')}
-            </button>
-            <button onClick={handleCancel} className="action-btn action-btn--cancel">
-              {t('إلغاء', 'Cancel')}
-            </button>
+        {/* ملخص الطلب المقترح + أزرار التأكيد */}
+        {pending && (
+          <div className="assistant-pending">
+            <ul className="assistant-summary">
+              {(pending.summary.items ?? []).map((it, i) => (
+                <li key={i}>
+                  <span>{it.name} × {it.quantity}</span>
+                  {it.line_total != null && <span>{formatPrice(it.line_total)}</span>}
+                </li>
+              ))}
+              {pending.summary.total != null && (
+                <li className="assistant-summary-total">
+                  <span>{t('الإجمالي', 'Total')}</span>
+                  <span>{formatPrice(pending.summary.total)}</span>
+                </li>
+              )}
+            </ul>
+            <div className="assistant-actions">
+              <button onClick={handleConfirm} disabled={loading} className="action-btn action-btn--confirm">
+                {t('تأكيد الطلب', 'Confirm Order')}
+              </button>
+              <button onClick={handleCancel} disabled={loading} className="action-btn action-btn--cancel">
+                {t('إلغاء', 'Cancel')}
+              </button>
+            </div>
           </div>
         )}
 
         {/* Input */}
-        <div className="assistant-input">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-            placeholder={t('اكتب رسالتك...', 'Type your message...')}
-            disabled={loading}
-          />
-          <button onClick={sendMessage} disabled={loading || !input.trim()} aria-label={t('إرسال', 'Send')}>
-            <PaperPlaneRight size={20} weight="fill" />
-          </button>
-        </div>
+        {user ? (
+          <div className="assistant-input">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && sendMessage()}
+              placeholder={t('اكتب رسالتك...', 'Type your message...')}
+              maxLength={800}
+              disabled={loading}
+            />
+            <button onClick={sendMessage} disabled={loading || !input.trim()} aria-label={t('إرسال', 'Send')}>
+              <PaperPlaneRight size={20} weight="fill" />
+            </button>
+          </div>
+        ) : (
+          <div className="assistant-login">
+            {t('سجّل دخولك لتحكي مع المساعد.', 'Sign in to chat with the assistant.')}{' '}
+            <Link to="/login" onClick={onClose}>{t('تسجيل الدخول', 'Sign in')}</Link>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
-import { adminStatisticsApi } from '../../lib/endpoints'
+import { adminCafeApplicationsApi } from '../../lib/endpoints'
+import { loadDashboard as loadOrdersDashboard } from './dashboardData'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { 
   ChartLine, Package, ShoppingCart, TrendUp, Users, 
@@ -40,8 +41,23 @@ export default function AdminDashboard() {
     try {
       setLoading(true)
       setError(null)
-      const data = await adminStatisticsApi.dashboard()
-      setStats(data as DashboardStats)
+      // الأرقام من الطلبات الفعلية (نفس مصدر صفحة الطلبات)، مو من endpoint الإحصائيات اللي شكل ردو غير موثّق
+      const [d, apps] = await Promise.all([
+        loadOrdersDashboard(),
+        adminCafeApplicationsApi.list({ status: 'PENDING' }).catch(() => null),
+      ])
+      const appItems = Array.isArray(apps) ? apps : (apps as { items?: unknown[] } | null)?.items ?? []
+      const customerIds = new Set(d.orders.map((o) => o.user_id).filter((id): id is number => id != null))
+      setStats({
+        total_orders: d.totals.count,
+        total_revenue: d.totals.amount,
+        total_customers: customerIds.size,
+        active_rentals: d.activeRentals.length,
+        pending_orders: d.byStatus.PENDING ?? 0,
+        low_stock_games: d.lowStock.length,
+        overdue_rentals: d.overdue.length,
+        pending_cafe_applications: appItems.length,
+      })
     } catch (err: any) {
       setError(err.message || t('فشل تحميل البيانات', 'Failed to load data'))
     } finally {
@@ -91,7 +107,7 @@ export default function AdminDashboard() {
     },
     {
       icon: <Users weight="duotone" />,
-      label: t('العملاء', 'Customers'),
+      label: t('عملاء لديهم طلبات', 'Customers with orders'),
       value: stats.total_customers || 0,
       color: 'blue',
     },

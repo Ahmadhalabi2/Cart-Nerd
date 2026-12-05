@@ -87,7 +87,7 @@ export default function Navbar() {
           )}
           {!isAdmin && (
             <Link to="/games" className="nav-play-btn" aria-label={t('تصفّح الألعاب', 'Browse games')}>
-              <span className="nav-play-label">{t('العب هلأ', 'Play Now')}</span>
+              <span className="nav-play-label">{t('اطلب لعبة', 'Order a Game')}</span>
             </Link>
           )}
           <button

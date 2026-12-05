@@ -35,6 +35,7 @@ export default function Footer() {
       <footer className="footer footer--admin">
         <div className="container footer-bottom">
           <span>{t('© 2026 كرت ونرد — لوحة الإدارة', '© 2026 Kart W Nard — Admin panel')}</span>
+          <Link to="/" className="footer-admin-link">{t('عرض الموقع', 'View site')}</Link>
         </div>
       </footer>
     )

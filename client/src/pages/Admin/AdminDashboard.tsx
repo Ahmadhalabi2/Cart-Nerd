@@ -22,7 +22,7 @@ interface DashboardStats {
 }
 
 export default function AdminDashboard() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   usePageMeta(
     t('لوحة المعلومات', 'Dashboard'),
     t('إحصائيات ومعلومات المتجر', 'Store statistics and information')
@@ -85,7 +85,8 @@ export default function AdminDashboard() {
     {
       icon: <CurrencyCircleDollar weight="duotone" />,
       label: t('الإيرادات', 'Revenue'),
-      value: `${(stats.total_revenue || 0).toLocaleString()} ل.س`,
+      value: (stats.total_revenue || 0).toLocaleString(),
+      unit: t('ل.س', 'SYP'),
       color: 'gold',
     },
     {
@@ -136,84 +137,95 @@ export default function AdminDashboard() {
 
   const activeAlerts = alerts.filter(a => a.show)
 
+  const today = new Date().toLocaleDateString(language === 'ar' ? 'ar-SY' : 'en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+
+  const quickLinks = [
+    { to: '/admin/games', Icon: GameController, label: t('إدارة الألعاب', 'Manage games') },
+    { to: '/admin/orders', Icon: ShoppingCart, label: t('الطلبات', 'Orders') },
+    { to: '/admin/cafes', Icon: Trophy, label: t('المقاهي', 'Cafés') },
+    { to: '/admin/cafe-applications', Icon: TrendUp, label: t('طلبات المقاهي', 'Café applications') },
+    { to: '/admin/subscriptions', Icon: CreditCard, label: t('الاشتراكات', 'Subscriptions') },
+    { to: '/admin/categories', Icon: Shapes, label: t('التصنيفات', 'Categories') },
+  ]
+
   return (
     <div className="admin-dashboard">
       <header className="dashboard-header">
         <div>
+          <span className="dashboard-eyebrow">{t('الإدارة', 'Admin')}</span>
           <h1>{t('لوحة المعلومات', 'Dashboard')}</h1>
           <p className="dashboard-subtitle">
-            {t('نظرة عامة على أداء المتجر', 'Overview of store performance')}
+            {t('نظرة عامة على أداء المتجر', 'Overview of store performance')} · <span className="dashboard-date">{today}</span>
           </p>
         </div>
+        <Link to="/" className="dashboard-site-btn">
+          <Storefront size={18} weight="duotone" aria-hidden="true" />
+          {t('عرض الموقع', 'View site')}
+        </Link>
       </header>
 
       {/* بطاقات الإحصائيات */}
-      <div className="stat-cards">
-        {statCards.map((card, i) => (
-          <div key={i} className={`stat-card stat-card--${card.color}`}>
-            <div className="stat-card-icon">{card.icon}</div>
-            <div className="stat-card-content">
+      <section className="stat-cards" aria-label={t('الإحصائيات', 'Statistics')}>
+        {statCards.map((card, i) => {
+          const body = (
+            <>
+              <div className="stat-card-top">
+                <span className="stat-card-icon">{card.icon}</span>
+                {card.link && <ArrowRight size={16} className="stat-card-arrow dir-flip" aria-hidden="true" />}
+              </div>
               <span className="stat-card-label">{card.label}</span>
-              <span className="stat-card-value">{card.value}</span>
-            </div>
-            {card.link && (
-              <Link to={card.link} className="stat-card-link">
-                <ArrowRight size={16} className="dir-flip" />
-              </Link>
-            )}
-          </div>
-        ))}
-      </div>
+              <span className="stat-card-value">
+                {card.value}
+                {card.unit && <small>{card.unit}</small>}
+              </span>
+            </>
+          )
+          return card.link ? (
+            <Link key={i} to={card.link} className={`stat-card stat-card--${card.color} is-link`}>{body}</Link>
+          ) : (
+            <div key={i} className={`stat-card stat-card--${card.color}`}>{body}</div>
+          )
+        })}
+      </section>
 
-      {/* التنبيهات */}
-      {activeAlerts.length > 0 && (
-        <div className="dashboard-alerts">
-          <h2>{t('التنبيهات', 'Alerts')}</h2>
-          <div className="alerts-list">
-            {activeAlerts.map((alert, i) => (
-              <Link key={i} to={alert.link} className={`alert-card alert-card--${alert.color}`}>
-                <div className="alert-icon">{alert.icon}</div>
-                <span className="alert-text">{alert.text}</span>
-                <ArrowRight size={16} className="dir-flip" />
+      <div className="dashboard-split">
+        {/* التنبيهات */}
+        <section className="dashboard-panel" aria-labelledby="dash-alerts">
+          <div className="dashboard-panel-head">
+            <h2 id="dash-alerts">{t('تحتاج انتباهك', 'Needs your attention')}</h2>
+            {activeAlerts.length > 0 && <span className="dashboard-count">{activeAlerts.length}</span>}
+          </div>
+          {activeAlerts.length > 0 ? (
+            <div className="alerts-list">
+              {activeAlerts.map((alert, i) => (
+                <Link key={i} to={alert.link} className={`alert-card alert-card--${alert.color}`}>
+                  <span className="alert-icon">{alert.icon}</span>
+                  <span className="alert-text">{alert.text}</span>
+                  <ArrowRight size={16} className="dir-flip" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="dashboard-empty">{t('كل شي تمام، ما في شي معلّق.', 'All clear. Nothing is waiting for you.')}</p>
+          )}
+        </section>
+
+        {/* روابط سريعة */}
+        <section className="dashboard-panel" aria-labelledby="dash-quick">
+          <div className="dashboard-panel-head">
+            <h2 id="dash-quick">{t('روابط سريعة', 'Quick links')}</h2>
+          </div>
+          <div className="quick-links-grid">
+            {quickLinks.map(({ to, Icon, label }) => (
+              <Link key={to} to={to} className="quick-link">
+                <span className="quick-link-icon"><Icon size={20} weight="duotone" aria-hidden="true" /></span>
+                <span>{label}</span>
               </Link>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* روابط سريعة */}
-      <div className="quick-links">
-        <h2>{t('روابط سريعة', 'Quick Links')}</h2>
-        <div className="quick-links-grid">
-          <Link to="/admin/games" className="quick-link">
-            <GameController size={24} weight="duotone" />
-            <span>{t('إدارة الألعاب', 'Manage Games')}</span>
-          </Link>
-          <Link to="/admin/orders" className="quick-link">
-            <ShoppingCart size={24} weight="duotone" />
-            <span>{t('الطلبات', 'Orders')}</span>
-          </Link>
-          <Link to="/admin/cafes" className="quick-link">
-            <Trophy size={24} weight="duotone" />
-            <span>{t('المقاهي', 'Cafes')}</span>
-          </Link>
-          <Link to="/admin/cafe-applications" className="quick-link">
-            <TrendUp size={24} weight="duotone" />
-            <span>{t('طلبات المقاهي', 'Cafe Applications')}</span>
-          </Link>
-          <Link to="/admin/subscriptions" className="quick-link">
-            <CreditCard size={24} weight="duotone" />
-            <span>{t('الاشتراكات', 'Subscriptions')}</span>
-          </Link>
-          <Link to="/admin/categories" className="quick-link">
-            <Shapes size={24} weight="duotone" />
-            <span>{t('التصنيفات', 'Categories')}</span>
-          </Link>
-          <Link to="/" className="quick-link">
-            <Storefront size={24} weight="duotone" />
-            <span>{t('عرض الموقع', 'View site')}</span>
-          </Link>
-        </div>
+        </section>
       </div>
     </div>
   )

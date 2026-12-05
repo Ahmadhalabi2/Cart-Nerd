@@ -197,13 +197,21 @@
 
 /* فوتر المدير المختصر */
 .footer--admin {
-  padding-block: var(--space-5);
+  margin-top: var(--space-10);
+  padding-block: var(--space-8);
 }
 
 .footer--admin .footer-bottom {
   margin-top: 0;
-  justify-content: center;
+  justify-content: space-between;
 }
+
+.footer--admin .footer-admin-link {
+  color: var(--muted);
+  font-weight: var(--fw-bold);
+}
+
+.footer--admin .footer-admin-link:hover { color: var(--gold); }
 
 /* ═══════════════════ Responsive ═══════════════════ */
 

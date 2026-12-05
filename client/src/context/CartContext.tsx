@@ -43,7 +43,7 @@ interface CartValue {
   update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
-  /** بيجيب النسخ المتوفرة من جديد لكل لعبة بالسلة وبينقّص الكمية الزايدة؛ بيرجّع اللي تنقّص */
+  /** بيجيب النسخ المتوفرة والصورة من جديد لكل لعبة بالسلة وبينقّص الكمية الزايدة؛ بيرجّع اللي تنقّص */
   refreshStock: (signal?: AbortSignal) => Promise<{ name: string; quantity: number }[]>
   favorites: number[]
   isFavorite: (gameId: number) => boolean
@@ -195,24 +195,32 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const remove = useCallback((key: string) => setItems((cur) => cur.filter((i) => i.key !== key)), [])
   const clearMode = useCallback((mode: OrderType) => setItems((cur) => cur.filter((i) => i.mode !== mode)), [])
 
-  // النسخ المتوفرة بتتغير بعد الإضافة، وسلات قديمة انحفظت قبل حد الكمية (أو من صفحة اللعبة بدونه).
-  // فمنسأل السيرفر عن كل لعبة بالسلة ومنقص الكمية لحد المتوفر.
+  // النسخ المتوفرة بتتغير بعد الإضافة، وسلات قديمة انحفظت قبل حد الكمية (أو من صفحة اللعبة بدونه)
+  // أو قبل ما تنرفع صورة اللعبة. فمنسأل السيرفر عن كل لعبة بالسلة: منقص الكمية لحد المتوفر
+  // ومنحدّث الصورة.
   const itemsRef = useRef(items)
   itemsRef.current = items
   const refreshStock = useCallback(async (signal?: AbortSignal) => {
     const ids = [...new Set(itemsRef.current.map((i) => i.gameId))]
     const stock = new Map<number, number>()
+    const images = new Map<number, string>()
     await Promise.all(
       ids.map(async (id) => {
         try {
-          const g = (await gamesApi.get(id, signal)) as { available_quantity?: number } | null
+          const g = (await gamesApi.get(id, signal)) as {
+            available_quantity?: number
+            media?: { url: string; media_type: string; is_primary: boolean }[]
+          } | null
           if (typeof g?.available_quantity === 'number') stock.set(id, g.available_quantity)
+          const pics = (g?.media ?? []).filter((m) => m.media_type === 'IMAGE')
+          const pic = (pics.find((m) => m.is_primary) ?? pics[0])?.url
+          if (pic) images.set(id, pic)
         } catch {
           // ما قدرنا نعرف: منخليها متل ما هي، والسيرفر بيرفض الزايد وقت الطلب
         }
       }),
     )
-    if (signal?.aborted || stock.size === 0) return []
+    if (signal?.aborted || (stock.size === 0 && images.size === 0)) return []
     const capOf = (i: CartItem) => {
       const available = stock.get(i.gameId)
       return available === undefined ? undefined : maxQtyOf(available)
@@ -223,10 +231,10 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
     })
     setItems((cur) => {
       const next = cur.map((i) => {
-        const maxQty = capOf(i)
-        if (maxQty === undefined) return i
-        const quantity = Math.min(i.quantity, maxQty)
-        return maxQty === i.maxQty && quantity === i.quantity ? i : { ...i, maxQty, quantity }
+        const maxQty = capOf(i) ?? i.maxQty
+        const quantity = maxQty === undefined ? i.quantity : Math.min(i.quantity, maxQty)
+        const image = images.get(i.gameId) ?? i.image
+        return maxQty === i.maxQty && quantity === i.quantity && image === i.image ? i : { ...i, maxQty, quantity, image }
       })
       return next.every((i, n) => i === cur[n]) ? cur : next
     })

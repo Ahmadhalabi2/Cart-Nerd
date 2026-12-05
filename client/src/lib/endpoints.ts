@@ -225,6 +225,9 @@ export const adminSubscriptionsApi = {
   approve: (id: number) => api.patch(`/admin/subscriptions/${id}/approve`),
   /** رفض طلب PENDING */
   reject: (id: number) => api.patch(`/admin/subscriptions/${id}/reject`),
+  /** تسجيل إنو الأدمن دفع الاسترجاع (بس لـ refund_status = PENDING، ما بيتراجع عنه). الدفع نفسه برّا النظام */
+  refund: (id: number): Promise<{ id: number; refund_status: 'COMPLETED'; refund_amount: string; refunded_at: string }> =>
+    api.patch(`/admin/subscriptions/${id}/refund`),
 }
 
 /* ═══════════════════════ طلبات انضمام المقاهي ═══════════════════════ */

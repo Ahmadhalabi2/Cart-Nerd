@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CheckCircle, CreditCard, XCircle } from '@phosphor-icons/react'
+import { CheckCircle, CreditCard, HandCoins, XCircle } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../../context/ConfirmContext'
 import { usePreferences } from '../../context/PreferencesContext'
-import { errorMessage } from '../../lib/api'
+import { ApiError, errorMessage } from '../../lib/api'
+import { refundBadge, refundReasonLabel } from '../../lib/refund'
 import { adminSubscriptionsApi } from '../../lib/endpoints'
 import { loadAdminPending, subscriptionsItems } from '../../lib/adminData'
 import { formatDate, formatPrice } from '../../lib/format'
@@ -24,8 +25,8 @@ const STATUS: Record<SubscriptionStatus, [ar: string, en: string, tone: Tone]> =
   CANCELLED: ['ملغى', 'Cancelled', 'danger'],
   EXPIRED:   ['منتهي', 'Expired', 'neutral'],
 }
-type Filter = 'ALL' | SubscriptionStatus
-const FILTERS: Filter[] = ['PENDING', 'APPROVED', 'ACTIVE', 'ALL']
+type Filter = 'ALL' | 'REFUNDS' | SubscriptionStatus
+const FILTERS: Filter[] = ['PENDING', 'APPROVED', 'ACTIVE', 'REFUNDS', 'ALL']
 
 export default function AdminSubscriptions() {
   const { t } = usePreferences()
@@ -57,8 +58,43 @@ export default function AdminSubscriptions() {
     void reload()
   }, [reload])
 
-  const rows = filter === 'ALL' ? all : all.filter((s) => s.status === filter)
-  const count = (f: Filter) => (f === 'ALL' ? all.length : all.filter((s) => s.status === f).length)
+  // «استرجاعات معلّقة» فلتر بالواجهة: الـ API ما فيه فلتر بـ refund_status
+  const matches = (s: Subscription, f: Filter) =>
+    f === 'ALL' ? true : f === 'REFUNDS' ? s.refund_status === 'PENDING' : s.status === f
+  const rows = all.filter((s) => matches(s, filter))
+  const count = (f: Filter) => all.filter((s) => matches(s, f)).length
+
+  /** تأكيد إنو الأدمن دفع الاسترجاع للزبون */
+  async function markRefunded(s: Subscription) {
+    const ok = await confirm({
+      title: t(`تأكيد دفع الاسترجاع #${s.id}؟`, `Confirm refund payment #${s.id}?`),
+      message: t(
+        `تأكد إنك دفعت ${formatPrice(s.refund_amount)} للزبون فعلاً. الدفع بيتم برّا النظام، وهاد بس بيسجّل إنو تم. ما بيتراجع عنه.`,
+        `Make sure you actually paid ${formatPrice(s.refund_amount)} to the customer. Payment happens outside the system; this only records it. It cannot be undone.`,
+      ),
+      confirmLabel: t('تأكيد الدفع', 'Confirm payment'),
+    })
+    if (!ok) return
+    setBusyId(s.id)
+    try {
+      const res = await adminSubscriptionsApi.refund(s.id)
+      // نحدّث الصف من رد السيرفر بدون ما نعيد تحميل القائمة
+      setAll((cur) => cur.map((x) => (x.id === s.id ? { ...x, refund_status: res.refund_status, refund_amount: res.refund_amount, refunded_at: res.refunded_at } : x)))
+      notify(t('تم تسجيل الاسترجاع.', 'Refund recorded.'), 'success')
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'SUBSCRIPTION_REFUND_NOT_PENDING') {
+        notify(t('الاسترجاع ما عاد معلّق (ممكن أدمن تاني سجّله). حدّثنا القائمة.', 'This refund is no longer pending (another admin may have recorded it). The list was refreshed.'), 'error')
+        void reload()
+      } else if (err instanceof ApiError && err.code === 'SUBSCRIPTION_NOT_FOUND') {
+        notify(t('الاشتراك غير موجود.', 'Subscription not found.'), 'error')
+        void reload()
+      } else {
+        notify(errorMessage(err), 'error')
+      }
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   async function act(s: Subscription, kind: 'approve' | 'reject') {
     const approve = kind === 'approve'
@@ -106,14 +142,14 @@ export default function AdminSubscriptions() {
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
               >
-                {f === 'ALL' ? t('الكل', 'All') : t(STATUS[f][0], STATUS[f][1])} <span>{count(f)}</span>
+                {f === 'ALL' ? t('الكل', 'All') : f === 'REFUNDS' ? t('استرجاعات معلّقة', 'Pending refunds') : t(STATUS[f][0], STATUS[f][1])} <span>{count(f)}</span>
               </button>
             ))}
           </div>
         </div>
 
         {loading && !loaded ? (
-          <TableSkeleton rows={6} cols={6} />
+          <TableSkeleton rows={6} cols={7} />
         ) : error ? (
           <ErrorState error={error} onRetry={() => void reload()} />
         ) : rows.length === 0 ? (
@@ -129,6 +165,7 @@ export default function AdminSubscriptions() {
                   <th>{t('السعر', 'Price')}</th>
                   <th>{t('تاريخ الطلب', 'Requested')}</th>
                   <th>{t('الحالة', 'Status')}</th>
+                  <th>{t('الاسترجاع', 'Refund')}</th>
                   <th><span className="sr-only">{t('إجراءات', 'Actions')}</span></th>
                 </tr>
               </thead>
@@ -140,12 +177,14 @@ export default function AdminSubscriptions() {
                       <td className="ui-td-main"><b>#{s.id}</b></td>
                       <td data-label={t('المشترك', 'Subscriber')}>
                         {(() => {
-                          const name = s.cafe_name || s.user_name || s.user?.name
-                          const email = s.user_email || s.user?.email
+                          const name = s.customer_name || s.user_name || s.user?.name
+                          const email = s.customer_email || s.user_email || s.user?.email
                           return (
                             <>
                               <b>{name || t(`مستخدم #${s.user_id}`, `User #${s.user_id}`)}</b>
+                              {s.cafe_name && <small className="adm-sub-email">{s.cafe_name}</small>}
                               {email && <small className="adm-sub-email" dir="ltr">{email}</small>}
+                              {s.customer_phone && <small className="adm-sub-email" dir="ltr">{s.customer_phone}</small>}
                             </>
                           )
                         })()}
@@ -153,7 +192,24 @@ export default function AdminSubscriptions() {
                       <td data-label={t('الباقة', 'Package')}>{s.package_name ?? `#${s.package_id}`}</td>
                       <td data-label={t('السعر', 'Price')}>{formatPrice(s.package_price_snapshot)}</td>
                       <td data-label={t('تاريخ الطلب', 'Requested')}>{formatDate(s.created_at, true)}</td>
-                      <td data-label={t('الحالة', 'Status')}><StatusBadge tone={tone}>{t(ar, en)}</StatusBadge></td>
+                      <td data-label={t('الحالة', 'Status')}>
+                        <StatusBadge tone={tone}>{t(ar, en)}</StatusBadge>
+                        {s.handled_by_name && <small className="adm-sub-email">{t('عالجه', 'Handled by')}: {s.handled_by_name}</small>}
+                      </td>
+                      <td data-label={t('الاسترجاع', 'Refund')}>
+                        {(() => {
+                          const rb = refundBadge(s.refund_status, t)
+                          const reason = refundReasonLabel(s.refund_reason, t)
+                          return (
+                            <>
+                              <StatusBadge tone={rb.tone}>{rb.label}</StatusBadge>
+                              {s.refund_status !== 'NOT_REQUIRED' && <small className="adm-sub-email">{formatPrice(s.refund_amount)}</small>}
+                              {s.refund_status === 'COMPLETED' && s.refunded_at && <small className="adm-sub-email">{formatDate(s.refunded_at, true)}</small>}
+                              {s.refund_status !== 'NOT_REQUIRED' && reason && <small className="adm-sub-email">{reason}</small>}
+                            </>
+                          )
+                        })()}
+                      </td>
                       <td className="ui-td-actions">
                         {s.status === 'PENDING' && (
                           <span className="acf-actions">
@@ -162,6 +218,13 @@ export default function AdminSubscriptions() {
                             </button>
                             <button type="button" className="ui-btn ui-btn--danger ui-btn--sm" disabled={busyId === s.id} onClick={() => act(s, 'reject')}>
                               <XCircle size={14} aria-hidden="true" /> {t('رفض', 'Reject')}
+                            </button>
+                          </span>
+                        )}
+                        {s.refund_status === 'PENDING' && (
+                          <span className="acf-actions">
+                            <button type="button" className="ui-btn ui-btn--sm" disabled={busyId === s.id} onClick={() => markRefunded(s)}>
+                              <HandCoins size={14} aria-hidden="true" /> {t('تأكيد دفع الاسترجاع', 'Confirm refund paid')}
                             </button>
                           </span>
                         )}

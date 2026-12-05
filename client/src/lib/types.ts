@@ -369,6 +369,11 @@ export interface Subscription {
   user_name?: string | null
   user_email?: string | null
   user?: { name?: string | null; email?: string | null } | null
+  /** حقول قائمة الأدمن (GET /admin/subscriptions) */
+  customer_name?: string | null
+  customer_email?: string | null
+  customer_phone?: string | null
+  handled_by_name?: string | null
 }
 
 /** رد POST /subscriptions — طلب اشتراك جديد PENDING */

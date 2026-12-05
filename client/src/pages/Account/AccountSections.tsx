@@ -155,8 +155,8 @@ export function AccountSubscriptions() {
       const res = await subscriptionsApi.cancel(id)
       notify(
         t(
-          `تم إلغاء الاشتراك. حالة الاسترجاع: ${res.refund_status === 'PENDING' ? 'قيد المعالجة' : res.refund_status === 'COMPLETED' ? 'مكتمل' : 'غير مطلوب'}`,
-          `Subscription cancelled. Refund status: ${res.refund_status}`,
+          res.refund_status === 'PENDING' ? `تم إلغاء الاشتراك. استرجاع ${formatPrice(res.refund_amount)} قيد المعالجة.` : res.refund_status === 'COMPLETED' ? 'تم إلغاء الاشتراك وتم الاسترجاع.' : 'تم إلغاء الاشتراك. لا يوجد استرجاع.',
+          res.refund_status === 'PENDING' ? `Subscription cancelled. A refund of ${formatPrice(res.refund_amount)} is being processed.` : res.refund_status === 'COMPLETED' ? 'Subscription cancelled and refunded.' : 'Subscription cancelled. No refund.',
         ),
         'success',
       )
@@ -226,13 +226,24 @@ export function AccountSubscriptions() {
                         )}
                       </p>
                     )}
-                    {s.refund_status !== 'NOT_REQUIRED' && (
+                    {s.refund_status === 'PENDING' && (
                       <p className="ui-note">
                         {t(
-                          `الاسترجاع: ${s.refund_status} — ${Number(s.refund_amount).toLocaleString('en-US')} ل.س`,
-                          `Refund: ${s.refund_status} — ${Number(s.refund_amount).toLocaleString('en-US')} SYP`,
+                          `استرجاع بقيمة ${formatPrice(s.refund_amount)} قيد المعالجة`,
+                          `A refund of ${formatPrice(s.refund_amount)} is being processed`,
                         )}
                       </p>
+                    )}
+                    {s.refund_status === 'COMPLETED' && (
+                      <p className="ui-note">
+                        {t(
+                          `تم الاسترجاع (${formatPrice(s.refund_amount)}) بتاريخ ${formatDate(s.refunded_at)}`,
+                          `Refunded (${formatPrice(s.refund_amount)}) on ${formatDate(s.refunded_at)}`,
+                        )}
+                      </p>
+                    )}
+                    {s.refund_status === 'NOT_REQUIRED' && ['CANCELLED', 'EXPIRED'].includes(s.status) && (
+                      <p className="ui-note">{t('لا يوجد استرجاع', 'No refund')}</p>
                     )}
                   </div>
                   {cancellable && (

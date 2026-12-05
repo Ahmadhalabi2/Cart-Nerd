@@ -3,7 +3,7 @@ import type { GameListItem, Order, OrderStatus, OrderSummary } from '../../lib/t
 import { loadCatalog } from '../Games/Games'
 
 /**
- * بيانات لوحة التحكم، كلها من الـ API الموجود (ما في endpoint إحصائيات بالسيرفر):
+ * بيانات لوحة التحكم، احتياطي لما يفشل /admin/statistics/dashboard، كلها من الـ API الموجود:
  * - كل ملخصات الطلبات (صفحات من 100) → الأعداد، القيم، الحالات، الرسم اليومي.
  * - تفاصيل آخر DETAIL_LIMIT طلب → الألعاب الأكتر طلباً، الإيجارات الحالية والمتأخرة.
  * - الكتالوج → المخزون المنخفض والألعاب الموقوفة.

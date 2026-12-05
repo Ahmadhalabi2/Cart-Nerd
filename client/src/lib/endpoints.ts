@@ -257,23 +257,30 @@ export const adminCafeApplicationsApi = {
 }
 
 /* ═══════════════════════ إحصائيات المدير ═══════════════════════ */
+export type StatsPeriod = 'week' | 'month' | 'year' | 'all' | 'custom'
+export interface StatsParams {
+  period?: StatsPeriod
+  /** للفترة المخصصة فقط، بصيغة YYYY-MM-DD */
+  from?: string
+  to?: string
+  /** 1..50 */
+  limit?: number
+}
+
 export const adminStatisticsApi = {
-  /** لوحة المعلومات الكاملة */
-  dashboard: (signal?: AbortSignal) => api.get('/admin/statistics/dashboard', { signal }),
-  /** نظرة عامة على الطلبات */
-  overview: (params: { start_date?: string; end_date?: string } = {}, signal?: AbortSignal) =>
-    api.get(`/admin/statistics/overview${qs(params)}`, { signal }),
-  /** مخطط الإيرادات */
-  revenue: (params: { start_date?: string; end_date?: string; interval?: 'day' | 'week' | 'month' } = {}, signal?: AbortSignal) =>
-    api.get(`/admin/statistics/revenue${qs(params)}`, { signal }),
-  /** أفضل الألعاب/الفئات/العملاء */
-  topGames: (params: { start_date?: string; end_date?: string; limit?: number } = {}, signal?: AbortSignal) =>
-    api.get(`/admin/statistics/top-games${qs(params)}`, { signal }),
-  /** الطلبات حسب الحالة */
-  orders: (params: { start_date?: string; end_date?: string } = {}, signal?: AbortSignal) =>
-    api.get(`/admin/statistics/orders${qs(params)}`, { signal }),
-  /** المخزون الحالي والإيجارات المتأخرة */
-  inventory: (signal?: AbortSignal) => api.get('/admin/statistics/inventory', { signal }),
+  /** لوحة المعلومات الكاملة (كل المؤشرات برد واحد) */
+  dashboard: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/dashboard${qs({ ...params })}`, { signal }),
+  overview: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/overview${qs({ ...params })}`, { signal }),
+  revenue: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/revenue${qs({ ...params })}`, { signal }),
+  topGames: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/top-games${qs({ ...params })}`, { signal }),
+  orders: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/orders${qs({ ...params })}`, { signal }),
+  inventory: (params: StatsParams = {}, signal?: AbortSignal) =>
+    api.get(`/admin/statistics/inventory${qs({ ...params })}`, { signal }),
 }
 
 /* ═══════════════════════ فحص المرتجعات (مدير) ═══════════════════════ */

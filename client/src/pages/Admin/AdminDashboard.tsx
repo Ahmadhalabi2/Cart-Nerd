@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
-import { adminCafeApplicationsApi } from '../../lib/endpoints'
+import { adminCafeApplicationsApi, adminStatisticsApi, type StatsPeriod } from '../../lib/endpoints'
 import { loadDashboard as loadOrdersDashboard } from './dashboardData'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { 
@@ -22,6 +22,23 @@ interface DashboardStats {
   pending_cafe_applications?: number
 }
 
+interface TopGame { name: string; quantity: number; orders_count: number }
+interface TopCustomer { name: string; orders_count: number }
+interface Extra {
+  topGames: TopGame[]
+  topCustomers: TopCustomer[]
+  revenue: { bucket_start: string; total_amount: number }[]
+  ordersChange: number | null
+  revenueChange: number | null
+}
+
+const PERIODS: StatsPeriod[] = ['week', 'month', 'year', 'all']
+const num = (v: unknown) => {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : 0
+}
+const pct = (v: unknown) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
+
 export default function AdminDashboard() {
   const { t, language } = usePreferences()
   usePageMeta(
@@ -32,15 +49,53 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [stats, setStats] = useState<DashboardStats>({})
+  const [extra, setExtra] = useState<Extra | null>(null)
+  const [period, setPeriod] = useState<StatsPeriod>('month')
 
   useEffect(() => {
     loadDashboard()
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [period])
+
+  const loadFromStatistics = async () => {
+    const [res, apps] = await Promise.all([
+      adminStatisticsApi.dashboard({ period, limit: 5 }) as Promise<any>,
+      adminCafeApplicationsApi.list({ status: 'PENDING' }).catch(() => null),
+    ])
+    const d = res?.data ?? res
+    if (!d || !d.overview) throw new Error('bad statistics shape')
+    const ov = d.overview
+    const inv = d.inventory ?? {}
+    const appItems = Array.isArray(apps) ? apps : (apps as { items?: unknown[] } | null)?.items ?? []
+    setStats({
+      total_orders: num(ov.total_orders ?? d.orders?.total_orders),
+      total_revenue: num(ov.total_amount),
+      total_customers: num(ov.unique_customers),
+      active_rentals: num(inv.open_rental_items),
+      pending_orders: num(d.orders?.by_status?.PENDING ?? inv.pending_orders),
+      low_stock_games: num(inv.low_unrented_stock_games) + num(inv.no_unrented_stock_games),
+      overdue_rentals: num(inv.overdue_rental_items),
+      pending_cafe_applications: appItems.length,
+    })
+    setExtra({
+      topGames: (d.top_games?.rentals ?? []).map((g: any) => ({ name: g.name, quantity: num(g.quantity), orders_count: num(g.orders_count) })),
+      topCustomers: (d.top_customers ?? []).map((c: any) => ({ name: c.name, orders_count: num(c.orders_count) })),
+      revenue: (d.revenue ?? []).map((r: any) => ({ bucket_start: r.bucket_start, total_amount: num(r.total_amount) })),
+      ordersChange: pct(d.comparison?.orders_change_percent),
+      revenueChange: pct(d.comparison?.revenue_change_percent),
+    })
+  }
 
   const loadDashboard = async () => {
     try {
       setLoading(true)
       setError(null)
+      try {
+        await loadFromStatistics()
+        return
+      } catch {
+        setExtra(null) // نرجع للحساب من الطلبات
+      }
       // الأرقام من الطلبات الفعلية (نفس مصدر صفحة الطلبات)، مو من endpoint الإحصائيات اللي شكل ردو غير موثّق
       const [d, apps] = await Promise.all([
         loadOrdersDashboard(),
@@ -95,6 +150,7 @@ export default function AdminDashboard() {
       icon: <ShoppingCart weight="duotone" />,
       label: t('إجمالي الطلبات', 'Total Orders'),
       value: stats.total_orders || 0,
+      change: extra?.ordersChange ?? null,
       color: 'purple',
       link: '/admin/orders',
     },
@@ -103,6 +159,7 @@ export default function AdminDashboard() {
       label: t('الإيرادات', 'Revenue'),
       value: (stats.total_revenue || 0).toLocaleString(),
       unit: t('ل.س', 'SYP'),
+      change: extra?.revenueChange ?? null,
       color: 'gold',
     },
     {
@@ -176,6 +233,21 @@ export default function AdminDashboard() {
             {t('نظرة عامة على أداء المتجر', 'Overview of store performance')} · <span className="dashboard-date">{today}</span>
           </p>
         </div>
+        {extra && (
+          <div className="dash-periods" role="group" aria-label={t('الفترة', 'Period')}>
+            {PERIODS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`dash-period${period === p ? ' is-active' : ''}`}
+                aria-pressed={period === p}
+                onClick={() => setPeriod(p)}
+              >
+                {{ week: t('أسبوع', 'Week'), month: t('شهر', 'Month'), year: t('سنة', 'Year'), all: t('الكل', 'All'), custom: '' }[p]}
+              </button>
+            ))}
+          </div>
+        )}
         <Link to="/" className="dashboard-site-btn">
           <Storefront size={18} weight="duotone" aria-hidden="true" />
           {t('عرض الموقع', 'View site')}
@@ -196,6 +268,11 @@ export default function AdminDashboard() {
                 {card.value}
                 {card.unit && <small>{card.unit}</small>}
               </span>
+              {card.change != null && (
+                <span className={`stat-card-change ${card.change >= 0 ? 'is-up' : 'is-down'}`} dir="ltr">
+                  {card.change >= 0 ? '▲' : '▼'} {Math.abs(card.change)}%
+                </span>
+              )}
             </>
           )
           return card.link ? (
@@ -205,6 +282,51 @@ export default function AdminDashboard() {
           )
         })}
       </section>
+
+      {extra && (
+        <div className="dashboard-split dashboard-split--even">
+          <section className="dashboard-panel" aria-labelledby="dash-revenue">
+            <div className="dashboard-panel-head"><h2 id="dash-revenue">{t('الإيرادات', 'Revenue')}</h2></div>
+            {extra.revenue.some((r) => r.total_amount > 0) ? (
+              <div className="dash-bars" dir="ltr">
+                {extra.revenue.map((r) => {
+                  const max = Math.max(...extra.revenue.map((x) => x.total_amount), 1)
+                  return (
+                    <span
+                      key={r.bucket_start}
+                      className="dash-bar"
+                      style={{ height: `${Math.max((r.total_amount / max) * 100, 3)}%` }}
+                      title={`${r.bucket_start.slice(0, 10)}: ${r.total_amount.toLocaleString()} ${t('ل.س', 'SYP')}`}
+                    />
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="dashboard-empty">{t('ما في إيرادات بهالفترة.', 'No revenue in this period.')}</p>
+            )}
+          </section>
+
+          <section className="dashboard-panel" aria-labelledby="dash-top">
+            <div className="dashboard-panel-head"><h2 id="dash-top">{t('الأكثر طلباً', 'Top')}</h2></div>
+            <h3 className="dash-sub">{t('ألعاب مؤجرة', 'Rented games')}</h3>
+            {extra.topGames.length ? (
+              <ol className="dash-rank">
+                {extra.topGames.map((g, i) => (
+                  <li key={i}><span>{g.name}</span><b>{g.quantity}</b></li>
+                ))}
+              </ol>
+            ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}
+            <h3 className="dash-sub">{t('عملاء', 'Customers')}</h3>
+            {extra.topCustomers.length ? (
+              <ol className="dash-rank">
+                {extra.topCustomers.slice(0, 5).map((c, i) => (
+                  <li key={i}><span>{c.name}</span><b>{c.orders_count}</b></li>
+                ))}
+              </ol>
+            ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}
+          </section>
+        </div>
+      )}
 
       <div className="dashboard-split">
         {/* التنبيهات */}

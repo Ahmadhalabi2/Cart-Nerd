@@ -881,3 +881,20 @@
   margin-bottom: 2px;
   overflow-wrap: anywhere;
 }
+
+/* ───────── فلتر الفترة + رسم الإيرادات + الترتيب ───────── */
+.dash-periods { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); }
+.dash-period { padding: 6px 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
+.dash-period.is-active { background: var(--heading); color: var(--bg, #fff); }
+.stat-card-change { font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.stat-card-change.is-up { color: var(--success-solid, #1a8f4c); }
+.stat-card-change.is-down { color: var(--danger-solid); }
+.dashboard-split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-5); }
+.dash-bars { display: flex; align-items: flex-end; gap: 3px; height: 160px; }
+.dash-bar { flex: 1; min-width: 2px; border-radius: 3px 3px 0 0; background: var(--primary, #7c4dff); opacity: .85; }
+.dash-sub { margin: var(--space-3) 0 var(--space-2); font-size: var(--fs-sm); color: var(--muted); }
+.dash-rank { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dash-rank li { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-sm); color: var(--heading); }
+.dash-rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) { .dashboard-split--even { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .dash-periods { width: 100%; justify-content: space-between; } }

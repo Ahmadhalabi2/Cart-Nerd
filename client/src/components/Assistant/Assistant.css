@@ -45,7 +45,7 @@
   justify-content: space-between;
   padding: var(--space-5);
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-dark) 100%);
+  background: linear-gradient(135deg, var(--purple) 0%, #34306b 100%);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
 
@@ -111,7 +111,7 @@
 }
 
 .assistant-message--assistant .message-avatar {
-  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-dark) 100%);
+  background: linear-gradient(135deg, var(--purple) 0%, #34306b 100%);
   color: var(--gold);
 }
 

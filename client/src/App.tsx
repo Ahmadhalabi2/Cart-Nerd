@@ -6,6 +6,7 @@ import Footer from './components/Footer/Footer'
 import OfflineNotice from './components/OfflineNotice/OfflineNotice'
 import BackToTop from './components/BackToTop/BackToTop'
 import PageLoader from './components/PageLoader/PageLoader'
+import RouteGate from './components/RouteGate/RouteGate'
 import AssistantButton from './components/AssistantButton/AssistantButton'
 import { RequireAuth } from './components/ui/ui'
 
@@ -94,6 +95,7 @@ export default function App() {
       <ScrollToTop />
       <Navbar />
 
+      <RouteGate>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -139,6 +141,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </RouteGate>
 
       <Footer />
       <BackToTop />

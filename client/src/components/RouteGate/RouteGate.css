@@ -1,0 +1,43 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   RouteGate — بتخبّي الصفحة لحد ما تجهز وبتبيّن لودر النرد بمكانها
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.route-gate {
+  position: relative;
+}
+
+.route-gate.is-loading {
+  min-height: calc(100vh - 160px);
+  min-height: calc(100svh - 160px);
+}
+
+/* الصفحة بتنبني بالخلفية (عشان صورها وملفاتها تنحمّل) بس مخفية */
+.route-gate.is-loading > :not(.route-gate-overlay) {
+  visibility: hidden;
+}
+
+/* الفوتر ما بيظهر لحاله تحت صفحة فاضية */
+.route-gate.is-loading ~ .footer {
+  visibility: hidden;
+}
+
+.route-gate-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  background: var(--bg);
+  animation: rg-fade 0.15s ease both;
+}
+
+.route-gate-overlay .page-loader {
+  opacity: 1; /* هون ما في داعي للتأخير، البوابة نفسها بتحكم بوقت الظهور */
+  min-height: 0;
+  height: 100%;
+}
+
+@keyframes rg-fade {
+  from {
+    opacity: 0;
+  }
+}

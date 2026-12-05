@@ -80,6 +80,7 @@ const TIER_COLORS: Record<'A' | 'B' | 'C', string> = {
 ══════════════════════════════════════════ */
 type PlanId = 'lamma' | 'sabra' | 'mohtarifin'
 type TabId = 'b2c' | 'b2b'
+/** count = أقصى عدد ممكن من هالفئة بالأسبوع (A وB حتى عدد ألعاب الأسبوع، C حتى max_c_games) */
 interface TierAlloc { tier: 'A' | 'B' | 'C'; count: number }
 
 interface Plan {
@@ -89,6 +90,10 @@ interface Plan {
   priceAr: string; priceEn: string
   descAr: string; descEn: string
   tierLabel: string
+  /** عدد ألعاب الأسبوع (games_per_week): مجموع كل الفئات */
+  gamesPerWeek: number
+  /** حد فئة C بالأسبوع (max_c_games). A وB بدون حد غير المجموع */
+  maxC: number
   tiers: TierAlloc[]
   featuresAr: string[]; featuresEn: string[]
   highlight?: boolean
@@ -103,9 +108,10 @@ const B2C_PLANS: Plan[] = [
     descAr: 'مثالية لسهرات نهاية الأسبوع الحقيقية مع العيلة أو كم رفيق.',
     descEn: 'Perfect for real weekend nights with family or a few friends.',
     tierLabel: 'حصتك الأسبوعية (٢ ألعاب):',
-    tiers: [{ tier: 'A', count: 1 }, { tier: 'B', count: 1 }, { tier: 'C', count: 0 }],
-    featuresAr: ['لعبتين أسبوعياً (١ من فئة A + ١ من فئة B)', 'تبديل مجاني كل أسبوع', 'توصيل واستلام مجاني ضمن المدينة', 'تأمين شامل ضد ضياع القطع الصغيرة'],
-    featuresEn: ['2 games/week (1A + 1B)', 'Free weekly swap', 'Free delivery & pickup within the city', 'Full coverage against lost small pieces'],
+    gamesPerWeek: 2, maxC: 0,
+    tiers: [{ tier: 'A', count: 2 }, { tier: 'B', count: 2 }, { tier: 'C', count: 0 }],
+    featuresAr: ['لعبتين أسبوعياً من فئة A أو B', 'تبديل مجاني كل أسبوع', 'توصيل واستلام مجاني ضمن المدينة', 'تأمين شامل ضد ضياع القطع الصغيرة'],
+    featuresEn: ['2 games a week from tier A or B', 'Free weekly swap', 'Free delivery & pickup within the city', 'Full coverage against lost small pieces'],
   },
   {
     id: 'sabra', nameAr: 'باقة السهرة', nameEn: 'Al-Sahra Plan',
@@ -114,9 +120,10 @@ const B2C_PLANS: Plan[] = [
     descAr: 'خلي سهراتك مؤلفة من تشكيلة متنوعة تجمع التحدي، الذكاء، والضحك.',
     descEn: 'Build your nights around a mix of challenge, wit, and laughter.',
     tierLabel: 'حصتك الأسبوعية (٣ ألعاب):',
-    tiers: [{ tier: 'A', count: 1 }, { tier: 'B', count: 1 }, { tier: 'C', count: 1 }],
-    featuresAr: ['٣ ألعاب أسبوعياً (١A + ١B + ١C)', 'أولوية حجز الألعاب الجديدة والحصرية', 'توصيل واستلام مجاني بأي وقت تختاره', 'دعم فوري لشرح القوانين فيديو إذا احتجت'],
-    featuresEn: ['3 games/week (1A + 1B + 1C)', 'Priority on new & exclusive titles', 'Free delivery & pickup any time', 'Instant video rule-explanation support'],
+    gamesPerWeek: 3, maxC: 1,
+    tiers: [{ tier: 'A', count: 3 }, { tier: 'B', count: 3 }, { tier: 'C', count: 1 }],
+    featuresAr: ['٣ ألعاب أسبوعياً، منهن حتى ١ من فئة C', 'أولوية حجز الألعاب الجديدة والحصرية', 'توصيل واستلام مجاني بأي وقت تختاره', 'دعم فوري لشرح القوانين فيديو إذا احتجت'],
+    featuresEn: ['3 games a week, up to 1 from tier C', 'Priority on new & exclusive titles', 'Free delivery & pickup any time', 'Instant video rule-explanation support'],
     highlight: true, highlightLabelAr: 'الأكثر اختياراً 🔥', highlightLabelEn: 'Most chosen 🔥',
   },
   {
@@ -126,9 +133,10 @@ const B2C_PLANS: Plan[] = [
     descAr: 'للمجموعات الكبيرة وعشاق الألعاب الاستراتيجية والسهرات الطويلة.',
     descEn: 'For large groups, strategy lovers, and long game nights.',
     tierLabel: 'حصتك الأسبوعية (٥ ألعاب):',
-    tiers: [{ tier: 'A', count: 2 }, { tier: 'B', count: 2 }, { tier: 'C', count: 1 }],
-    featuresAr: ['٥ ألعاب أسبوعياً (٢A + ٢B + ١C)', 'إمكانية تمديد لعبة للأسبوع اللي بعده بسهولة', 'هدية إضافية (لعبة ورقية خفيفة) كل شهر', 'توصيل VIP مجاني وسريع'],
-    featuresEn: ['5 games/week (2A + 2B + 1C)', 'Easy one-click extension to next week', 'Monthly bonus light card game gift', 'Fast free VIP delivery'],
+    gamesPerWeek: 5, maxC: 1,
+    tiers: [{ tier: 'A', count: 5 }, { tier: 'B', count: 5 }, { tier: 'C', count: 1 }],
+    featuresAr: ['٥ ألعاب أسبوعياً، منهن حتى ١ من فئة C', 'إمكانية تمديد لعبة للأسبوع اللي بعده بسهولة', 'هدية إضافية (لعبة ورقية خفيفة) كل شهر', 'توصيل VIP مجاني وسريع'],
+    featuresEn: ['5 games a week, up to 1 from tier C', 'Easy one-click extension to next week', 'Monthly bonus light card game gift', 'Fast free VIP delivery'],
   },
 ]
 
@@ -139,13 +147,12 @@ const B2C_PLANS: Plan[] = [
 
 /**
  * يحوّل باقة حقيقية من السيرفر لشكل Plan المستعمل بالواجهة.
- * max_c_games = عدد ألعاب فئة C؛ باقي الكمية (بعد طرح C) تُوزّع بالتساوي على A وB.
+ * القاعدة (متل السيرفر): المجموع حتى games_per_week، وفئة C بس عليها حد (max_c_games).
+ * A وB مفتوحين: فيك تاخد كل الألعاب من وحدة منهن.
  */
 function packageToPlan(pkg: Package): Plan {
-  const c = pkg.max_c_games
-  const remaining = pkg.games_per_week - c
-  const b = Math.floor(remaining / 2)
-  const a = remaining - b
+  const total = pkg.games_per_week
+  const c = Math.min(pkg.max_c_games, total)
 
   const price = Number(pkg.monthly_price).toLocaleString('en-US')
 
@@ -160,19 +167,25 @@ function packageToPlan(pkg: Package): Plan {
     descAr: `${pkg.games_per_week} ألعاب من اختيارك تصلك كل أسبوع لمدة شهر (4 توصيلات).`,
     descEn: `${pkg.games_per_week} games of your choice delivered every week for a full month (4 deliveries).`,
     tierLabel: `حصتك الأسبوعية (${pkg.games_per_week} ${pkg.games_per_week === 1 ? 'لعبة' : 'ألعاب'}):`,
+    gamesPerWeek: total,
+    maxC: c,
     tiers: [
-      { tier: 'A' as const, count: a },
-      { tier: 'B' as const, count: b },
+      { tier: 'A' as const, count: total },
+      { tier: 'B' as const, count: total },
       { tier: 'C' as const, count: c },
     ],
     featuresAr: [
-      `${pkg.games_per_week} ${pkg.games_per_week === 1 ? 'لعبة' : 'ألعاب'} أسبوعياً (يمكن اختيار حتى ${c} من فئة C)`,
+      c > 0
+        ? `${total} ${total === 1 ? 'لعبة' : 'ألعاب'} أسبوعياً، منهن حتى ${c} من فئة C`
+        : `${total} ${total === 1 ? 'لعبة' : 'ألعاب'} أسبوعياً من فئة A أو B`,
       'تبديل مجاني كل أسبوع قبل التوصيل بـ 24 ساعة',
       'توصيل واستلام مجاني',
       'دفع عند التوصيل',
     ],
     featuresEn: [
-      `${pkg.games_per_week} game${pkg.games_per_week === 1 ? '' : 's'} per week (up to ${c} Tier C)`,
+      c > 0
+        ? `${total} game${total === 1 ? '' : 's'} a week, up to ${c} from tier C`
+        : `${total} game${total === 1 ? '' : 's'} a week from tier A or B`,
       'Free weekly swap up to 24h before delivery',
       'Free delivery & pickup',
       'Cash on delivery',
@@ -763,7 +776,7 @@ function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: () => void }) {
             return (
               <div key={tier} className="subs-tier-item">
                 <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier] }}>{t('فئة', 'Tier')} {tier}</span>
-                <span className="subs-tier-count">{alloc?.count ?? 0} {t('لعبة', 'game')}</span>
+                <span className="subs-tier-count">{t(`حتى ${alloc?.count ?? 0}`, `up to ${alloc?.count ?? 0}`)}</span>
               </div>
             )
           })}
@@ -799,7 +812,7 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
   const catalog = catalogAsync.data ?? null
 
   const totalSelected = Object.values(selectedGames).flat().length
-  const totalRequired = plan.tiers.reduce((s, t) => s + t.count, 0)
+  const totalRequired = plan.gamesPerWeek
 
   useScrollTop(step)
 
@@ -841,10 +854,11 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
           catalogLoading={catalogAsync.loading}
           onToggle={(tier, id) => {
             setSelectedGames((prev) => {
-              const alloc = plan.tiers.find((t) => t.tier === tier)?.count ?? 0
               const current = prev[tier]
               if (current.includes(id)) return { ...prev, [tier]: current.filter((x) => x !== id) }
-              if (current.length >= alloc) return prev
+              /* المجموع حتى games_per_week، وفئة C بس عليها حد (max_c_games) */
+              if (Object.values(prev).flat().length >= plan.gamesPerWeek) return prev
+              if (tier === 'C' && current.length >= plan.maxC) return prev
               return { ...prev, [tier]: [...current, id] }
             })
           }}
@@ -878,24 +892,35 @@ function StepGames({
 }) {
   const { t } = usePreferences()
   const totalSelected = Object.values(selectedGames).flat().length
-  const totalRequired = plan.tiers.reduce((s, x) => s + x.count, 0)
-  const tiers = (['A', 'B', 'C'] as const).filter((tier) => (plan.tiers.find((x) => x.tier === tier)?.count ?? 0) > 0)
+  const totalRequired = plan.gamesPerWeek
+  /* فئة C بتختفي إذا الباقة ما فيها ولا لعبة C */
+  const tiers = (['A', 'B', 'C'] as const).filter((tier) => tier !== 'C' || plan.maxC > 0)
+  const weekFull = totalSelected >= totalRequired
 
   return (
     <div className="subs-step1">
       {/* شريط الفئات */}
       <div className="subs-tier-bar">
         {(['A', 'B', 'C'] as const).map((tier) => {
-          const alloc = plan.tiers.find((x) => x.tier === tier)?.count ?? 0
           const chosen = selectedGames[tier].length
           return (
             <div key={tier} className="subs-tier-bar-item">
               <span className="subs-tier-badge" >{t('الفئة', 'Tier')} {tier}:</span>
-              <span className="subs-tier-bar-count">{t(`مختارة ${chosen} / ${alloc}`, `${chosen} / ${alloc} chosen`)}</span>
+              <span className="subs-tier-bar-count">
+                {tier === 'C'
+                  ? t(`مختارة ${chosen} / ${plan.maxC}`, `${chosen} / ${plan.maxC} chosen`)
+                  : t(`مختارة ${chosen}`, `${chosen} chosen`)}
+              </span>
             </div>
           )
         })}
       </div>
+      <p className="subs-loading-note" style={{ textAlign: 'center' }}>
+        <Info size={14} />{' '}
+        {plan.maxC > 0
+          ? t(`اختار ${totalRequired} ${totalRequired === 1 ? 'لعبة' : 'ألعاب'} من أي فئة، ومنهن حتى ${plan.maxC} من فئة C.`, `Pick ${totalRequired} game${totalRequired === 1 ? '' : 's'} from any tier, with up to ${plan.maxC} from tier C.`)
+          : t(`اختار ${totalRequired} ${totalRequired === 1 ? 'لعبة' : 'ألعاب'} من فئة A أو B، كيف ما بدك.`, `Pick ${totalRequired} game${totalRequired === 1 ? '' : 's'} from tier A or B, any mix you like.`)}
+      </p>
 
       {catalogLoading && !catalog && (
         <p className="subs-loading-note" style={{ textAlign: 'center', padding: '2rem 0' }}>
@@ -914,7 +939,6 @@ function StepGames({
 
       {/* قسم كل فئة */}
       {tiers.map((tier) => {
-        const alloc = plan.tiers.find((x) => x.tier === tier)?.count ?? 0
         /* الألعاب الحقيقية بس؛ بلا كتالوج ما منعرض شي */
         const games: import('../../lib/types').SubscriptionCatalogGame[] = catalog ? catalog[tier] : []
         const chosen = selectedGames[tier].length
@@ -930,7 +954,7 @@ function StepGames({
             <div className="subs-games-grid">
               {games.map((game) => {
                 const isSelected = selectedGames[tier].includes(game.id)
-                const isFull = !isSelected && chosen >= alloc
+                const isFull = !isSelected && (weekFull || (tier === 'C' && chosen >= plan.maxC))
                 /* نبني StaticGame-compatible object من كلا النوعين */
                 const card: StaticGame = 'subscription_tier' in game
                   ? {
@@ -1113,11 +1137,11 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
     setSubmitting(true)
     try {
       const serverPackages = await packagesApi.list('B2C')
-      const weeklyCount = plan.tiers.reduce((s, x) => s + x.count, 0)
+      const weeklyCount = plan.gamesPerWeek
       /* نحاول المطابقة بالاسم أولاً (لو الباقة جاية من السيرفر)، ثم بعدد الألعاب */
       const match =
         serverPackages.find((p: any) => p.name === plan.id) ??
-        serverPackages.find((p: any) => p.games_per_week === weeklyCount && p.max_c_games === (plan.tiers.find((x) => x.tier === 'C')?.count ?? 0)) ??
+        serverPackages.find((p: any) => p.games_per_week === weeklyCount && p.max_c_games === plan.maxC) ??
         serverPackages.find((p: any) => p.games_per_week === weeklyCount)
 
       if (!match) {

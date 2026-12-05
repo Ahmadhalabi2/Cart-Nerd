@@ -765,7 +765,7 @@ function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: () => void }) {
       <p className="subs-plan-price">
         <span className="subs-plan-amount">{plan.priceAr}</span>
         <span className="subs-plan-currency"> ل.س</span>
-        <span className="subs-plan-period">/ {t('أسبوعياً', 'week')}</span>
+        <span className="subs-plan-period">/ {t('شهرياً', 'month')}</span>
       </p>
       <p className="subs-plan-desc">{t(plan.descAr, plan.descEn)}</p>
       <div className="subs-plan-tiers">
@@ -1185,7 +1185,7 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
           {/* طريقة الدفع */}
           <div className="subs-confirm-cell">
             <span className="subs-confirm-label">{t('طريقة الدفع:', 'Payment method:')}</span>
-            <span className="subs-confirm-val subs-confirm-val--bold">{t('الدفع عند الاستلام الأسبوعي', 'Weekly cash on delivery')}</span>
+            <span className="subs-confirm-val subs-confirm-val--bold">{t('الدفع كاش عند أول توصيل', 'Cash on first delivery')}</span>
           </div>
           {/* الألعاب */}
           <div className="subs-confirm-cell subs-confirm-cell--full">
@@ -1203,7 +1203,7 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
 
         {/* صف السعر */}
         <div className="subs-confirm-price-row">
-          <span className="subs-confirm-price-label">{t('قيمة الاشتراك الأسبوعي:', 'Weekly subscription value:')}</span>
+          <span className="subs-confirm-price-label">{t('قيمة الاشتراك الشهري:', 'Monthly subscription value:')}</span>
           <span className="subs-confirm-price-val">{plan.priceAr} ل.س</span>
         </div>
       </div>

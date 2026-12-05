@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { DiceFive, List, Moon, SignIn, Storefront, Sun, Tote, Translate, User, UserPlus, X } from '@phosphor-icons/react'
+import { List, Moon, SignIn, Storefront, Sun, Tote, Translate, User, UserPlus, X } from '@phosphor-icons/react'
 import { useCallback, useState } from 'react'
 
 import logoImg from '../../assets/images/logo.svg'
@@ -87,7 +87,6 @@ export default function Navbar() {
           )}
           {!isAdmin && (
             <Link to="/games" className="nav-play-btn" aria-label={t('تصفّح الألعاب', 'Browse games')}>
-              <DiceFive size={18} weight="fill" className="nav-play-icon" aria-hidden="true" />
               <span className="nav-play-label">{t('العب هلأ', 'Play Now')}</span>
             </Link>
           )}

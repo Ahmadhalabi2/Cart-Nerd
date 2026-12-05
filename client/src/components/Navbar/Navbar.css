@@ -615,15 +615,21 @@
 
 @media (max-width: 480px) {
   /* على الشاشات الضيقة الزر بيصير أيقونة نرد ذهبية (النص للقارئ الشاشة عبر aria-label) */
-  .nav-play-btn {
+  /* زر «عرض الموقع» للأدمن بيصير أيقونة بدائرة. زر «العب هلأ» بيضل نص (بدون نرد) */
+  .nav-site-btn {
     width: 36px;
     padding: 0;
     justify-content: center;
     border-radius: 50%;
   }
 
-  .nav-play-label {
+  .nav-site-btn .nav-play-label {
     display: none;
+  }
+
+  .nav-play-btn:not(.nav-site-btn) {
+    padding: 0 var(--space-3);
+    white-space: nowrap;
   }
 
   .brand-logo {
@@ -663,4 +669,23 @@
   font-size: var(--fs-2xs);
   font-weight: var(--fw-black);
   line-height: 1;
+}
+
+/* موبايلات صغيرة (أقل من 360px): زر «العب هلأ» نص، فمنضيّق الأيقونات شوي مشان يضل اللوغو ظاهر */
+@media (max-width: 359px) {
+  .nav-wrap {
+    gap: 6px;
+  }
+
+  .nav-actions {
+    gap: 0;
+  }
+
+  .nav-actions .icon-btn {
+    width: 30px;
+  }
+
+  .nav-play-btn:not(.nav-site-btn) {
+    padding: 0 var(--space-2);
+  }
 }

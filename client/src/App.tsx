@@ -70,6 +70,7 @@ const AdminCafes = page(() => import('./pages/Admin/AdminCafes'))
 const AdminCafeEdit = page(() => import('./pages/Admin/AdminCafeEdit'))
 const AdminCafeApplications = page(() => import('./pages/Admin/AdminCafeApplications'))
 const Subscriptions = page(() => import('./pages/Subscriptions/Subscriptions'))
+const SubscriptionSelect = page(() => import('./pages/Subscriptions/SubscriptionSelect'))
 const Quiz = page(() => import('./pages/Quiz/Quiz'))
 const About = page(() => import('./pages/About/About'))
 const HowItWorks = page(() => import('./pages/HowItWorks/HowItWorks'))
@@ -114,6 +115,7 @@ export default function App() {
           {/* صفحة QR البوستر (Demo Day): لازم تضل شغالة، البوستر مطبوع */}
           <Route path="/qr-invite" element={<QrInvite />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/subscriptions/:id/games" element={<RequireAuth><SubscriptionSelect /></RequireAuth>} />
           <Route path="/about" element={<About />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/rental-policy" element={<RentalPolicy />} />

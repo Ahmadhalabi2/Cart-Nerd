@@ -1979,3 +1979,125 @@ button.b2b-chip:hover {
     padding-inline: 6px;
   }
 }
+
+/* ══ اختيار ألعاب 4 أسابيع (WeeksPicker) ══ */
+.wk-picker {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.wk-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.wk-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+
+.wk-tab:hover {
+  border-color: var(--gold);
+}
+
+.wk-tab.active {
+  border-color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.14);
+}
+
+.wk-tab-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-heavy);
+}
+
+.wk-tab-count {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.wk-tab.done .wk-tab-count {
+  color: var(--green);
+  font-weight: var(--fw-bold);
+}
+
+.wk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wk-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  color: var(--heading);
+}
+
+.wk-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px dashed var(--gold);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.wk-copy:hover {
+  background: rgb(var(--gold-rgb) / 0.12);
+}
+
+.wk-hint,
+.wk-locked {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  text-align: center;
+}
+
+.wk-locked-grid {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wk-weeks-summary {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wk-weeks-summary > div {
+  display: grid;
+  gap: 6px;
+}
+
+.wk-weeks-summary b {
+  font-size: var(--fs-sm);
+  color: var(--heading);
+}
+
+@media (max-width: 480px) {
+  .wk-tab-name {
+    font-size: var(--fs-xs);
+  }
+  .wk-title {
+    font-size: var(--fs-md);
+  }
+}

@@ -16,6 +16,9 @@ import { cafeApplicationsApi, packagesApi, subscriptionsApi } from '../../lib/en
 import type { CafeApplication, Package } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
+import { TIER_COLORS, type StaticGame } from './GamePicker'
+import { WeeksPicker } from './WeeksPicker'
+import { emptyWeeks, saveDraft, type WeekPick } from '../../lib/subscriptionDraft'
 import './Subscriptions.css'
 
 /** يصعد الصفحة لأعلى عند تغيير الـ dep */
@@ -25,20 +28,6 @@ function useScrollTop(dep: unknown) {
   }, [dep])
 }
 
-
-interface StaticGame {
-  id: number
-  name: string
-  category: string
-  description: string
-  purchase_price: string
-  rental_price_per_day: string
-  min_players: number
-  max_players: number
-  play_duration_minutes: number
-  tier: 'A' | 'B' | 'C'
-  rating: number
-}
 
 const STATIC_GAMES: StaticGame[] = [
   // Tier A
@@ -70,11 +59,6 @@ const STATIC_GAMES: StaticGame[] = [
   { id: 24, name: 'كود نيمز',         category: 'كلمات وثقافة عامة', description: 'لعبة كلمات جماعية تعتمد على إعطاء تلميحات لاكتشاف بطاقات الفريق وتجنب بطاقة القاتل.',  purchase_price: '26.00', rental_price_per_day: '3.00', min_players: 4, max_players: 10, play_duration_minutes: 30,  tier: 'C', rating: 4.8 },
 ]
 
-const TIER_COLORS: Record<'A' | 'B' | 'C', string> = {
-  A: '#F3BA5A',
-  B: '#C27D93',
-  C: '#4E498E',
-}
 
 /* ══════════════════════════════════════════
    بيانات الباقات
@@ -808,7 +792,7 @@ type WizardStep = 1 | 2 | 3 | 4
 function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }) {
   const { t } = usePreferences()
   const [step, setStep] = useState<WizardStep>(2)
-  const [selectedGames, setSelectedGames] = useState<Record<'A' | 'B' | 'C', number[]>>({ A: [], B: [], C: [] })
+  const [weeks, setWeeks] = useState<WeekPick[]>(emptyWeeks)
   const [deliveryDate, setDeliveryDate] = useState('')
   const today = new Date().toISOString().split('T')[0]
 
@@ -816,9 +800,6 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
   const catalogAsync = useAsync((signal) => subscriptionsApi.catalog(signal), [])
   /* الكتالوج: { A: [...], B: [...], C: [...] } — نرجع للثابت كـ fallback */
   const catalog = catalogAsync.data ?? null
-
-  const totalSelected = Object.values(selectedGames).flat().length
-  const totalRequired = plan.gamesPerWeek
 
   useScrollTop(step)
 
@@ -853,23 +834,16 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
       </div>
 
       {step === 2 && (
-        <StepGames
-          plan={plan}
-          selectedGames={selectedGames}
+        <WeeksPicker
+          quota={plan}
+          weeks={weeks}
+          setWeeks={setWeeks}
           catalog={catalog}
           catalogLoading={catalogAsync.loading}
-          onToggle={(tier, id) => {
-            setSelectedGames((prev) => {
-              const current = prev[tier]
-              if (current.includes(id)) return { ...prev, [tier]: current.filter((x) => x !== id) }
-              /* المجموع حتى games_per_week، وفئة C بس عليها حد (max_c_games) */
-              if (Object.values(prev).flat().length >= plan.gamesPerWeek) return prev
-              if (tier === 'C' && current.length >= plan.maxC) return prev
-              return { ...prev, [tier]: [...current, id] }
-            })
-          }}
-          onNext={() => setStep(3)}
+          backLabel={t('رجوع لاختيار الباقة', 'Back to plan selection')}
           onBack={onBack}
+          doneLabel={t('التالي: تحديد موعد التوصيل', 'Next: Set delivery date')}
+          onDone={() => setStep(3)}
         />
       )}
       {step === 3 && (
@@ -877,188 +851,8 @@ function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }
           onNext={() => setStep(4)} onBack={() => setStep(2)} />
       )}
       {step === 4 && (
-        <StepConfirm plan={plan} selectedGames={selectedGames} totalSelected={totalSelected}
-          totalRequired={totalRequired} deliveryDate={deliveryDate} catalog={catalog} onBack={() => setStep(3)} />
+        <StepConfirm plan={plan} weeks={weeks} deliveryDate={deliveryDate} catalog={catalog} onBack={() => setStep(3)} />
       )}
-    </div>
-  )
-}
-
-/* ── خطوة ١: اختيار الألعاب ── */
-function StepGames({
-  plan, selectedGames, catalog, catalogLoading, onToggle, onNext, onBack,
-}: {
-  plan: Plan
-  selectedGames: Record<'A' | 'B' | 'C', number[]>
-  catalog: import('../../lib/types').SubscriptionCatalog | null
-  catalogLoading: boolean
-  onToggle: (tier: 'A' | 'B' | 'C', id: number) => void
-  onNext: () => void
-  onBack: () => void
-}) {
-  const { t } = usePreferences()
-  const totalSelected = Object.values(selectedGames).flat().length
-  const totalRequired = plan.gamesPerWeek
-  /* فئة C بتختفي إذا الباقة ما فيها ولا لعبة C */
-  const tiers = (['A', 'B', 'C'] as const).filter((tier) => tier !== 'C' || plan.maxC > 0)
-  const weekFull = totalSelected >= totalRequired
-
-  return (
-    <div className="subs-step1">
-      {/* شريط الفئات */}
-      <div className="subs-tier-bar">
-        {(['A', 'B', 'C'] as const).map((tier) => {
-          const chosen = selectedGames[tier].length
-          return (
-            <div key={tier} className="subs-tier-bar-item">
-              <span className="subs-tier-badge" >{t('الفئة', 'Tier')} {tier}:</span>
-              <span className="subs-tier-bar-count">
-                {tier === 'C'
-                  ? t(`مختارة ${chosen} / ${plan.maxC}`, `${chosen} / ${plan.maxC} chosen`)
-                  : t(`مختارة ${chosen}`, `${chosen} chosen`)}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-      <p className="subs-loading-note" style={{ textAlign: 'center' }}>
-        <Info size={14} />{' '}
-        {plan.maxC > 0
-          ? t(`اختار ${totalRequired} ${totalRequired === 1 ? 'لعبة' : 'ألعاب'} من أي فئة، ومنهن حتى ${plan.maxC} من فئة C.`, `Pick ${totalRequired} game${totalRequired === 1 ? '' : 's'} from any tier, with up to ${plan.maxC} from tier C.`)
-          : t(`اختار ${totalRequired} ${totalRequired === 1 ? 'لعبة' : 'ألعاب'} من فئة A أو B، كيف ما بدك.`, `Pick ${totalRequired} game${totalRequired === 1 ? '' : 's'} from tier A or B, any mix you like.`)}
-      </p>
-
-      {catalogLoading && !catalog && (
-        <p className="subs-loading-note" style={{ textAlign: 'center', padding: '2rem 0' }}>
-          <Info size={14} /> {t('جارٍ تحميل الألعاب…', 'Loading games…')}
-        </p>
-      )}
-
-      {/* الكتالوج بدو تسجيل دخول (401 للزائر): منطلب الدخول بدل ما نعرض ألعاب وهمية */}
-      {!catalogLoading && !catalog && (
-        <p className="subs-loading-note" style={{ textAlign: 'center', padding: '2rem 0' }}>
-          <Info size={14} />{' '}
-          {t('سجّل دخول لتشوف الألعاب المتاحة لاشتراكك وتختار منها.', 'Log in to see the games available for your subscription.')}{' '}
-          <Link to="/login?next=/subscriptions">{t('تسجيل الدخول', 'Log in')}</Link>
-        </p>
-      )}
-
-      {/* قسم كل فئة */}
-      {tiers.map((tier) => {
-        /* الألعاب الحقيقية بس؛ بلا كتالوج ما منعرض شي */
-        const games: import('../../lib/types').SubscriptionCatalogGame[] = catalog ? catalog[tier] : []
-        const chosen = selectedGames[tier].length
-        return (
-          <div key={tier} className="subs-tier-section">
-            <div className="subs-tier-section-header">
-              <h3 className="subs-tier-section-title">
-                <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier] }}>{t('الفئة', 'Tier')} {tier}</span>
-                {t(`ألعاب الفئة ${tier}`, `Tier ${tier} games`)}
-              </h3>
-              <span className="subs-tier-section-count">{t(`المتاح: ${games.length}`, `Available: ${games.length}`)}</span>
-            </div>
-            <div className="subs-games-grid">
-              {games.map((game) => {
-                const isSelected = selectedGames[tier].includes(game.id)
-                const isFull = !isSelected && (weekFull || (tier === 'C' && chosen >= plan.maxC))
-                /* نبني StaticGame-compatible object من كلا النوعين */
-                const card: StaticGame = 'subscription_tier' in game
-                  ? {
-                      id: game.id,
-                      name: game.name,
-                      category: game.subscription_tier,
-                      description: '',
-                      purchase_price: '0',
-                      rental_price_per_day: game.rental_price_per_day,
-                      min_players: game.min_players,
-                      max_players: game.max_players,
-                      play_duration_minutes: game.play_duration_minutes,
-                      tier: game.subscription_tier,
-                      rating: 0,
-                      primary_image_url: game.primary_image_url,
-                    } as StaticGame & { primary_image_url?: string | null }
-                  : game as StaticGame
-                return (
-                  <GameCard
-                    key={game.id}
-                    game={card}
-                    isSelected={isSelected}
-                    isDisabled={isFull}
-                    onToggle={() => onToggle(tier, game.id)}
-                  />
-                )
-              })}
-            </div>
-          </div>
-        )
-      })}
-
-      {/* زر التالي */}
-      <div className="subs-step1-footer">
-        <button className="subs-btn-ghost" onClick={onBack}>
-          <ArrowRight size={14} className="dir-flip" /> {t('رجوع لاختيار الباقة', 'Back to plan selection')}
-        </button>
-        <button className="subs-btn-primary" onClick={onNext} disabled={totalSelected < totalRequired}>
-          {t(`التالي: تحديد موعد التوصيل (${totalSelected} / ${totalRequired})`, `Next: Set delivery date (${totalSelected} / ${totalRequired})`)} <ArrowLeft size={14} className="dir-flip" />
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/* ── بطاقة اللعبة ── */
-function GameCard({ game, isSelected, isDisabled, onToggle }: {
-  game: StaticGame & { primary_image_url?: string | null }
-  isSelected: boolean; isDisabled: boolean; onToggle: () => void
-}) {
-  const { t } = usePreferences()
-
-  return (
-    <div className={`sg-card${isSelected ? ' selected' : ''}${isDisabled ? ' disabled' : ''}`} onClick={() => !isDisabled && onToggle()}>
-      {/* صورة */}
-      <div className="sg-img-wrap">
-        {game.primary_image_url
-          ? <img src={game.primary_image_url} alt={game.name} loading="lazy" />
-          : null}
-        <span className="sg-available">{t('متاحة', 'Available')}</span>
-        {game.rating > 0 && <span className="sg-rating"><Star size={11} weight="fill" /> {game.rating}</span>}
-        <button
-          type="button"
-          className={`sg-fav${isSelected ? ' on' : ''}`}
-          onClick={(e) => { e.stopPropagation(); !isDisabled && onToggle() }}
-          aria-label={isSelected ? t('إلغاء الاختيار', 'Deselect') : t('اختيار', 'Select')}
-        >
-          <Heart size={14} weight={isSelected ? 'fill' : 'regular'} />
-        </button>
-      </div>
-
-      {/* محتوى */}
-      <div className="sg-body">
-        <span className="sg-category">{game.category}</span>
-        <h4 className="sg-name">{game.name}</h4>
-        {game.description && <p className="sg-desc">{game.description}</p>}
-
-        <div className="sg-meta">
-          <span><UsersThree size={12} /> {game.min_players}-{game.max_players} {t('لاعبين', 'players')}</span>
-          <span><Clock size={12} /> {game.play_duration_minutes} {t('دقيقة', 'min')}</span>
-        </div>
-
-        <div className="sg-prices">
-          <div className="sg-price-item">
-            <span className="sg-price-label">{t('استئجار من', 'Rent from')}</span>
-            <span className="sg-price-val sg-price-rent">{Math.round(parseFloat(game.rental_price_per_day) * 150)} {t('ل.س/يوم', 'SYP/day')}</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`sg-select-btn${isSelected ? ' selected' : ''}`}
-          onClick={(e) => { e.stopPropagation(); !isDisabled && onToggle() }}
-          disabled={isDisabled}
-        >
-          {isSelected ? t('✓ تم الاختيار', '✓ Selected') : t('+ اختيار اللعبة', '+ Select game')}
-        </button>
-      </div>
     </div>
   )
 }
@@ -1090,9 +884,8 @@ function StepDelivery({ deliveryDate, setDeliveryDate, today, onNext, onBack }: 
 }
 
 /* ── خطوة ٣: التأكيد ── */
-function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, deliveryDate, catalog, onBack }: {
-  plan: Plan; selectedGames: Record<'A' | 'B' | 'C', number[]>
-  totalSelected: number; totalRequired: number
+function StepConfirm({ plan, weeks, deliveryDate, catalog, onBack }: {
+  plan: Plan; weeks: WeekPick[]
   deliveryDate: string
   catalog: import('../../lib/types').SubscriptionCatalog | null
   onBack: () => void
@@ -1109,23 +902,15 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
     ? [...catalog.A, ...catalog.B, ...catalog.C]
     : null
 
-  /* قائمة الألعاب المختارة مع بيانات الفئة */
-  const chosenGames = Object.entries(selectedGames).flatMap(([tier, ids]) =>
-    ids.map((id) => {
-      /* نبحث أولاً بالكتالوج الحقيقي، ثم نرجع للثابت */
-      const fromCatalog = allCatalogGames?.find((g) => g.id === id)
-      if (fromCatalog) {
-        return {
-          id: fromCatalog.id,
-          name: fromCatalog.name,
-          tier: tier as 'A' | 'B' | 'C',
-          rental_price_per_day: fromCatalog.rental_price_per_day,
-        }
-      }
-      const fromStatic = STATIC_GAMES.find((g) => g.id === id)
-      return fromStatic ? { id: fromStatic.id, name: fromStatic.name, tier: tier as 'A' | 'B' | 'C', rental_price_per_day: fromStatic.rental_price_per_day } : null
-    })
-  ).filter((x): x is { id: number; name: string; tier: 'A' | 'B' | 'C'; rental_price_per_day: string } => x !== null)
+  /* ألعاب كل أسبوع مع بيانات الفئة */
+  const chosenByWeek = weeks.map((w) =>
+    (['A', 'B', 'C'] as const).flatMap((tier) =>
+      w[tier].map((id) => {
+        const g = allCatalogGames?.find((x) => x.id === id)
+        return g ? { id, name: g.name, tier } : null
+      }),
+    ).filter((x): x is { id: number; name: string; tier: 'A' | 'B' | 'C' } => x !== null),
+  )
 
   /* إرسال حقيقي للباك إند: POST /subscriptions — منطابق الباقة المعروضة
      بباقة B2C من السيرفر حسب عدد الألعاب بالأسبوع (٢ / ٣ / ٥) */
@@ -1159,10 +944,12 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
       }
 
       const created = await subscriptionsApi.create(match.id)
+      /* الاختيارات بتنحفظ بالجهاز؛ لما الإدارة توافق بتثبّتها بضغطة وحدة */
+      saveDraft(created.id, { weeks, deliveryDate })
       notify(
         t(
-          `تم تسجيل اشتراكك (طلب #${created.id})! رح توافق عليه الإدارة ونتواصل معك لتحديد الألعاب والتوصيل.`,
-          `Your subscription is registered (request #${created.id})! Our team will approve it and contact you to arrange games and delivery.`,
+          `تم تسجيل اشتراكك (طلب #${created.id})! بعد ما توافق عليه الإدارة، ثبّت ألعاب الأسابيع الأربعة من «اشتراكاتي».`,
+          `Your subscription is registered (request #${created.id})! Once our team approves it, confirm your four weeks of games from "My subscriptions".`,
         ),
         'success',
       )
@@ -1198,15 +985,22 @@ function StepConfirm({ plan, selectedGames, totalSelected, totalRequired, delive
             <span className="subs-confirm-label">{t('طريقة الدفع:', 'Payment method:')}</span>
             <span className="subs-confirm-val subs-confirm-val--bold">{t('الدفع كاش عند أول توصيل', 'Cash on first delivery')}</span>
           </div>
-          {/* الألعاب */}
+          {/* الألعاب: 4 أسابيع */}
           <div className="subs-confirm-cell subs-confirm-cell--full">
-            <span className="subs-confirm-label">{t('الألعاب المختارة للأسبوع الأول:', 'Games selected for first week:')}</span>
-            <div className="subs-confirm-games">
-              {chosenGames.map((game) => (
-                <span key={game.id} className={`subs-confirm-chip subs-confirm-chip--${game.tier.toLowerCase()}`}>
-                  {game.tier === 'A' ? '🎲' : game.tier === 'B' ? '🃏' : '♟️'} {game.name}
-                  <span className="subs-confirm-chip-tier">{t(`(فئة ${game.tier})`, `(Tier ${game.tier})`)}</span>
-                </span>
+            <span className="subs-confirm-label">{t('ألعابك للأسابيع الأربعة:', 'Your games for the four weeks:')}</span>
+            <div className="wk-weeks-summary">
+              {chosenByWeek.map((games, i) => (
+                <div key={i}>
+                  <b>{t(`الأسبوع ${i + 1}`, `Week ${i + 1}`)}</b>
+                  <div className="subs-confirm-games">
+                    {games.map((game) => (
+                      <span key={game.id} className={`subs-confirm-chip subs-confirm-chip--${game.tier.toLowerCase()}`}>
+                        {game.tier === 'A' ? '🎲' : game.tier === 'B' ? '🃏' : '♟️'} {game.name}
+                        <span className="subs-confirm-chip-tier">{t(`(فئة ${game.tier})`, `(Tier ${game.tier})`)}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>

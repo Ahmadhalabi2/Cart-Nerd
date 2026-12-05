@@ -221,8 +221,8 @@ export function AccountSubscriptions() {
                     {s.selection_deadline_at && s.status === 'APPROVED' && (
                       <p className="ui-note">
                         {t(
-                          `اختر ألعابك قبل ${new Date(s.selection_deadline_at).toLocaleDateString()} من صفحة الاشتراكات`,
-                          `Pick your games before ${new Date(s.selection_deadline_at).toLocaleDateString()} from the subscriptions page`,
+                          `اختر ألعابك قبل ${new Date(s.selection_deadline_at).toLocaleDateString()} من زر «اختر ألعاب الأسابيع الأربعة» تحت`,
+                          `Pick your games before ${new Date(s.selection_deadline_at).toLocaleDateString()} from the button below`,
                         )}
                       </p>
                     )}
@@ -248,6 +248,11 @@ export function AccountSubscriptions() {
                   </div>
                   {cancellable && (
                     <div className="acc-address-actions">
+                      {(s.status === 'APPROVED' || s.status === 'ACTIVE') && (
+                        <Link className="ui-btn ui-btn--sm" to={`/subscriptions/${s.id}/games`}>
+                          {s.status === 'APPROVED' ? t('اختر ألعاب الأسابيع الأربعة', 'Choose your 4 weeks of games') : t('عدّل ألعابك', 'Edit your games')}
+                        </Link>
+                      )}
                       <button
                         type="button"
                         className="ui-btn ui-btn--danger ui-btn--sm"

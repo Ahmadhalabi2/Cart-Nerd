@@ -27,6 +27,7 @@ interface TopCustomer { name: string; orders_count: number }
 interface Extra {
   topGames: TopGame[]
   topCustomers: TopCustomer[]
+  topCategories: { name: string; quantity: number }[]
   revenue: { bucket_start: string; total_amount: number }[]
   ordersChange: number | null
   revenueChange: number | null
@@ -80,6 +81,7 @@ export default function AdminDashboard() {
     setExtra({
       topGames: (d.top_games?.rentals ?? []).map((g: any) => ({ name: g.name, quantity: num(g.quantity), orders_count: num(g.orders_count) })),
       topCustomers: (d.top_customers ?? []).map((c: any) => ({ name: c.name, orders_count: num(c.orders_count) })),
+      topCategories: (d.top_categories ?? []).map((c: any) => ({ name: c.name, quantity: num(c.quantity) })),
       revenue: (d.revenue ?? []).map((r: any) => ({ bucket_start: r.bucket_start, total_amount: num(r.total_amount) })),
       ordersChange: pct(d.comparison?.orders_change_percent),
       revenueChange: pct(d.comparison?.revenue_change_percent),
@@ -321,6 +323,14 @@ export default function AdminDashboard() {
               <ol className="dash-rank">
                 {extra.topCustomers.slice(0, 5).map((c, i) => (
                   <li key={i}><span>{c.name}</span><b>{c.orders_count}</b></li>
+                ))}
+              </ol>
+            ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}
+            <h3 className="dash-sub">{t('فئات', 'Categories')}</h3>
+            {extra.topCategories.length ? (
+              <ol className="dash-rank">
+                {extra.topCategories.slice(0, 5).map((c, i) => (
+                  <li key={i}><span>{c.name}</span><b>{c.quantity}</b></li>
                 ))}
               </ol>
             ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}

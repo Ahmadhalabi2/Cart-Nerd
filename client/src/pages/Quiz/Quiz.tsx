@@ -231,6 +231,24 @@ export default function Quiz() {
 
   useEffect(() => () => window.clearTimeout(autoNext.current), [])
 
+  // صور كل الأسئلة بتنحمّل بالخلفية من أول ما تفتح الصفحة (بدل ما كل سؤال يستنى صورته)،
+  // وبنفكّ ترميزها قبل لتظهر فوراً. وبنخبّي الفوتر على الموبايل بحسب الـCSS.
+  useEffect(() => {
+    document.body.classList.add('quiz-active')
+    const imgs = QUESTIONS.map((_, i) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = getStepImage(i)
+      img.decode?.().catch(() => {})
+      return img
+    })
+    return () => {
+      document.body.classList.remove('quiz-active')
+      imgs.length = 0
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const goTo = useCallback((next: number) => {
     window.clearTimeout(autoNext.current)
     setDirection(next > step ? 'fwd' : 'back')

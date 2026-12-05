@@ -1704,3 +1704,78 @@
     transition: none;
   }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   أزرار المحتار — شكل جديد: حبّة مسطّحة بظل ناعم (بدل الزر المنفوخ بعمق)
+   ═══════════════════════════════════════════════════════════════════════ */
+.quiz-nav { margin-top: var(--space-8); }
+
+.quiz-next,
+.quiz-welcome-btn {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold) 0%, #f0a93a 100%);
+  color: var(--on-gold);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-black);
+  box-shadow: 0 8px 18px -8px rgb(var(--gold-rgb) / 0.75);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.quiz-next:hover:not(:disabled),
+.quiz-welcome-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 12px 22px -8px rgb(var(--gold-rgb) / 0.85);
+}
+
+.quiz-next:active:not(:disabled),
+.quiz-welcome-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px -6px rgb(var(--gold-rgb) / 0.7);
+}
+
+.quiz-next:disabled {
+  background: var(--surface-3);
+  color: var(--subtle);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.quiz-prev {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.quiz-prev:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+@media (max-width: 640px) {
+  .quiz-nav { margin-top: var(--space-8); gap: var(--space-3); }
+  .quiz-next { min-height: 42px; padding: 0 20px; font-size: 0.85rem; }
+  .quiz-prev { min-height: 42px; padding: 0 16px; font-size: 0.85rem; }
+  .quiz-welcome-btn { min-height: 34px; padding: 0 14px; }
+
+  /* الخيارات أبعد عن بعضها وعن الأزرار، والصف الأول (الشخصية + السؤال) أقرب لفوق */
+  .quiz-content-wrapper { gap: var(--space-2) var(--space-2); }
+  .quiz-options,
+  .quiz-options.quiz-options-many { gap: var(--space-3) !important; margin-top: var(--space-2); }
+}
+
+/* على الموبايل: بلا فوتر بصفحة المحتار */
+@media (max-width: 900px) {
+  body.quiz-active .footer { display: none; }
+  /* مسافة تحت الأزرار ليضل زر «التالي» فوق زر المساعد العائم */
+  body.quiz-active .quiz-page { padding-bottom: 104px; }
+}

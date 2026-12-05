@@ -4,7 +4,7 @@ import { ArrowRight, Info } from '@phosphor-icons/react'
 import { FormError } from '../../components/ui/ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-import { useShopActions } from '../../lib/useShopActions'
+import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { addressesApi, invalidate, ordersApi } from '../../lib/endpoints'
 import { errorMessage } from '../../lib/api'
 import { formatPrice, toNumber } from '../../lib/format'
@@ -58,6 +58,7 @@ export default function Checkout() {
   const { user, isAdmin } = useAuth()
   const { notify } = useToast()
   const { items, clearMode } = useShopActions()
+  useCartStockCheck()
   const placing = useRef(false)
 
   /* ── فاتورة لكل نوع: الإيجار ثم الشراء ── */

@@ -140,6 +140,8 @@ export default function GameDetailsPage() {
         primary_image_url: current.media.find((m: any) => m.is_primary)?.url ?? null,
         rental_price_per_day: current.rental_price_per_day,
         purchase_price: current.purchase_price,
+        // بدونها السلة بتسمح لحد 99 نسخة من هالصفحة
+        available_quantity: current.available_quantity,
       }
     }
     return catalog.data?.games.find((g) => g.id === n)

@@ -1,6 +1,6 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useCart, type CartGame, type CartItem } from '../context/CartContext'
+import { maxQtyOf, useCart, type CartGame, type CartItem } from '../context/CartContext'
 import { useConfirm } from '../context/ConfirmContext'
 import { useToast } from '../context/ToastContext'
 import { usePreferences } from '../context/PreferencesContext'
@@ -18,13 +18,22 @@ export function useShopActions() {
   const confirm = useConfirm()
   const navigate = useNavigate()
   const { t } = usePreferences()
-  const { add, remove, clearMode, isFavorite, toggleFavorite } = cart
+  const { add, remove, clearMode, isFavorite, toggleFavorite, items } = cart
 
   const modeLabel = (mode: OrderType) =>
     mode === 'RENTAL' ? t('إيجار', 'rental') : t('شراء', 'purchase')
 
   const addToCart = useCallback(
     (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
+      const inCart = items.find((i) => i.key === `${mode}-${game.id}`)
+      if (inCart && inCart.quantity >= maxQtyOf(game.available_quantity)) {
+        notify(
+          t(`كل النسخ المتوفرة من «${game.name}» صارت بسلتك (${inCart.quantity})`, `All available copies of "${game.name}" are already in your cart (${inCart.quantity})`),
+          'info',
+          { action: { label: t('عرض السلة', 'View cart'), onClick: () => navigate('/cart') } },
+        )
+        return
+      }
       add(game, mode, opts)
       notify(
         t(`انضافت «${game.name}» للسلة (${modeLabel(mode)})`, `Added "${game.name}" to your cart (${modeLabel(mode)})`),
@@ -33,7 +42,7 @@ export function useShopActions() {
       )
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [add, notify, navigate, t],
+    [add, items, notify, navigate, t],
   )
 
   const toggleFavoriteWithToast = useCallback(
@@ -95,4 +104,30 @@ export function useShopActions() {
   )
 
   return { ...cart, addToCart, toggleFavoriteWithToast, removeFromCart, clearCartMode }
+}
+
+/**
+ * صفحتي السلة والدفع: بتسأل السيرفر عن النسخ المتوفرة لكل لعبة بالسلة،
+ * بتنزّل الكمية الزايدة، وبتقول للزبون شو تغيّر. بتعيد لما تتغير ألعاب السلة.
+ */
+export function useCartStockCheck() {
+  const { items, refreshStock } = useCart()
+  const { notify } = useToast()
+  const { t } = usePreferences()
+  const ids = [...new Set(items.map((i) => i.gameId))].sort((a, b) => a - b).join(',')
+
+  useEffect(() => {
+    if (!ids) return
+    const ctrl = new AbortController()
+    refreshStock(ctrl.signal).then((reduced) => {
+      for (const r of reduced) {
+        notify(
+          t(`نزّلنا «${r.name}» لـ ${r.quantity}: هاد كل اللي متوفر`, `"${r.name}" lowered to ${r.quantity}: that is all we have`),
+          'info',
+        )
+      }
+    })
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids, refreshStock])
 }

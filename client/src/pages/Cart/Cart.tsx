@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Tote, Trash } from '@phosphor-icons/react'
 import { EmptyState, PageShell } from '../../components/ui/ui'
 import { type CartItem } from '../../context/CartContext'
-import { useShopActions } from '../../lib/useShopActions'
+import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { formatPrice, toNumber } from '../../lib/format'
 import type { OrderType } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
@@ -32,6 +32,7 @@ export default function Cart() {
   const { t } = usePreferences()
   usePageMeta(t('السلة', 'Cart'), undefined, { noindex: true })
   const { items, update, removeFromCart } = useShopActions()
+  useCartStockCheck()
   const navigate = useNavigate()
   const { isAdmin } = useAuth()
 

@@ -297,13 +297,13 @@ const EDIT_CUTOFF_MS = 24 * 3600 * 1000 + 10 * 60 * 1000
 const EDITABLE_ORDER = ['PENDING', 'CONFIRMED', 'PROCESSING']
 
 /** سبب قفل تعديل الأسبوع، أو null إذا لسا بينعدّل */
-function weekLockReason(w: SubscriptionWeekSelection, t: (ar: string, en: string) => string): string | null {
+function weekLockReason(w: SubscriptionWeekSelection, t: (ar: string, en: string) => string, now: number): string | null {
   if (!w.order_status || !EDITABLE_ORDER.includes(w.order_status)) {
     if (w.order_status === 'DELIVERING') return t('بالطريق إليك', 'On its way')
     if (w.order_status === 'DELIVERED' || w.order_status === 'COMPLETED') return t('تم التسليم', 'Delivered')
     return t('مقفول', 'Locked')
   }
-  if (w.scheduled_delivery_at && new Date(w.scheduled_delivery_at).getTime() - Date.now() <= EDIT_CUTOFF_MS) {
+  if (w.scheduled_delivery_at && new Date(w.scheduled_delivery_at).getTime() - now <= EDIT_CUTOFF_MS) {
     return t('قرب موعد التوصيل (أقل من 24 ساعة)', 'Delivery is close (under 24 hours)')
   }
   return null
@@ -313,6 +313,12 @@ function weekLockReason(w: SubscriptionWeekSelection, t: (ar: string, en: string
 function SubscriptionWeeks({ sub }: { sub: Subscription }) {
   const { t } = usePreferences()
   const [editing, setEditing] = useState<{ week: number; initial: WeekPick } | null>(null)
+  /* كل دقيقة منحدّث الوقت، فالأسبوع اللي قرّب موعده بيتقفل لحاله بدون ما يعيد تحميل الصفحة */
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
   const sel = useAsync((signal) => subscriptionsApi.selections(sub.id, signal) as Promise<SubscriptionSelections>, [sub.id])
   const weeks = sel.data?.weeks ?? []
   /* احتياط: إذا الرد ما فيه فئة اللعبة، منجيبها من كتالوج الاشتراكات */
@@ -360,7 +366,7 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
               })}
               {chosen.length === 0 && <small>{t('بدون ألعاب', 'No games')}</small>}
               {sub.status === 'ACTIVE' && (() => {
-                const lock = weekLockReason(w, t)
+                const lock = weekLockReason(w, t, now)
                 return lock ? (
                   <small className="acc-week-lock">{t('التعديل مقفول: ', 'Editing locked: ')}{lock}</small>
                 ) : (

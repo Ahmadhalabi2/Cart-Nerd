@@ -863,3 +863,10 @@
   justify-content: flex-end;
   margin-top: var(--space-5);
 }
+
+/* اسم المشترك + إيميله بجدول الاشتراكات */
+.adm-sub-email {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

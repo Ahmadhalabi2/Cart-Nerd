@@ -328,6 +328,10 @@ export interface Subscription {
   games_per_week: number
   max_c_games: number
   cafe_name?: string | null
+  /** اسم المشترك: بيظهر بلوحة الإدارة إذا الباك بعتو (GET /admin/subscriptions) */
+  user_name?: string | null
+  user_email?: string | null
+  user?: { name?: string | null; email?: string | null } | null
 }
 
 /** رد POST /subscriptions — طلب اشتراك جديد PENDING */

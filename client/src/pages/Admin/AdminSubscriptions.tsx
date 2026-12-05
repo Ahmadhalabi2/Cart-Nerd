@@ -139,7 +139,16 @@ export default function AdminSubscriptions() {
                     <tr key={s.id}>
                       <td className="ui-td-main"><b>#{s.id}</b></td>
                       <td data-label={t('المشترك', 'Subscriber')}>
-                        {s.cafe_name || t(`مستخدم #${s.user_id}`, `User #${s.user_id}`)}
+                        {(() => {
+                          const name = s.cafe_name || s.user_name || s.user?.name
+                          const email = s.user_email || s.user?.email
+                          return (
+                            <>
+                              <b>{name || t(`مستخدم #${s.user_id}`, `User #${s.user_id}`)}</b>
+                              {email && <small className="adm-sub-email" dir="ltr">{email}</small>}
+                            </>
+                          )
+                        })()}
                       </td>
                       <td data-label={t('الباقة', 'Package')}>{s.package_name ?? `#${s.package_id}`}</td>
                       <td data-label={t('السعر', 'Price')}>{formatPrice(s.package_price_snapshot)}</td>

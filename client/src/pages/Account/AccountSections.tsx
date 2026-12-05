@@ -11,8 +11,8 @@ import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { cafeReservationsApi, ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
-import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery } from '../../lib/types'
-import { couponDiscount, formatDate, formatPrice } from '../../lib/format'
+import type { CafeReservationStatus, CouponStatus, MyCafeReservation, OrderQuery, Subscription, SubscriptionSelections } from '../../lib/types'
+import { couponDiscount, formatDate, formatPrice, ORDER_STATUS_LABEL } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
@@ -264,12 +264,60 @@ export function AccountSubscriptions() {
                     </div>
                   )}
                 </div>
+                {['ACTIVE', 'COMPLETED'].includes(s.status) && <SubscriptionWeeks sub={s} />}
               </li>
             )
           })}
         </ul>
       )}
     </section>
+  )
+}
+
+/** ألعاب الأسابيع الأربعة مصنّفة بالفئات (GET /subscriptions/:id/selections) */
+function SubscriptionWeeks({ sub }: { sub: Subscription }) {
+  const { t } = usePreferences()
+  const sel = useAsync((signal) => subscriptionsApi.selections(sub.id, signal) as Promise<SubscriptionSelections>, [sub.id])
+  const weeks = sel.data?.weeks ?? []
+
+  return (
+    <div className="acc-weeks">
+      <div className="acc-weeks-head">
+        <b>{t('ألعابك حسب الأسبوع', 'Your games by week')}</b>
+      </div>
+      {sel.loading && !sel.data ? (
+        <p className="ui-note">{t('جارٍ تحميل الألعاب…', 'Loading games…')}</p>
+      ) : sel.error ? (
+        <ErrorState error={sel.error} onRetry={sel.reload} />
+      ) : weeks.length === 0 ? (
+        <p className="ui-note">{t('لا توجد ألعاب محفوظة بعد.', 'No saved games yet.')}</p>
+      ) : (
+        <div className="acc-weeks-grid">
+          {[...weeks].sort((a, b) => a.week_number - b.week_number).map((w) => (
+            <div key={w.week_number} className="acc-week">
+              <div className="acc-week-title">
+                <b>{t(`الأسبوع ${w.week_number}`, `Week ${w.week_number}`)}</b>
+                <small>
+                  {w.scheduled_delivery_at && formatDate(w.scheduled_delivery_at)}
+                  {w.order_status && ` · ${ORDER_STATUS_LABEL[w.order_status]}`}
+                </small>
+              </div>
+              {(['A', 'B', 'C'] as const).map((tier) => {
+                const games = w.games.filter((g) => g.subscription_tier === tier)
+                if (games.length === 0) return null
+                return (
+                  <div key={tier} className="acc-week-tier">
+                    <span className={`acc-tier-tag acc-tier-tag--${tier.toLowerCase()}`}>{t('الفئة', 'Tier')} {tier}</span>
+                    <span className="acc-week-games">{games.map((g) => g.name).join('، ')}</span>
+                  </div>
+                )
+              })}
+              {w.games.length === 0 && <small>{t('بدون ألعاب', 'No games')}</small>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

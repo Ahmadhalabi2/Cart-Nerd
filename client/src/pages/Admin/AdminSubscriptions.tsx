@@ -26,7 +26,7 @@ const STATUS: Record<SubscriptionStatus, [ar: string, en: string, tone: Tone]> =
   EXPIRED:   ['منتهي', 'Expired', 'neutral'],
 }
 type Filter = 'ALL' | 'REFUNDS' | SubscriptionStatus
-const FILTERS: Filter[] = ['PENDING', 'APPROVED', 'ACTIVE', 'REFUNDS', 'ALL']
+const FILTERS: Filter[] = ['PENDING', 'APPROVED', 'ACTIVE', 'EXPIRED', 'REFUNDS', 'ALL']
 
 export default function AdminSubscriptions() {
   const { t } = usePreferences()
@@ -163,8 +163,8 @@ export default function AdminSubscriptions() {
                   <th>{t('المشترك', 'Subscriber')}</th>
                   <th>{t('الباقة', 'Package')}</th>
                   <th>{t('السعر', 'Price')}</th>
-                  <th>{t('تاريخ الطلب', 'Requested')}</th>
                   <th>{t('الحالة', 'Status')}</th>
+                  <th>{t('المواعيد', 'Dates')}</th>
                   <th>{t('الاسترجاع', 'Refund')}</th>
                   <th><span className="sr-only">{t('إجراءات', 'Actions')}</span></th>
                 </tr>
@@ -191,10 +191,22 @@ export default function AdminSubscriptions() {
                       </td>
                       <td data-label={t('الباقة', 'Package')}>{s.package_name ?? `#${s.package_id}`}</td>
                       <td data-label={t('السعر', 'Price')}>{formatPrice(s.package_price_snapshot)}</td>
-                      <td data-label={t('تاريخ الطلب', 'Requested')}>{formatDate(s.created_at, true)}</td>
                       <td data-label={t('الحالة', 'Status')}>
                         <StatusBadge tone={tone}>{t(ar, en)}</StatusBadge>
-                        {s.handled_by_name && <small className="adm-sub-email">{t('عالجه', 'Handled by')}: {s.handled_by_name}</small>}
+                        {/* handled_by = آخر أدمن تعامل مع الاشتراك (موافقة أو رفض أو إلغاء)، مو دايماً يلي وافق */}
+                        {s.handled_by_name && <small className="adm-sub-email">{t('آخر معالجة', 'Last handled by')}: {s.handled_by_name}</small>}
+                      </td>
+                      <td data-label={t('المواعيد', 'Dates')} className="adm-sub-dates">
+                        <small className="adm-sub-email">{t('الطلب', 'Requested')}: {formatDate(s.created_at)}</small>
+                        {s.admin_approved_at && <small className="adm-sub-email">{t('تأكيد الدفع', 'Payment confirmed')}: {formatDate(s.admin_approved_at)}</small>}
+                        {s.status === 'APPROVED' && s.selection_deadline_at && (
+                          <small className="adm-sub-email">{t('مهلة اختيار الألعاب', 'Games deadline')}: {formatDate(s.selection_deadline_at)}</small>
+                        )}
+                        {s.status === 'EXPIRED' && s.selection_deadline_at && (
+                          <small className="adm-sub-email">{t('انتهت المهلة', 'Deadline passed')}: {formatDate(s.selection_deadline_at)}</small>
+                        )}
+                        {s.games_finalized_at && <small className="adm-sub-email">{t('تثبيت الألعاب', 'Games confirmed')}: {formatDate(s.games_finalized_at)}</small>}
+                        {s.first_delivery_at && <small className="adm-sub-email">{t('أول توصيل', 'First delivery')}: {formatDate(s.first_delivery_at)}</small>}
                       </td>
                       <td data-label={t('الاسترجاع', 'Refund')}>
                         {(() => {

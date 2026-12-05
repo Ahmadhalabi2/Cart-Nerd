@@ -870,3 +870,14 @@
   color: var(--muted);
   font-size: var(--fs-xs);
 }
+
+/* عمود المواعيد بجدول الاشتراكات: أسطر صغيرة بتلتف، فالجدول يضل ضمن البطاقة */
+.adm-sub-dates {
+  min-width: 140px;
+  max-width: 210px;
+}
+
+.adm-sub-dates .adm-sub-email {
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}

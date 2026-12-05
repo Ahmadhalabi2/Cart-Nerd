@@ -9,7 +9,7 @@ import type {
   CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
   FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
   Order, OrderItemStatus, OrderQuery, OrderStatus,
-  OrderSummary, Package, Page, RegisterInput, Review, ReviewsPage,
+  OrderSummary, Package, Page, RegisterInput, ReturnInspectionInput, Review, ReviewsPage,
   Subscription, SubscriptionCatalog, SubscriptionCreated, SubscriptionSelections,
   TopRatedGame, User,
 } from './types'
@@ -275,7 +275,7 @@ export const adminStatisticsApi = {
 /* ═══════════════════════ فحص المرتجعات (مدير) ═══════════════════════ */
 export const adminReturnInspectionsApi = {
   /** فحص لعبة مرجعة وإنهاء العنصر */
-  inspect: (orderId: number, itemId: number, input: { condition: string; notes?: string }) =>
+  inspect: (orderId: number, itemId: number, input: ReturnInspectionInput) =>
     api.post(`/admin/orders/${orderId}/items/${itemId}/return-inspection`, input),
 }
 

@@ -218,6 +218,16 @@ export interface Order {
   items: OrderItem[]
 }
 
+/** جسم POST /admin/orders/:id/items/:itemId/return-inspection */
+export interface ReturnInspectionInput {
+  condition: 'GOOD' | 'DAMAGED' | 'MISSING_PARTS' | 'UNUSABLE'
+  /** السليم + المتضرر = كمية العنصر */
+  good_quantity: number
+  damaged_quantity: number
+  /** مطلوبة لكل حالة غير GOOD، حتى 1000 حرف */
+  notes?: string | null
+}
+
 export interface Page<T> {
   items: T[]
   total: number

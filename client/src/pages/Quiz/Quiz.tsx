@@ -375,11 +375,11 @@ export default function Quiz() {
             <div className="quiz-welcome-content">
               <div className="quiz-welcome-bubble">
                 <div className="quiz-welcome-bubble-inner">
-                  <h2>{t('أهلاً! أنا كريم وهي رفيقتي ريم', 'Hi! I am Kareem and this is my friend Reem')}</h2>
-                  <p>{t('تعا نجاوب سوا على شوية أسئلة بسيطة لحتى نلاقي اللعبة المثالية إلك وأصحابك!', 'Let us answer a few simple questions together to find the perfect game for you and your friends!')}</p>
+                  <h2>{t('أهلاً! معكن كريم وريم', 'Hi! We are Kareem and Reem')}</h2>
+                  <p>{t('جاوب على كم سؤال سريع، وإحنا منختارلك اللعبة اللي بتناسب لمّتك.', 'Answer a few quick questions and we will pick the game that fits your crowd.')}</p>
                   <p className="quiz-welcome-note">
                     <Sparkle size={12} weight="fill" aria-hidden="true" />
-                    {t('5 أسئلة بس ومخلصنا', 'Just 5 questions and we are done')}
+                    {t('5 أسئلة، أقل من دقيقة', '5 questions, under a minute')}
                   </p>
                   <button type="button" className="primary-btn quiz-welcome-btn" onClick={startQuiz}>
                     {t('يلا نبلش!', 'Let us start!')}

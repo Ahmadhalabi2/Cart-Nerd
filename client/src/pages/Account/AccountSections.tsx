@@ -9,8 +9,8 @@ import { useCart } from '../../context/CartContext'
 import { useConfirm } from '../../context/ConfirmContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
-import { ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
-import type { OrderQuery } from '../../lib/types'
+import { cafeReservationsApi, ordersApi, subscriptionsApi, couponsApi } from '../../lib/endpoints'
+import type { CafeReservationStatus, OrderQuery } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
@@ -361,31 +361,17 @@ export function AccountCoupons() {
 }
 
 
-/* ═══════════════ حجوزاتي (مقاهي) ═══════════════ */
-const BOOKINGS_KEY = 'kart-cafe-bookings'
-
-interface CafeBooking {
-  id: string
-  cafeName: string
-  gameName: string
-  players: number
-  date: string
-  slot: string
-  name: string
-  status: 'confirmed' | 'completed' | 'cancelled'
-  createdAt: string
+/* ═══════════════ حجوزاتي (مقاهي) ═══════════════
+ * من السيرفر: GET /cafe-reservations/me (الأحدث أولاً)
+ */
+const STATUS_LABEL: Record<CafeReservationStatus, { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
+  CONFIRMED: { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
+  COMPLETED: { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
+  CANCELLED: { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
 }
 
-function readBookings(): CafeBooking[] {
-  try { return JSON.parse(localStorage.getItem(BOOKINGS_KEY) ?? '[]') as CafeBooking[] }
-  catch { return [] }
-}
-
-const STATUS_LABEL: Record<CafeBooking['status'], { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
-  confirmed:  { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
-  completed:  { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
-  cancelled:  { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
-}
+const bookingStatus = (status: string) =>
+  STATUS_LABEL[status as CafeReservationStatus] ?? { ar: status, en: status, tone: 'neutral' as const }
 
 const PAGE_SIZE = 10
 
@@ -438,37 +424,22 @@ function BookingSelect({
 
 export function AccountBookings() {
   const { t, language } = usePreferences()
-  const confirm = useConfirm()
-  const { notify } = useToast()
-  const [bookings, setBookings] = useState<CafeBooking[]>(() => readBookings())
+  const { data, error, loading, reload } = useAsync((signal) => cafeReservationsApi.mine(signal), [])
+  const bookings = data ?? []
   const [cafeFilter, setCafeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
 
   // فلاتر
-  const cafes = [...new Set(bookings.map((b) => b.cafeName))]
+  const cafes = [...new Set(bookings.map((b) => b.cafe_name))]
   const filtered = bookings.filter((b) => {
-    if (cafeFilter && b.cafeName !== cafeFilter) return false
+    if (cafeFilter && b.cafe_name !== cafeFilter) return false
     if (statusFilter && b.status !== statusFilter) return false
     return true
   })
   const total = filtered.length
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-
-  async function handleRemove(id: string) {
-    const ok = await confirm({
-      title: t('حذف الحجز؟', 'Delete booking?'),
-      message: t('رح يُحذف الحجز من قائمتك.', 'This booking will be removed from your list.'),
-      confirmLabel: t('حذف', 'Delete'),
-      tone: 'danger',
-    })
-    if (!ok) return
-    const updated = bookings.filter((b) => b.id !== id)
-    setBookings(updated)
-    localStorage.setItem(BOOKINGS_KEY, JSON.stringify(updated))
-    notify(t('تم حذف الحجز.', 'Booking deleted.'), 'removed')
-  }
 
   return (
     <section className="ui-card" aria-labelledby="acc-bookings">
@@ -501,7 +472,11 @@ export function AccountBookings() {
       </div>
 
       {/* الجدول */}
-      {bookings.length === 0 ? (
+      {loading && !data ? (
+        <TableSkeleton rows={3} cols={5} />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : bookings.length === 0 ? (
         <EmptyState
           icon={<CalendarCheck size={28} />}
           title={t('ما في حجوزات', 'No bookings yet')}
@@ -529,28 +504,20 @@ export function AccountBookings() {
               </thead>
               <tbody>
                 {slice.map((b) => {
-                  const s = STATUS_LABEL[b.status] ?? STATUS_LABEL['confirmed']
+                  const s = bookingStatus(b.status)
                   return (
                     <tr key={b.id}>
-                      <td className="acc-booking-id">{b.id}</td>
-                      <td data-label={t('المقهى', 'Café')}>{b.cafeName}</td>
+                      <td className="acc-booking-id">#{b.id}</td>
+                      <td data-label={t('المقهى', 'Café')}>{b.cafe_name}</td>
                       <td data-label={t('الحالة', 'Status')}><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
                       <td data-label={t('اللعبة / اللاعبين', 'Game / Players')}>
                         <span>
-                          <span className="acc-booking-game">{b.gameName}</span>
-                          <small> ({b.players} {t('لاعبين', 'players')})</small>
+                          <span className="acc-booking-game">{b.game_name}</span>
+                          <small> ({b.players_count} {t('لاعبين', 'players')})</small>
                         </span>
                       </td>
-                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.slot}</span></td>
-                      <td className="acc-booking-actions">
-                        <button
-                          type="button"
-                          className="acc-booking-detail-btn"
-                          onClick={() => void handleRemove(b.id)}
-                        >
-                          {t('التفاصيل', 'Details')}
-                        </button>
-                      </td>
+                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.start_time}</span></td>
+                      <td className="acc-booking-actions"></td>
                     </tr>
                   )
                 })}

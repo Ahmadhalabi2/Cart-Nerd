@@ -427,6 +427,56 @@ export interface CancelSubscriptionResult {
   refund_reason: RefundReason | null
 }
 
+/* ───────────────────────── حجوزات ألعاب المقاهي ───────────────────────── */
+
+export type CafeReservationStatus = 'CONFIRMED' | 'CANCELLED' | 'COMPLETED'
+
+/** وقت بداية متاح من GET /cafes/:cafeId/games/:gameId/availability (بتوقيت دمشق) */
+export interface CafeAvailabilitySlot {
+  start_time: string        // HH:MM
+  end_time: string | null   // HH:MM
+}
+
+/** جسم POST /cafes/:cafeId/games/:gameId/reservations (الحجز بيتأكد فوراً) */
+export interface CafeReservationInput {
+  customer_name: string
+  customer_phone: string
+  players_count: number
+  date: string        // YYYY-MM-DD
+  start_time: string  // HH:MM
+}
+
+/** رد إنشاء الحجز */
+export interface CafeReservationCreated {
+  id: number
+  cafe_game_id: number
+  customer_name: string
+  customer_phone: string
+  players_count: number
+  starts_at: string
+  ends_at: string
+  status: CafeReservationStatus
+}
+
+/** حجز من GET /cafe-reservations/me (الأحدث أولاً) */
+export interface MyCafeReservation {
+  id: number
+  cafe_id: number
+  cafe_name: string
+  cafe_address: string | null
+  game_id: number
+  game_name: string
+  game_image_url: string | null
+  date: string               // YYYY-MM-DD
+  start_time: string         // HH:MM
+  end_time: string | null    // HH:MM
+  players_count: number
+  customer_name: string
+  customer_phone: string
+  status: CafeReservationStatus | (string & {})
+  created_at: string
+}
+
 /* ───────────────────────── طلبات انضمام المقاهي ───────────────────────── */
 
 export type CafeApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'

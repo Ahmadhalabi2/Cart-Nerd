@@ -1,11 +1,12 @@
 // ══════════════════════════════════════════════════════════════════════
 // Backend API - Frontend متصل بالـ Backend الحقيقي
 // ══════════════════════════════════════════════════════════════════════
-import { api, qs } from './api'
+import { ApiError, api, qs } from './api'
 
 import type {
   Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
-  CafeApplicationInput, CafeDetail, CafeInput, CafeListItem,
+  CafeApplicationInput, CafeAvailabilitySlot, CafeDetail, CafeInput, CafeListItem,
+  CafeReservationCreated, CafeReservationInput, MyCafeReservation,
   CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
   FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
   Order, OrderItemStatus, OrderQuery, OrderStatus,
@@ -280,13 +281,43 @@ export const adminReturnInspectionsApi = {
 }
 
 /* ═══════════════════════ حجوزات المقاهي ═══════════════════════ */
+
+/** الرد الحقيقي { date, duration_minutes, available_slots: [{ start_time, end_time }] }؛
+ *  منقبل كمان مصفوفة نصوص 'HH:MM' أو عناصر فيها time، احتياطاً. */
+function toSlots(data: unknown): CafeAvailabilitySlot[] {
+  const obj = (data ?? {}) as Record<string, unknown>
+  const list = Array.isArray(data) ? data : (obj.available_slots ?? obj.slots ?? obj.available_times ?? [])
+  if (!Array.isArray(list)) return []
+  return list
+    .map((x): CafeAvailabilitySlot => {
+      if (typeof x === 'string') return { start_time: x, end_time: null }
+      const o = (x ?? {}) as Record<string, unknown>
+      const start = o.start_time ?? o.time ?? o.start ?? ''
+      const end = o.end_time ?? o.end ?? null
+      return { start_time: String(start), end_time: typeof end === 'string' ? end.slice(0, 5) : null }
+    })
+    .filter((s) => /^\d{2}:\d{2}/.test(s.start_time))
+    .map((s) => ({ ...s, start_time: s.start_time.slice(0, 5) }))
+}
+
+/** لازم جلسة زبون: 401 بدون دخول، 403 لحساب غير زبون (أدمن) */
 export const cafeReservationsApi = {
-  /** الأوقات المتاحة للحجز */
-  availability: (cafeId: number, gameId: number, params: { date: string }, signal?: AbortSignal) =>
-    api.get(`/cafes/${cafeId}/games/${gameId}/availability${qs(params)}`, { signal }),
-  /** إنشاء حجز جديد */
-  create: (cafeId: number, gameId: number, input: { date: string; start_time: string }) =>
+  /** أوقات البداية المتاحة للعبة بالمقهى بتاريخ معيّن (404 إذا اللعبة مو عرف المقهى) */
+  availability: async (cafeId: number, gameId: number, date: string, signal?: AbortSignal): Promise<CafeAvailabilitySlot[]> =>
+    toSlots(await api.get(`/cafes/${cafeId}/games/${gameId}/availability${qs({ date })}`, { signal })),
+  /** إنشاء حجز وتأكيده فوراً (409 إذا الوقت انحجز) */
+  create: (cafeId: number, gameId: number, input: CafeReservationInput): Promise<CafeReservationCreated> =>
     api.post(`/cafes/${cafeId}/games/${gameId}/reservations`, input),
+  /** حجوزاتي، الأحدث أولاً. إذا الراوت لسا مو منشور (404) منرجّع قائمة فاضية */
+  mine: async (signal?: AbortSignal): Promise<MyCafeReservation[]> => {
+    try {
+      const res = await api.get('/cafe-reservations/me', { signal })
+      return Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : []
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return []
+      throw err
+    }
+  },
   /** إلغاء حجزي */
   cancel: (reservationId: number) => api.patch(`/cafe-reservations/${reservationId}/cancel`),
 }

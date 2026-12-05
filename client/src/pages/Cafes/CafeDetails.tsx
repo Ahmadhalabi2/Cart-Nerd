@@ -1,24 +1,26 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CaretDown, MapPin } from '@phosphor-icons/react'
-import { ErrorState } from '../../components/ui/ui'
+import { ErrorState, FormError } from '../../components/ui/ui'
 import { CafeDetailSkeleton } from '../../components/ui/Skeleton'
-import { cafesApi } from '../../lib/endpoints'
+import AuthModal from '../../components/AuthModal/AuthModal'
+import { cafeReservationsApi, cafesApi } from '../../lib/endpoints'
 import { gameImage, playersLabel } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
-import { ApiError } from '../../lib/api'
+import { ApiError, errorMessage } from '../../lib/api'
+import type { CafeAvailabilitySlot } from '../../lib/types'
 import NotFound from '../NotFound/NotFound'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useAuth } from '../../context/AuthContext'
 import DatePicker from '../../components/ui/DatePicker'
 import './Cafes.css'
 
-const TIME_SLOTS = ['04:00 عصراً', '06:00 مساءً', '08:00 مساءً', '10:00 ليلاً']
+/** لعبة على رف المقهى (GET /cafes/:id → games). بعض الحقول ممكن ما توصل، فمنتعامل معها بحذر */
+type ShelfGame = { id: number; name: string; status?: string; min_players?: number; max_players?: number; primary_image_url?: string | null }
 
-/** رقم حجز عشوائي للعرض */
-function genBookingId() {
-  return `BK-${Math.floor(1000 + Math.random() * 9000)}`
-}
+const shelfPlayers = (g: ShelfGame) =>
+  g.min_players && g.max_players ? playersLabel(g.min_players, g.max_players) : ''
 
 export default function CafeDetails() {
   const { id = '' } = useParams()
@@ -99,7 +101,7 @@ export default function CafeDetails() {
                       <img src={gameImage(g.primary_image_url)} alt={g.name} loading="lazy" />
                       <div className="cd-game-info">
                         <span className="cd-game-name">{g.name}</span>
-                        <span className="cd-game-players">{playersLabel(g.min_players, g.max_players)}</span>
+                        <span className="cd-game-players">{shelfPlayers(g)}</span>
                       </div>
                     </Link>
                   ))}
@@ -179,7 +181,10 @@ function Dropdown({
 }
 
 /* ══════════════════════════════════════════
-   نموذج الحجز
+   نموذج الحجز — مربوط بالسيرفر:
+   GET  /cafes/:cafeId/games/:gameId/availability?date=  (الأوقات المتاحة)
+   POST /cafes/:cafeId/games/:gameId/reservations        (حجز ومؤكد فوراً)
+   الاثنين بدهم جلسة زبون، فالأوقات بتظهر بس بعد تسجيل الدخول.
 ══════════════════════════════════════════ */
 interface BookingConfirm {
   bookingId: string
@@ -193,57 +198,150 @@ interface BookingConfirm {
 
 function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> }) {
   const { t } = usePreferences()
+  const { user, isAdmin, loading: authLoading } = useAuth()
   const [selectedGame, setSelectedGame] = useState('')
   const [players, setPlayers] = useState(4)
   const [date, setDate] = useState('')
   const [slot, setSlot] = useState('')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [slots, setSlots] = useState<CafeAvailabilitySlot[]>([])
+  const [slotsLoading, setSlotsLoading] = useState(false)
+  const [slotsNote, setSlotsNote] = useState<string | null>(null)
+  /* بيزيد بعد 409 (الوقت انحجز) لنرجع نجيب الأوقات من جديد */
+  const [slotsNonce, setSlotsNonce] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [authOpen, setAuthOpen] = useState(false)
   const [confirm, setConfirm] = useState<BookingConfirm | null>(null)
+  const closeAuth = useCallback(() => setAuthOpen(false), [])
 
-  const activeGames = cafe.games.filter((g: any) => g.status === 'ACTIVE')
+  const canBook = !!user && !isAdmin
+  const customerOnly = t(
+    'حجز الألعاب بالمقاهي لحسابات الزبائن بس. إذا داخل بحساب إدارة، سجّل دخول بحساب زبون.',
+    'Café bookings are for customer accounts only. If you are signed in as an admin, sign in with a customer account.',
+  )
+
+  /* بنعبّي الاسم والموبايل من الحساب، وفيك تغيّرهن */
+  useEffect(() => {
+    if (!user) return
+    setName((n) => n || user.name || '')
+    setPhone((p) => p || user.phone || '')
+  }, [user])
+
+  /* بس الألعاب اللي على رف المقهى، والموقوفة لأ */
+  const shelfGames: ShelfGame[] = (cafe.games ?? []).filter((g: ShelfGame) => !g.status || g.status === 'ACTIVE')
   const today = new Date().toISOString().split('T')[0]
 
-  const gameOptions: DropdownOption[] = activeGames.map((g: any) => ({
+  const gameOptions: DropdownOption[] = shelfGames.map((g) => ({
     value: String(g.id),
-    label: `${g.name} (${playersLabel(g.min_players, g.max_players)})`,
+    label: shelfPlayers(g) ? `${g.name} (${shelfPlayers(g)})` : g.name,
   }))
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (!selectedGame || !date || !slot || !name || !phone) return
-    const gameName = cafe.games.find((g: any) => String(g.id) === selectedGame)?.name ?? selectedGame
-
-    // انتقال لصفحة التأكيد
-    // حفظ الحجز بـ localStorage
-    const booking = {
-      id: genBookingId(),
-      cafeName: cafe.name,
-      gameName,
-      players,
-      date,
-      slot,
-      name,
-      status: 'confirmed',
-      createdAt: new Date().toISOString(),
+  /* الأوقات المتاحة: بتنطلب كل ما تغيّرت اللعبة أو التاريخ */
+  useEffect(() => {
+    setSlot('')
+    setSlots([])
+    setSlotsNote(null)
+    if (!canBook || !selectedGame || !date) {
+      setSlotsLoading(false)
+      return
     }
-    const existing = JSON.parse(localStorage.getItem('kart-cafe-bookings') ?? '[]')
-    localStorage.setItem('kart-cafe-bookings', JSON.stringify([booking, ...existing]))
+    const controller = new AbortController()
+    setSlotsLoading(true)
+    cafeReservationsApi
+      .availability(cafe.id, Number(selectedGame), date, controller.signal)
+      .then((list) => {
+        if (!controller.signal.aborted) setSlots(list)
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        if (err instanceof ApiError && err.status === 401) {
+          setAuthOpen(true)
+          setSlotsNote(t('سجّل دخول لتشوف الأوقات المتاحة.', 'Sign in to see the available times.'))
+        } else if (err instanceof ApiError && err.status === 403) {
+          setSlotsNote(customerOnly)
+        } else if (err instanceof ApiError && err.status === 404) {
+          setSlotsNote(t('هاللعبة مو متاحة للحجز بهالمقهى هلق.', "This game can't be booked at this café right now."))
+        } else {
+          setSlotsNote(errorMessage(err))
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSlotsLoading(false)
+      })
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cafe.id, selectedGame, date, canBook, slotsNonce])
 
-    setConfirm({ bookingId: booking.id, cafeName: cafe.name, gameName, date, slot, players, name })
-    window.scrollTo({ top: 0, behavior: 'instant' })
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setFormError(null)
+    if (!user) {
+      setAuthOpen(true)
+      return
+    }
+    if (isAdmin) {
+      setFormError(customerOnly)
+      return
+    }
+    if (!selectedGame || !date || !slot || !name.trim() || !phone.trim() || players < 1) return
+    const gameName = shelfGames.find((g) => String(g.id) === selectedGame)?.name ?? selectedGame
+    const endTime = slots.find((s) => s.start_time === slot)?.end_time
+
+    setSubmitting(true)
+    try {
+      const created = await cafeReservationsApi.create(cafe.id, Number(selectedGame), {
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        players_count: players,
+        date,
+        start_time: slot,
+      })
+      setConfirm({
+        bookingId: created?.id ? `#${created.id}` : '—',
+        cafeName: cafe.name,
+        gameName,
+        date,
+        slot: endTime ? `${slot} - ${endTime}` : slot,
+        players,
+        name: name.trim(),
+      })
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setFormError(t('انتهت جلستك، سجّل دخول وكمّل الحجز.', 'Your session ended. Sign in and finish the booking.'))
+        setAuthOpen(true)
+      } else if (err instanceof ApiError && err.status === 403) {
+        setFormError(customerOnly)
+      } else if (err instanceof ApiError && err.status === 409) {
+        setFormError(t('هالوقت انحجز هلق! اختار وقت تاني من الأوقات المحدّثة.', 'That time was just taken! Pick another one from the updated times.'))
+        setSlotsNonce((n) => n + 1)
+      } else {
+        setFormError(errorMessage(err))
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (confirm) {
-    return <BookingConfirmation confirm={confirm} onReset={() => { setConfirm(null); setSelectedGame(''); setDate(''); setSlot(''); setName(''); setPhone('') }} />
+    return <BookingConfirmation confirm={confirm} onReset={() => { setConfirm(null); setSelectedGame(''); setDate(''); setSlot(''); setFormError(null) }} />
   }
 
   return (
+    <>
     <form className="cd-booking-form" onSubmit={handleSubmit} noValidate>
       <p className="cd-booking-eyebrow">{t('حجز فوري ومجاني', 'Free instant booking')}</p>
       <h2 className="cd-booking-title">
         {t(`احجز لعبتك بـ مقهى ${cafe.name}`, `Book a game at ${cafe.name}`)}
       </h2>
+
+      {shelfGames.length === 0 && (
+        <p className="ui-note">
+          {t('لسا ما في ألعاب على رف هالمقهى للحجز. ارجع شوفنا قريباً!', 'There are no games on this café\'s shelf to book yet. Check back soon!')}
+        </p>
+      )}
 
       {/* 1. اللعبة */}
       <div className="cd-field">
@@ -257,7 +355,7 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
         <div className="cd-field">
           <label className="cd-label" htmlFor="cd-players">{t('2. عدد اللاعبين', '2. Players')} *</label>
           <input id="cd-players" className="cd-input" type="number" min={1} max={20}
-            value={players} onChange={(e) => setPlayers(Number(e.target.value))} required />
+            value={players} onChange={(e) => setPlayers(Math.max(1, Math.floor(Number(e.target.value) || 1)))} required />
         </div>
         <div className="cd-field">
           <label className="cd-label" htmlFor="cd-date">{t('3. تاريخ الحجز', '3. Booking date')} *</label>
@@ -269,39 +367,60 @@ function BookingForm({ cafe }: { cafe: Awaited<ReturnType<typeof cafesApi.get>> 
       {/* 4. الوقت */}
       <div className="cd-field">
         <span className="cd-label">{t('4. الوقت المتاح', '4. Available time')} *</span>
-        <div className="cd-slots">
-          {TIME_SLOTS.map((s) => (
-            <button key={s} type="button"
-              className={`cd-slot${slot === s ? ' selected' : ''}`}
-              onClick={() => setSlot(s)} aria-pressed={slot === s}>
-              <span className={`cd-slot-dot${slot === s ? ' on' : ''}`} />
-              {s}
-            </button>
-          ))}
-        </div>
+        {authLoading ? null : !user ? (
+          <button type="button" className="cd-confirm-btn-ghost" onClick={() => setAuthOpen(true)}>
+            {t('سجّل دخول لتشوف الأوقات وتحجز', 'Sign in to see times and book')}
+          </button>
+        ) : isAdmin ? (
+          <p className="ui-note">{customerOnly}</p>
+        ) : !selectedGame || !date ? (
+          <p className="ui-note">{t('اختار اللعبة والتاريخ لتطلع الأوقات المتاحة.', 'Choose a game and a date to see the available times.')}</p>
+        ) : slotsLoading ? (
+          <p className="ui-note">{t('جارٍ تحميل الأوقات…', 'Loading times…')}</p>
+        ) : slotsNote ? (
+          <p className="ui-note">{slotsNote}</p>
+        ) : slots.length === 0 ? (
+          <p className="ui-note">{t('ما في أوقات فاضية بهاليوم، جرّب يوم تاني.', 'No free times on this day. Try another day.')}</p>
+        ) : (
+          <div className="cd-slots">
+            {slots.map((s) => (
+              <button key={s.start_time} type="button"
+                className={`cd-slot${slot === s.start_time ? ' selected' : ''}`}
+                onClick={() => setSlot(s.start_time)} aria-pressed={slot === s.start_time}>
+                <span className={`cd-slot-dot${slot === s.start_time ? ' on' : ''}`} />
+                <span dir="ltr">{s.end_time ? `${s.start_time} - ${s.end_time}` : s.start_time}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 5 + 6 */}
       <div className="cd-field-row">
         <div className="cd-field">
           <label className="cd-label" htmlFor="cd-name">{t('5. اسمك الكامل', '5. Full name')} *</label>
-          <input id="cd-name" className="cd-input" type="text"
+          <input id="cd-name" className="cd-input" type="text" maxLength={150}
             placeholder={t('ليث الشامي', 'Your name')}
             value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div className="cd-field">
           <label className="cd-label" htmlFor="cd-phone">{t('6. رقم الموبايل', '6. Mobile')} *</label>
-          <input id="cd-phone" className="cd-input" type="tel" dir="ltr"
+          <input id="cd-phone" className="cd-input" type="tel" dir="ltr" maxLength={32}
             placeholder="0933 123 456"
             value={phone} onChange={(e) => setPhone(e.target.value)} required />
         </div>
       </div>
 
+      <FormError message={formError} />
+
       <button type="submit" className="cd-submit-btn"
-        disabled={!selectedGame || !date || !slot || !name || !phone}>
-        {t('تأكيد حجز اللعبة بالمقهى ✅', 'Confirm game booking ✅')}
+        disabled={submitting || !canBook || !selectedGame || !date || !slot || !name.trim() || !phone.trim()}>
+        {submitting ? t('جارٍ الحجز…', 'Booking…') : t('تأكيد حجز اللعبة بالمقهى ✅', 'Confirm game booking ✅')}
       </button>
     </form>
+    {/* برّا الفورم: أحداث submit بتعبر الـ portal لفوق بشجرة React */}
+    {authOpen && <AuthModal defaultTab="login" onClose={closeAuth} />}
+    </>
   )
 }
 
@@ -355,7 +474,7 @@ function BookingConfirmation({ confirm, onReset }: { confirm: BookingConfirm; on
 
       {/* أزرار */}
       <div className="cd-confirm-actions">
-        <Link to="/account" className="cd-confirm-btn-primary">
+        <Link to="/account?tab=bookings" className="cd-confirm-btn-primary">
           {t('عرض حجوزاتي بحسابي', 'View my bookings')}
         </Link>
         <button type="button" className="cd-confirm-btn-ghost" onClick={() => { onReset(); window.scrollTo({ top: 0, behavior: 'instant' }) }}>

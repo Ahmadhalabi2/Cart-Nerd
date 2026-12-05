@@ -61,6 +61,18 @@ const MESSAGE_MAP = (): [RegExp, string][] => [
   [/^Return condition must match the damaged quantity$/i, tr('حالة اللعبة ما بتتطابق مع عدد النسخ المتضررة.', "The condition doesn't match the number of damaged copies.")],
   [/^Notes are required for damaged, missing-parts or unusable games$/i, tr('الملاحظات مطلوبة إذا اللعبة متضررة أو ناقصة أو ما بتنفع.', 'Notes are required for damaged, incomplete or unusable games.')],
   [/^Inventory no longer covers reservations$/i, tr('المخزون ما عاد يكفي الحجوزات.', 'Inventory no longer covers the reservations.')],
+  // حجوزات ألعاب المقاهي
+  [/^Booking start time must be in the future$/i, tr('وقت الحجز لازم يكون لقدّام، مو بالماضي.', 'The booking time must be in the future.')],
+  [/^The complete booking period must fit within cafe opening hours$/i, tr('وقت الحجز لازم يكون كلّه ضمن دوام المقهى.', "The whole booking must fit within the café's opening hours.")],
+  [/^(This start time is not configured for the cafe|This booking time is no longer available|This game has already been booked for an overlapping period)$/i, tr('هالوقت مو متاح للحجز، اختار وقت تاني.', "That time isn't available. Pick another one.")],
+  [/^(Active )?game was not found in this cafe$/i, tr('هاللعبة مو موجودة بهالمقهى هلق.', "This game isn't at this café right now.")],
+  [/^Active cafe not found$/i, tr('المقهى مو متاح هلق.', "This café isn't available right now.")],
+  [/^date must be a real calendar date/i, tr('التاريخ مو صحيح.', "That date isn't valid.")],
+  [/^Reservation not found$/i, tr('الحجز مو موجود.', 'Booking not found.')],
+  [/^Reservation is already cancelled$/i, tr('الحجز ملغى من قبل.', 'This booking is already cancelled.')],
+  [/^Completed reservations cannot be cancelled$/i, tr('ما فيك تلغي حجز مكتمل.', "A completed booking can't be cancelled.")],
+  [/^Reservations can only be cancelled at least 2 hours before their start time$/i, tr('فيك تلغي الحجز بس قبل موعده بساعتين عالأقل.', 'You can cancel a booking only up to 2 hours before it starts.')],
+  [/^Reservations cannot be cancelled after their scheduled end time$/i, tr('وقت الحجز خلص، ما فيك تلغيه.', "This booking has already ended, so it can't be cancelled.")],
   [/^CSRF validation failed$/i, tr('تم رفض الطلب لأسباب أمنية (CSRF).', 'Request rejected for security reasons (CSRF).')],
   [/^ThrottlerException/i, tr('طلبات كتير ورا بعض، استنى دقيقة وجرّب.', 'Too many requests. Wait a minute and try again.')],
 ]

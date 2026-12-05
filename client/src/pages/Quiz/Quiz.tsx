@@ -120,7 +120,7 @@ const getQuestions = (t: T, categories: { id: number; name: string }[]): Questio
   ]
 }
 
-const STORAGE_KEY = 'kart-quiz-v2'
+const STORAGE_KEY = 'kart-quiz-v3' // غيرنا النسخة لمسح البيانات القديمة
 const AUTO_NEXT_MS = 380 // مهلة صغيرة ليشوف المستخدم اختياره قبل الانتقال
 const THINK_MS = 1100 // "رفيق اللعبة عم يختار…" قبل النتيجة
 
@@ -135,10 +135,14 @@ function readState(): QuizState {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw) as QuizState
-      // التأكد من وجود showWelcome، وإلا نرجع القيمة الافتراضية
-      if (typeof parsed.showWelcome === 'boolean') {
-        return parsed
+      const parsed = JSON.parse(raw) as Partial<QuizState>
+      // إذا كان في تقدم سابق، ما نعرض الترحيب
+      const hasProgress = (parsed.step ?? 0) > 0 || Object.keys(parsed.answers ?? {}).length > 0
+      return {
+        step: parsed.step ?? 0,
+        answers: parsed.answers ?? {},
+        done: parsed.done ?? false,
+        showWelcome: hasProgress ? false : (parsed.showWelcome ?? true)
       }
     }
   } catch {

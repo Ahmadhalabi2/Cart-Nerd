@@ -898,3 +898,5 @@
 .dash-rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 900px) { .dashboard-split--even { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .dash-periods { width: 100%; justify-content: space-between; } }
+.dash-rank li b { white-space: nowrap; }
+.dash-rank li b small { color: var(--muted); font-weight: var(--fw-bold); font-size: var(--fs-xs); }

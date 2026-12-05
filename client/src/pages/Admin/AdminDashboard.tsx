@@ -309,28 +309,28 @@ export default function AdminDashboard() {
           </section>
 
           <section className="dashboard-panel" aria-labelledby="dash-top">
-            <div className="dashboard-panel-head"><h2 id="dash-top">{t('الأكثر طلباً', 'Top')}</h2></div>
-            <h3 className="dash-sub">{t('ألعاب مؤجرة', 'Rented games')}</h3>
+            <div className="dashboard-panel-head"><h2 id="dash-top">{t('الأكثر طلباً بهالفترة', 'Top this period')}</h2></div>
+            <h3 className="dash-sub">{t('الألعاب الأكثر إيجاراً', 'Most rented games')}</h3>
             {extra.topGames.length ? (
               <ol className="dash-rank">
                 {extra.topGames.map((g, i) => (
-                  <li key={i}><span>{g.name}</span><b>{g.quantity}</b></li>
+                  <li key={i}><span>{g.name}</span><b>{g.quantity} <small>{t('مرة إيجار', 'rentals')}</small></b></li>
                 ))}
               </ol>
             ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}
-            <h3 className="dash-sub">{t('عملاء', 'Customers')}</h3>
+            <h3 className="dash-sub">{t('العملاء الأكثر طلباً', 'Customers with most orders')}</h3>
             {extra.topCustomers.length ? (
               <ol className="dash-rank">
                 {extra.topCustomers.slice(0, 5).map((c, i) => (
-                  <li key={i}><span>{c.name}</span><b>{c.orders_count}</b></li>
+                  <li key={i}><span>{c.name}</span><b>{c.orders_count} <small>{t('طلب', 'orders')}</small></b></li>
                 ))}
               </ol>
             ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}
-            <h3 className="dash-sub">{t('فئات', 'Categories')}</h3>
+            <h3 className="dash-sub">{t('الفئات الأكثر طلباً', 'Most requested categories')}</h3>
             {extra.topCategories.length ? (
               <ol className="dash-rank">
                 {extra.topCategories.slice(0, 5).map((c, i) => (
-                  <li key={i}><span>{c.name}</span><b>{c.quantity}</b></li>
+                  <li key={i}><span>{c.name}</span><b>{c.quantity} <small>{t('قطعة', 'items')}</small></b></li>
                 ))}
               </ol>
             ) : <p className="dashboard-empty">{t('لا يوجد بعد', 'None yet')}</p>}

@@ -16,7 +16,7 @@ import { cafeApplicationsApi, packagesApi, subscriptionsApi } from '../../lib/en
 import type { CafeApplication, Package } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
-import { TIER_COLORS, type StaticGame } from './GamePicker'
+import { TIER_COLORS, TIER_TEXT, type StaticGame } from './GamePicker'
 import { WeeksPicker } from './WeeksPicker'
 import { emptyWeeks, saveDraft, type WeekPick } from '../../lib/subscriptionDraft'
 import './Subscriptions.css'
@@ -765,7 +765,7 @@ function PlanCard({ plan, onSelect }: { plan: Plan; onSelect: () => void }) {
             const alloc = plan.tiers.find((x) => x.tier === tier)
             return (
               <div key={tier} className="subs-tier-item">
-                <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier] }}>{t('فئة', 'Tier')} {tier}</span>
+                <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier], color: TIER_TEXT[tier] }}>{t('فئة', 'Tier')} {tier}</span>
                 <span className="subs-tier-count">{t(`حتى ${alloc?.count ?? 0}`, `up to ${alloc?.count ?? 0}`)}</span>
               </div>
             )

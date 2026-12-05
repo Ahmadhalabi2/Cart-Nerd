@@ -25,6 +25,12 @@ export const TIER_COLORS: Record<'A' | 'B' | 'C', string> = {
   B: '#C27D93',
   C: '#4E498E',
 }
+/** لون الكتابة فوق لون الفئة: غامق على الذهبي (A) حتى يبين بالوضعين */
+export const TIER_TEXT: Record<'A' | 'B' | 'C', string> = {
+  A: '#15132A',
+  B: '#FFFFFF',
+  C: '#FFFFFF',
+}
 
 /* ── خطوة ١: اختيار الألعاب ── */
 export function StepGames({
@@ -59,7 +65,7 @@ export function StepGames({
           const limit = tier === 'C' ? plan.maxC : totalRequired
           return (
             <div key={tier} className="subs-tier-bar-item">
-              <span className="subs-tier-badge" >{t('الفئة', 'Tier')} {tier}:</span>
+              <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier], color: TIER_TEXT[tier] }}>{t('الفئة', 'Tier')} {tier}</span>
               <span className="subs-tier-bar-count" dir="ltr">
                 {chosen} / {limit}
               </span>
@@ -113,7 +119,7 @@ export function StepGames({
           <div key={tier} className="subs-tier-section">
             <div className="subs-tier-section-header">
               <h3 className="subs-tier-section-title">
-                <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier] }}>{t('الفئة', 'Tier')} {tier}</span>
+                <span className="subs-tier-badge" style={{ background: TIER_COLORS[tier], color: TIER_TEXT[tier] }}>{t('الفئة', 'Tier')} {tier}</span>
                 {t(`ألعاب الفئة ${tier}`, `Tier ${tier} games`)}
               </h3>
               <span className="subs-tier-section-count">{t(`المتاح: ${games.length}`, `Available: ${games.length}`)}</span>

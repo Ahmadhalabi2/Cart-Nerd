@@ -28,7 +28,7 @@ export default function Assistant({ onClose }: Props) {
     {
       id: '0',
       role: 'assistant',
-      content: t('مرحباً! أنا مساعدك الذكي. كيف بقدر ساعدك اليوم؟', 'Hello! I am your smart assistant. How can I help you today?'),
+      content: t('أهلين! أنا كريم، مساعدك الذكي. كيف بقدر ساعدك اليوم؟', "Hi! I'm Karim, your smart assistant. How can I help you today?"),
     },
   ])
   const [input, setInput] = useState('')
@@ -106,7 +106,7 @@ export default function Assistant({ onClose }: Props) {
         <div className="assistant-header">
           <div className="assistant-title">
             <Robot size={24} weight="duotone" />
-            <span>{t('المساعد الذكي', 'Smart Assistant')}</span>
+            <span>{t('كريم', 'Karim')}</span>
           </div>
           <button onClick={onClose} className="assistant-close" aria-label={t('إغلاق', 'Close')}>
             <X size={20} />
@@ -184,7 +184,7 @@ export default function Assistant({ onClose }: Props) {
           </div>
         ) : (
           <div className="assistant-login">
-            {t('سجّل دخولك لتحكي مع المساعد.', 'Sign in to chat with the assistant.')}{' '}
+            {t('سجّل دخولك لتحكي مع كريم.', 'Sign in to chat with Karim.')}{' '}
             <Link to="/login" onClick={onClose}>{t('تسجيل الدخول', 'Sign in')}</Link>
           </div>
         )}

@@ -14,8 +14,8 @@ export default function AssistantButton() {
       <button
         onClick={() => setShowAssistant(true)}
         className="assistant-fab"
-        aria-label={t('فتح المساعد الذكي', 'Open smart assistant')}
-        title={t('المساعد الذكي', 'Smart Assistant')}
+        aria-label={t('احكي مع كريم، مساعدك الذكي', 'Chat with Karim, your smart assistant')}
+        title={t('كريم', 'Karim')}
       >
         <Robot size={28} weight="duotone" />
       </button>

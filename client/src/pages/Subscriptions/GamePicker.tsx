@@ -47,15 +47,15 @@ export function StepGames({
     <div className="subs-step1">
       {/* شريط الفئات */}
       <div className="subs-tier-bar">
-        {(['A', 'B', 'C'] as const).map((tier) => {
+        {tiers.map((tier) => {
           const chosen = selectedGames[tier].length
+          /* A وB: حتى عدد ألعاب الأسبوع، C: حتى حدها بالباقة */
+          const limit = tier === 'C' ? plan.maxC : totalRequired
           return (
             <div key={tier} className="subs-tier-bar-item">
               <span className="subs-tier-badge" >{t('الفئة', 'Tier')} {tier}:</span>
-              <span className="subs-tier-bar-count">
-                {tier === 'C'
-                  ? t(`مختارة ${chosen} / ${plan.maxC}`, `${chosen} / ${plan.maxC} chosen`)
-                  : t(`مختارة ${chosen}`, `${chosen} chosen`)}
+              <span className="subs-tier-bar-count" dir="ltr">
+                {chosen} / {limit}
               </span>
             </div>
           )

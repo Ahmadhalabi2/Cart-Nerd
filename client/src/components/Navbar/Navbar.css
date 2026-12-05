@@ -54,7 +54,7 @@
 }
 
 [data-theme='dark'] .brand-logo {
-  height: 35px;
+  height: 39.4px; /* نفس الحجم الظاهر للوغو النهاري (55px × 0.716) */
 }
 
 .brand:hover .brand-logo {
@@ -467,7 +467,7 @@
   }
 
   [data-theme='dark'] .brand-logo {
-    height: 32px;
+    height: 44.4px; /* نفس الحجم الظاهر للوغو النهاري (62px × 0.716) */
   }
 }
 
@@ -488,7 +488,7 @@
   }
 
   [data-theme='dark'] .brand-logo {
-    height: 30px;
+    height: 41.5px; /* نفس الحجم الظاهر للوغو النهاري (58px × 0.716) */
   }
 
   /* «العب هلأ» بيضل ظاهر على الموبايل: أصغر ومعه أيقونة نرد */
@@ -631,7 +631,7 @@
   }
 
   [data-theme='dark'] .brand-logo {
-    height: 28px;
+    height: 40.1px; /* نفس الحجم الظاهر للوغو النهاري (56px × 0.716) */
   }
 
   .icon-btn,

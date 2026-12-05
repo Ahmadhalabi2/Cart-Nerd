@@ -64,7 +64,7 @@
 }
 
 [data-theme='dark'] .footer-logo {
-  height: 36px;
+  height: 41.5px; /* نفس الحجم الظاهر للوغو النهاري (58px × 0.716) */
 }
 
 .footer-brand > a:hover .footer-logo {

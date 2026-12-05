@@ -8,7 +8,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/ConfirmContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
-import { errorMessage } from '../../lib/api'
+import { ApiError, errorMessage } from '../../lib/api'
 import { categoriesApi, gamesApi, invalidate } from '../../lib/endpoints'
 import { availability, LEVEL_LABEL } from '../../lib/format'
 import type { AdminGameResponse, Category, GameInput, GameLevel, GameStatus, GameTier, Media } from '../../lib/types'
@@ -234,8 +234,8 @@ export default function AdminGameEdit() {
     const ok = await confirm({
       title: t(`حذف «${game.data.name}»؟`, `Delete “${game.data.name}”?`),
       message: t(
-        'اللعبة رح تنحذف ناعماً (ما بتنشال من قاعدة البيانات) وما رح تظهر بالموقع.',
-        'The game will be soft-deleted (kept in the database) and hidden from the site.',
+        'رح تختفي اللعبة من الموقع وما حدا بيقدر يشوفها أو يطلبها. الطلبات القديمة بتضل محفوظة، وبتقدر ترجّعها لاحقاً.',
+        'The game will disappear from the site and nobody will be able to see or order it. Past orders stay intact, and you can restore it later.',
       ),
       confirmLabel: t('حذف', 'Delete'),
       tone: 'danger',
@@ -248,7 +248,17 @@ export default function AdminGameEdit() {
       notify(t('انحذفت اللعبة', 'Game deleted'), 'removed')
       navigate('/admin/games', { replace: true })
     } catch (err) {
-      notify(errorMessage(err), 'error')
+      // السيرفر بيمنع الحذف طالما في طلبات أو إيجارات لسا ما خلصت على اللعبة
+      const blocked = err instanceof ApiError && (err.status === 400 || err.status === 409)
+      notify(
+        blocked
+          ? t(
+              'ما فيك تحذف هاللعبة هلأ لأنو عليها طلبات أو إيجارات لسا ما خلصت. خلّصها أولاً، أو غيّر حالة اللعبة لغير نشطة بدل الحذف.',
+              "You can't delete this game right now because it still has unfinished orders or rentals. Finish them first, or set the game to inactive instead.",
+            )
+          : errorMessage(err),
+        'error',
+      )
     } finally {
       setSaving(false)
     }

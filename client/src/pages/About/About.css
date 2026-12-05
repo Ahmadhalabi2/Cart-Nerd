@@ -85,6 +85,7 @@
 
 /* ───────── الهيرو ───────── */
 .about-hero {
+  overflow-x: clip; /* الشخصيات مكبّرة (scale) وهوامش الـSVG الشفافة بتطلع برّا الشاشة وبتعمل سكرول أفقي */
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 2.5rem;
@@ -573,6 +574,10 @@
 }
 
 @media (max-width: 768px) {
+  /* الشخصيات أكبر على الموبايل ليملوا المنصّة */
+  .about-hero-character { transform: scale(1.7); transform-origin: 50% 92%; }
+  .about-hero-character:hover { transform: scale(1.7) translateY(-8px); }
+  .about-hero-characters { min-height: min(420px, 95vw); }
   .about-hero-center { display: none; }
   .about-characters-grid { grid-template-columns: 1fr; }
   .about-hero-characters { min-height: 340px; }

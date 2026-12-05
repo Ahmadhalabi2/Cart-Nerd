@@ -1088,12 +1088,15 @@
   }
 
   .quiz-character {
-    min-height: 280px;
-    padding: var(--space-3);
+    min-height: 0;
+    padding: var(--space-2);
   }
 
+  /* الشخصية ما بتاخد الشاشة كلها: بيضل السؤال والخيارات ظاهرين بدون سكرول */
   .quiz-character-image {
-    max-width: 240px;
+    width: auto;
+    max-width: 100%;
+    height: min(30vh, 250px);
   }
 
   .quiz-option {

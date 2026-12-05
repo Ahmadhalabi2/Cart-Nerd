@@ -82,10 +82,12 @@ export default function CafesCarousel({ items, autoplayDelay = 4500 }: Props) {
                   </div>
                 )}
                 
-                {/* Badge التقييم */}
-                <span className="cc-rating">
-                  {cafe.rating || '4.9'} ★
-                </span>
+                {/* Badge التقييم: بس إذا السيرفر بعت رقم حقيقي */}
+                {Number(cafe.rating) > 0 && (
+                  <span className="cc-rating">
+                    {cafe.rating} ★
+                  </span>
+                )}
               </Link>
 
               {/* محتوى المقهى */}

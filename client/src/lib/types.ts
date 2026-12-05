@@ -128,6 +128,8 @@ export interface Cafe {
 
 export interface CafeListItem extends Cafe {
   primary_image_url: string | null
+  /** متوسط التقييم: السيرفر ما بيبعتو حالياً، وما منعرض تقييم بدونه */
+  rating_avg?: string | number | null
 }
 
 export interface CafeDetail extends Cafe {

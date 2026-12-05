@@ -14,13 +14,16 @@ export class ApiError extends Error {
   readonly status: number
   readonly code?: string
   readonly details: FieldError[]
+  /** رسالة السيرفر الأصلية قبل الترجمة (مثلاً لنطلع رقم اللعبة منها) */
+  readonly raw?: string
 
-  constructor(status: number, message: string, code?: string, details: FieldError[] = []) {
+  constructor(status: number, message: string, code?: string, details: FieldError[] = [], raw?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.details = details
+    this.raw = raw
   }
 }
 
@@ -33,7 +36,8 @@ const MESSAGE_MAP = (): [RegExp, string][] => [
   [/^Email is already registered$/i, tr('هالإيميل مسجّل من قبل.', 'This email is already registered.')],
   [/^Invalid or expired verification code$/i, tr('كود التأكيد غلط أو انتهت صلاحيته.', 'The verification code is wrong or has expired.')],
   [/^Customer role is not configured$/i, tr('إعدادات الأدوار ناقصة بالسيرفر (شغّل roles seeder).', "Roles aren't set up on the server (run the roles seeder).")],
-  [/^Insufficient stock for game \d+$/i, tr('الكمية المطلوبة من إحدى الألعاب مو متوفرة حالياً.', "One of the games isn't available in the requested quantity right now.")],
+  // الباك إند صار يزيد « during the requested period» (حجوزات بنفس التواريخ)
+  [/^Insufficient stock for game \d+( during the requested period)?$/i, tr('الكمية المطلوبة من إحدى الألعاب مو متوفرة بالتواريخ اللي اخترتها.', "One of the games isn't available in that quantity for the dates you picked.")],
   [/^Game \d+ is inactive$/i, tr('إحدى الألعاب بالطلب غير متاحة حالياً.', "One of the games in your order isn't available right now.")],
   [/^Game not found$/i, tr('اللعبة غير موجودة.', 'Game not found.')],
   [/^Complete a rental of game \d+ before purchasing it$/i, tr('لازم تستأجر اللعبة وترجّعها قبل ما تقدر تشتريها.', 'You need to rent and return this game before you can buy it.')],
@@ -120,7 +124,8 @@ async function request(path: string, options: RequestInit = {}): Promise<any> {
       response.status,
       message,
       data?.code,
-      data?.details || []
+      data?.details || [],
+      data?.message,
     )
   }
 
@@ -212,7 +217,7 @@ export const api = {
 
     if (!response.ok) {
       const message = translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
-      throw new ApiError(response.status, message, data?.code, data?.details || [])
+      throw new ApiError(response.status, message, data?.code, data?.details || [], data?.message)
     }
 
     // Unwrap backend response structure (same as request function)

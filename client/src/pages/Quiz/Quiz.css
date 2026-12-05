@@ -180,17 +180,62 @@
 }
 
 /* موبايل: نكبّر الصورة ونقص الأطراف الفاضية، حتى يكفي المكان للنص بالغيمة */
-@media (max-width: 640px) {
+/* الجملة والشارة تحت الصورة: بس على الموبايل (جوا الغيمة مكانها ما بيكفي) */
+.quiz-welcome-sub { display: none; }
+
+@media (max-width: 560px) {
   .quiz-welcome {
+    flex-direction: column;
+    align-items: center;
     padding-inline: 0;
     overflow: hidden;
   }
 
+  /* الصورة كاملة تقريباً (130% مو 200%): كريم وريم ظاهرين، والغيمة بتكفي للعنوان والزر */
   .quiz-welcome-stage {
-    width: 200%;
+    width: 124%;
     max-width: none;
-    --cloud-w: 36%;
-    margin-top: calc(100vw * -0.292); /* عرض الصورة 200% من الشاشة */
+    --cloud-w: 29%;
+    margin-top: calc(100vw * -0.181); /* الفراغ الشفاف من فوق: 14.6% من عرض الصورة (124% من الشاشة) */
+  }
+
+  .quiz-welcome-bubble p,
+  .quiz-welcome-bubble p.quiz-welcome-note { display: none; }
+  .quiz-welcome-bubble h2 { font-size: clamp(0.8rem, 3.6vw, 1.1rem); }
+  .quiz-welcome-btn { min-height: 32px; padding-inline: 14px; font-size: 0.78rem; }
+
+  .quiz-welcome-sub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    width: min(100%, 420px);
+    margin-top: calc(100vw * -0.1);
+    padding-inline: var(--gutter);
+    text-align: center;
+    position: relative;
+    z-index: 3;
+  }
+
+  .quiz-welcome-sub p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .quiz-welcome-sub .quiz-welcome-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgb(var(--purple-rgb) / 0.12);
+    color: var(--accent-text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
   }
 }
 
@@ -1038,28 +1083,32 @@
   }
 }
 
-@media (max-width: 1024px) {
-  /* تحويل split-screen لعمودي على الشاشات المتوسطة */
+@media (max-width: 760px) {
+  /* تحويل split-screen لعمودي على الشاشات الضيقة */
   .quiz-content-wrapper {
     grid-template-columns: 1fr;
-    gap: var(--space-7);
+    gap: var(--space-5);
   }
 
   .quiz-character {
     order: -1;
-    padding: var(--space-4);
-    min-height: 280px;
+    padding: var(--space-3);
+    min-height: 0;
   }
 
   .quiz-character-image {
-    max-width: 300px;
+    width: auto;
+    height: min(34vh, 300px);
+    max-width: 100%;
   }
 
   .quiz-question-title {
     text-align: center;
     padding-bottom: var(--space-2);
   }
+}
 
+@media (max-width: 1024px) {
   /* على الشاشات المتوسطة: كلشي عمودين */
   .quiz-options,
   .quiz-options.quiz-options-many {
@@ -1087,32 +1136,45 @@
     border-radius: 20px;
   }
 
-  .quiz-character {
+  /* الشخصية جنب السؤال بصف واحد، والخيارات تحتهم بعمودين: كلشي ظاهر بدون سكرول */
+  .quiz-content-wrapper {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas: 'char title' 'opts opts';
+    gap: var(--space-3) var(--space-2);
     min-height: 0;
-    padding: var(--space-2);
+    align-items: center;
   }
 
-  /* الشخصية ما بتاخد الشاشة كلها: بيضل السؤال والخيارات ظاهرين بدون سكرول */
+  .quiz-question-side { display: contents; }
+  .quiz-question-side > * { grid-column: 1 / -1; }
+  .quiz-character { grid-area: char; grid-column: auto; order: 0; min-height: 0; padding: 0; }
+  .quiz-question-title { grid-area: title; grid-column: auto; text-align: start; padding: 0; font-size: clamp(1.05rem, 5vw, 1.35rem); }
+  .quiz-question-title::after { display: none; }
+  .quiz-options, .quiz-options.quiz-options-many { grid-area: opts; }
+
   .quiz-character-image {
     width: auto;
     max-width: 100%;
-    height: min(30vh, 250px);
+    height: min(24vh, 190px);
   }
 
   .quiz-option {
-    min-height: 100px;
-    padding: var(--space-3) var(--space-2);
+    min-height: 76px;
+    padding: var(--space-2);
   }
+
+  .quiz-option-key { display: none; }
+  .quiz-option-label { font-size: 0.82rem; line-height: 1.35; }
 
   .quiz-option-icon svg {
     width: 28px;
     height: 28px;
   }
 
-  /* على الموبايل: عمود واحد */
+  /* على الموبايل: عمودين (الخيارات قصيرة) */
   .quiz-options,
   .quiz-options.quiz-options-many {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: var(--space-2);
   }
 

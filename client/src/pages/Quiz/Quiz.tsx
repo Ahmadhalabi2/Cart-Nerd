@@ -389,6 +389,13 @@ export default function Quiz() {
               </div>
             </div>
           </div>
+          <div className="quiz-welcome-sub">
+            <p>{t('جاوب على كم سؤال سريع، ونحن منخترلك اللعبة اللي بتناسب لمّتك.', 'Answer a few quick questions and we will pick the game that fits your crowd.')}</p>
+            <span className="quiz-welcome-chip">
+              <Sparkle size={12} weight="fill" aria-hidden="true" />
+              {t('5 أسئلة، أقل من دقيقة', '5 questions, under a minute')}
+            </span>
+          </div>
         </section>
       </main>
     )

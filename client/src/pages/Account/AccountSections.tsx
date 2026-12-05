@@ -279,6 +279,13 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
   const { t } = usePreferences()
   const sel = useAsync((signal) => subscriptionsApi.selections(sub.id, signal) as Promise<SubscriptionSelections>, [sub.id])
   const weeks = sel.data?.weeks ?? []
+  /* احتياط: إذا الرد ما فيه فئة اللعبة، منجيبها من كتالوج الاشتراكات */
+  const catalog = useAsync((signal) => subscriptionsApi.catalog(signal), [])
+  const tierOf = useMemo(() => {
+    const m = new Map<number, 'A' | 'B' | 'C'>()
+    for (const tier of ['A', 'B', 'C'] as const) for (const g of catalog.data?.[tier] ?? []) m.set(g.id, tier)
+    return m
+  }, [catalog.data])
 
   return (
     <div className="acc-weeks">
@@ -303,7 +310,7 @@ function SubscriptionWeeks({ sub }: { sub: Subscription }) {
                 </small>
               </div>
               {(['A', 'B', 'C'] as const).map((tier) => {
-                const games = w.games.filter((g) => g.subscription_tier === tier)
+                const games = w.games.filter((g) => (g.subscription_tier ?? tierOf.get(g.game_id)) === tier)
                 if (games.length === 0) return null
                 return (
                   <div key={tier} className="acc-week-tier">

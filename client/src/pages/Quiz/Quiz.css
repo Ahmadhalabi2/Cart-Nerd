@@ -1779,3 +1779,15 @@
   /* مسافة تحت الأزرار ليضل زر «التالي» فوق زر المساعد العائم */
   body.quiz-active .quiz-page { padding-bottom: 104px; }
 }
+
+/* الفوتر مخفي على الموبايل/التابلت: شاشة الترحيب بنص الصفحة بدل ما تلزق فوق وتترك فراغ تحت */
+@media (max-width: 900px) {
+  body.quiz-active .quiz-page.quiz-page--welcome {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+    padding-block: var(--space-4);
+  }
+}

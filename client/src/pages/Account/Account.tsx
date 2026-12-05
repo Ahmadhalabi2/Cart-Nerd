@@ -165,7 +165,8 @@ export default function Account() {
               </dl>
             </section>
 
-            {/* عناويني */}
+            {/* عناويني: للزبائن بس، الأدمن ما بيطلب */}
+            {!isAdmin && (
             <section className="ui-card" aria-labelledby="acc-addresses">
               <div className="acc-head">
                 <h2 id="acc-addresses">
@@ -238,6 +239,7 @@ export default function Account() {
                 </ul>
               )}
             </section>
+            )}
           </>
         )}
 

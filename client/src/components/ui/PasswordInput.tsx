@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes } from 'react'
+import { forwardRef, useId, useState, type InputHTMLAttributes } from 'react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import { usePreferences } from '../../context/PreferencesContext'
 import './PasswordInput.css'
@@ -9,7 +9,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>
  * حقل كلمة سر مع زر عين لإظهارها/إخفائها.
  * بياخد نفس خصائص <input> العادي (value, onChange, autoComplete, aria-*…).
  */
-export default function PasswordInput({ id, className = '', ...props }: Props) {
+const PasswordInput = forwardRef<HTMLInputElement, Props>(function PasswordInput({ id, className = '', ...props }, ref) {
   const { t } = usePreferences()
   const [visible, setVisible] = useState(false)
   const autoId = useId()
@@ -17,7 +17,7 @@ export default function PasswordInput({ id, className = '', ...props }: Props) {
 
   return (
     <span className="pw-field">
-      <input {...props} id={inputId} className={className} type={visible ? 'text' : 'password'} dir="ltr" spellCheck={false} />
+      <input {...props} ref={ref} id={inputId} className={className} type={visible ? 'text' : 'password'} dir="ltr" spellCheck={false} />
       <button
         type="button"
         className="pw-toggle"
@@ -31,4 +31,6 @@ export default function PasswordInput({ id, className = '', ...props }: Props) {
       </button>
     </span>
   )
-}
+})
+
+export default PasswordInput

@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SignIn, UserPlus } from '@phosphor-icons/react'
 
 import { FormError } from '../../components/ui/ui'
 import PasswordInput from '../../components/ui/PasswordInput'
+import Field from '../../components/ui/Field'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -14,22 +18,19 @@ import { safeNext } from './Login'
 import './Auth.css'
 
 type Tab = 'register' | 'login'
-type RegField = 'name' | 'email' | 'phone' | 'password' | 'confirm'
+/* مخطط التحقق (zod): الرسائل بتتولّد وقت الاستدعاء حتى تتبع اللغة الحالية */
+const registerSchema = () =>
+  z
+    .object({
+      name: z.string().trim().min(1, tr('الاسم مطلوب (حتى 50 حرف).', 'Name is required (up to 50 characters).')).max(50, tr('الاسم مطلوب (حتى 50 حرف).', 'Name is required (up to 50 characters).')),
+      email: z.string().trim().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, tr('اكتب إيميل صحيح.', 'Enter a valid email.')),
+      phone: z.string().trim().regex(/^\+?[0-9]{7,15}$/, tr('رقم الموبايل غير صحيح، مثال: 0991234567 أو +963991234567', 'Invalid phone number, e.g. 0991234567 or +963991234567')),
+      password: z.string().min(8, tr('كلمة السر من 8 لـ 128 حرف.', 'Password must be 8 to 128 characters.')).max(128, tr('كلمة السر من 8 لـ 128 حرف.', 'Password must be 8 to 128 characters.')),
+      confirm: z.string(),
+    })
+    .refine((v) => v.confirm === v.password, { path: ['confirm'], message: tr('كلمتا السر غير متطابقتين.', "Passwords don't match.") })
 
-function validateRegister(v: Record<RegField, string>): Partial<Record<RegField, string>> {
-  const e: Partial<Record<RegField, string>> = {}
-  if (!v.name.trim() || v.name.trim().length > 50)
-    e.name = tr('الاسم مطلوب (حتى 50 حرف).', 'Name is required (up to 50 characters).')
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim()))
-    e.email = tr('اكتب إيميل صحيح.', 'Enter a valid email.')
-  if (v.phone.trim().length < 7 || v.phone.trim().length > 15 || !/^\+?[0-9]{7,15}$/.test(v.phone.trim()))
-    e.phone = tr('رقم الموبايل غير صحيح، مثال: 0991234567 أو +963991234567', 'Invalid phone number, e.g. 0991234567 or +963991234567')
-  if (v.password.length < 8 || v.password.length > 128)
-    e.password = tr('كلمة السر من 8 لـ 128 حرف.', 'Password must be 8 to 128 characters.')
-  if (v.confirm !== v.password)
-    e.confirm = tr('كلمتا السر غير متطابقتين.', "Passwords don't match.")
-  return e
-}
+type RegisterValues = z.infer<ReturnType<typeof registerSchema>>
 
 export default function Auth() {
   const { t } = usePreferences()
@@ -49,9 +50,13 @@ export default function Auth() {
 
   const [tab, setTab] = useState<Tab>(defaultTab)
 
-  /* ── Register state ── */
-  const [reg, setReg] = useState<Record<RegField, string>>({ name: '', email: '', phone: '', password: '', confirm: '' })
-  const [regErrors, setRegErrors] = useState<Partial<Record<RegField, string>>>({})
+  /* ── Register: react-hook-form + zod ── */
+  const regForm = useForm<RegisterValues>({
+    resolver: (values, ctx, opts) => zodResolver(registerSchema())(values, ctx, opts),
+    defaultValues: { name: '', email: '', phone: '', password: '', confirm: '' },
+    shouldFocusError: true,
+  })
+  const regErrors = regForm.formState.errors
   const [regFormError, setRegFormError] = useState<string | null>(null)
   const [regSubmitting, setRegSubmitting] = useState(false)
 
@@ -61,20 +66,13 @@ export default function Auth() {
   const [loginError, setLoginError] = useState<string | null>(null)
   const [loginSubmitting, setLoginSubmitting] = useState(false)
 
-  const setRegField = (f: RegField) => (e: { target: { value: string } }) =>
-    setReg((v) => ({ ...v, [f]: e.target.value }))
-
   /* ── Register submit ── */
-  async function handleRegister(e: FormEvent) {
-    e.preventDefault()
+  async function handleRegister(values: RegisterValues) {
     setRegFormError(null)
-    const found = validateRegister(reg)
-    setRegErrors(found)
-    if (Object.keys(found).length) return
     setRegSubmitting(true)
     try {
-      const email = reg.email.trim().toLowerCase()
-      const user = await register({ name: reg.name.trim(), email, phone: reg.phone.trim(), password: reg.password })
+      const email = values.email.trim().toLowerCase()
+      const user = await register({ name: values.name.trim(), email, phone: values.phone.trim(), password: values.password })
       if (user) {
         notify(t('تم إنشاء حسابك، أهلاً فيك! 🎉', 'Your account is ready — welcome! 🎉'))
         navigate(next, { replace: true })
@@ -85,7 +83,7 @@ export default function Auth() {
     } catch (err) {
       setRegFormError(errorMessage(err))
       if (err instanceof ApiError && err.status === 409)
-        setRegErrors({ email: t('هالإيميل مسجّل من قبل.', 'This email is already registered.') })
+        regForm.setError('email', { message: t('هالإيميل مسجّل من قبل.', 'This email is already registered.') })
     } finally {
       setRegSubmitting(false)
     }
@@ -169,36 +167,26 @@ export default function Auth() {
 
         {/* ── إنشاء حساب ── */}
         {tab === 'register' && (
-          <form className="auth-form" onSubmit={handleRegister} noValidate>
-            <label className="auth-field">
-              <span>{t('الاسم الكامل', 'Full name')}</span>
-              <input value={reg.name} onChange={setRegField('name')} autoComplete="name" maxLength={50} />
-              {regErrors.name && <p className="auth-field-error">{regErrors.name}</p>}
-            </label>
+          <form className="auth-form" onSubmit={regForm.handleSubmit(handleRegister)} noValidate>
+            <Field className="auth-field" errorClassName="auth-field-error" label={t('الاسم الكامل', 'Full name')} error={regErrors.name?.message}>
+              {(c) => <input {...c} {...regForm.register('name')} autoComplete="name" maxLength={50} />}
+            </Field>
 
-            <label className="auth-field">
-              <span>{t('البريد الإلكتروني (الإيميل)', 'Email')}</span>
-              <input type="email" dir="ltr" value={reg.email} onChange={setRegField('email')} autoComplete="email" />
-              {regErrors.email && <p className="auth-field-error">{regErrors.email}</p>}
-            </label>
+            <Field className="auth-field" errorClassName="auth-field-error" label={t('البريد الإلكتروني (الإيميل)', 'Email')} error={regErrors.email?.message}>
+              {(c) => <input {...c} {...regForm.register('email')} type="email" dir="ltr" autoComplete="email" />}
+            </Field>
 
-            <label className="auth-field">
-              <span>{t('رقم الموبايل', 'Mobile number')}</span>
-              <input value={reg.phone} onChange={setRegField('phone')} type="tel" dir="ltr" autoComplete="tel" placeholder="0991234567" maxLength={15} />
-              {regErrors.phone && <p className="auth-field-error">{regErrors.phone}</p>}
-            </label>
+            <Field className="auth-field" errorClassName="auth-field-error" label={t('رقم الموبايل', 'Mobile number')} error={regErrors.phone?.message}>
+              {(c) => <input {...c} {...regForm.register('phone')} type="tel" dir="ltr" autoComplete="tel" placeholder="0991234567" maxLength={15} />}
+            </Field>
 
-            <label className="auth-field">
-              <span>{t('كلمة السر', 'Password')}</span>
-              <PasswordInput dir="ltr" value={reg.password} onChange={setRegField('password')} autoComplete="new-password" />
-              {regErrors.password && <p className="auth-field-error">{regErrors.password}</p>}
-            </label>
+            <Field className="auth-field" errorClassName="auth-field-error" label={t('كلمة السر', 'Password')} error={regErrors.password?.message}>
+              {(c) => <PasswordInput {...c} {...regForm.register('password')} dir="ltr" autoComplete="new-password" />}
+            </Field>
 
-            <label className="auth-field">
-              <span>{t('تأكيد كلمة السر', 'Confirm password')}</span>
-              <PasswordInput dir="ltr" value={reg.confirm} onChange={setRegField('confirm')} autoComplete="new-password" />
-              {regErrors.confirm && <p className="auth-field-error">{regErrors.confirm}</p>}
-            </label>
+            <Field className="auth-field" errorClassName="auth-field-error" label={t('تأكيد كلمة السر', 'Confirm password')} error={regErrors.confirm?.message}>
+              {(c) => <PasswordInput {...c} {...regForm.register('confirm')} dir="ltr" autoComplete="new-password" />}
+            </Field>
 
             <p className="auth-hint">
               🚀 {t('نستخدم بريدك الإلكتروني لتأكيد حسابك وعنوانك لتوصيل الألعاب لباب بيتك.', 'We use your email to verify your account and your address to deliver games to your door.')}

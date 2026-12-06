@@ -15,41 +15,21 @@ import type { CartItem } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { usePageMeta } from '../../lib/usePageMeta'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
+import { MAX_ADVANCE_DAYS, MAX_RENTAL_DAYS, addDays, buildGroups, estimateCouponOff, groupTotal, isoDate, lineSubtotal } from './checkoutMath'
 import './Checkout.css'
 
 /* ── أجور التوصيل (ل.س) ── */
 const SHIPPING_FEE = 15000
 
 /* ── قواعد الإيجار عند الباك: البدء خلال 7 أيام، المدة 1..30 يوم ── */
-export const MAX_ADVANCE_DAYS = 7
-export const MAX_RENTAL_DAYS = 30
+
 
 const CITIES = [
   'دمشق', 'ريف دمشق', 'حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس',
   'درعا', 'السويداء', 'القنيطرة', 'إدلب', 'دير الزور', 'الرقة', 'الحسكة',
 ]
 
-/** صيغة YYYY-MM-DD بتوقيت محلي (مو UTC) */
-function isoDate(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
-function addDays(dateStr: string, n: number): string {
-  const d = new Date(`${dateStr}T00:00:00`)
-  d.setDate(d.getDate() + n)
-  return isoDate(d)
-}
-
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
-
-/* rentPrice = سعر اليوم */
-const lineSubtotal = (item: CartItem) =>
-  item.mode === 'RENTAL'
-    ? toNumber(item.rentPrice) * item.quantity * item.days
-    : toNumber(item.buyPrice) * item.quantity
 
 export default function Checkout() {
   const { t } = usePreferences()
@@ -64,19 +44,7 @@ export default function Checkout() {
   const placing = useRef(false)
 
   /* ── فاتورة لكل نوع: الإيجار ثم الشراء ── */
-  const groups = useMemo(() => {
-    const out: { mode: OrderType; address: string; items: CartItem[] }[] = []
-    for (const mode of ['RENTAL', 'PURCHASE'] as OrderType[]) {
-      // طلب مستقل لكل نوع ولكل عنوان توصيل (كل لعبة إلها عنوانها)
-      const byAddress = new Map<string, CartItem[]>()
-      for (const i of items.filter((x) => x.mode === mode)) {
-        const k = (i.address || '').trim()
-        byAddress.set(k, [...(byAddress.get(k) ?? []), i])
-      }
-      for (const [address, its] of byAddress) out.push({ mode, address, items: its })
-    }
-    return out
-  }, [items])
+  const groups = useMemo(() => buildGroups(items), [items])
 
   useEffect(() => {
     if (groups.length === 0 && !placing.current) navigate('/cart', { replace: true })
@@ -145,21 +113,13 @@ export default function Checkout() {
   }, [user, isAdmin, hasRental, couponsNonce])
 
   /* ── حسابات السعر ── */
-  const groupTotal = (items: CartItem[]) => items.reduce((s, i) => s + lineSubtotal(i), 0)
   const purchaseTotal = groupTotal(items.filter((i) => i.mode === 'PURCHASE'))
   const rentalTotal = groupTotal(items.filter((i) => i.mode === 'RENTAL'))
   /* خصم تقديري على فاتورة الإيجار؛ الخصم الفعلي بيحسبه السيرفر وبيبيّن بصفحة الطلب */
   const coupon = hasRental ? coupons.find((c) => c.code === couponCode) : undefined
   // الكوبون بينطبق على أول طلب إيجار بس
   const couponBase = groupTotal(groups.find((g) => g.mode === 'RENTAL')?.items ?? [])
-  const couponOff = coupon
-    ? Math.min(
-        couponBase,
-        coupon.discount_type === 'PERCENTAGE'
-          ? (couponBase * toNumber(coupon.discount_value)) / 100
-          : toNumber(coupon.discount_value),
-      )
-    : 0
+  const couponOff = coupon ? estimateCouponOff(couponBase, coupon) : 0
   const grandTotal = purchaseTotal + rentalTotal - couponOff + SHIPPING_FEE
 
   const durationLabel = (days: number) => {

@@ -26,6 +26,14 @@ export class ApiError extends Error {
   }
 }
 
+// رسائل حسب كود الخطأ (أدق من ترجمة النص)
+const CODE_MESSAGES = (): Record<string, string> => ({
+  APPLICATION_ALREADY_PENDING: tr('عندك طلب مقهى قيد المراجعة. انتظر ردّ الإدارة قبل ما تقدّم طلب جديد.', 'You already have a café application under review. Wait for the team’s reply before sending another.'),
+  CAFE_ALREADY_REGISTERED: tr('مقهاك مسجّل عنا من قبل.', 'Your café is already registered.'),
+  CAFE_NOT_REGISTERED: tr('لازم تسجّل مقهاك وتنوافق عليه الإدارة أولاً قبل اختيار الباقة.', 'Register your café and get it approved first, then choose a plan.'),
+  CAFE_INACTIVE: tr('مقهاك مو مفعّل حالياً. تواصل مع الإدارة.', 'Your café isn’t active right now. Please contact the team.'),
+})
+
 // ترجمة رسائل الباك إند (إنكليزي) لرسائل مفهومة للمستخدم.
 // tr() بيُستدعى وقت بناء الخطأ، فالرسالة بتطلع بلغة الواجهة الحالية.
 const MESSAGE_MAP = (): [RegExp, string][] => [
@@ -138,7 +146,7 @@ async function request<T = Loose>(path: string, options: RequestInit = {}): Prom
   const data = text ? JSON.parse(text) : null
 
   if (!response.ok) {
-    const message = translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
+    const message = (data?.code && CODE_MESSAGES()[data.code]) || translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
     throw new ApiError(
       response.status,
       message,
@@ -235,7 +243,7 @@ export const api = {
     const data = text ? JSON.parse(text) : null
 
     if (!response.ok) {
-      const message = translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
+      const message = (data?.code && CODE_MESSAGES()[data.code]) || translateMessage(data?.message || STATUS_FALLBACK()[response.status] || STATUS_FALLBACK()[0])
       throw new ApiError(response.status, message, data?.code, data?.details || [], data?.message)
     }
 

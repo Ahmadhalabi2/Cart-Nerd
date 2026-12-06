@@ -162,6 +162,8 @@ export function B2BSection() {
   const apps = asList<CafeApplication>(myApps.data)
   const approved = apps.find((a) => a.status === 'APPROVED')
   const pending = apps.find((a) => a.status === 'PENDING')
+  /* آخر طلب مرفوض (الأحدث أولاً): منعرض سببه للمتقدّم */
+  const rejected = !pending && !approved ? apps.find((a) => a.status === 'REJECTED') : undefined
 
   const cities = en ? CITIES_EN : CITIES_AR
   const [form, setForm] = useState<CafeFormData>(() => draft?.form ?? {
@@ -427,6 +429,13 @@ export function B2BSection() {
           </form>
         ) : (
           <form className="b2b-form" onSubmit={handleSubmit}>
+            {rejected && (
+              <p className="b2b-form-note" role="alert">
+                ❌ {t(`تم رفض طلبك السابق «${rejected.name}».`, `Your previous request “${rejected.name}” was rejected.`)}
+                {rejected.rejection_reason && <> {t('السبب:', 'Reason:')} {rejected.rejection_reason}</>}
+                {' '}{t('فيك تعدّل وتقدّم طلب جديد.', 'You can fix it and apply again.')}
+              </p>
+            )}
             <div className="b2b-form-row b2b-form-row--people">
               <div className="b2b-field">
                 <label className="b2b-label" htmlFor="cafe-name">{t('اسم المقهى أو النادي *', 'Café or club name *')}</label>

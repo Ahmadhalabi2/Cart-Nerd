@@ -25,6 +25,8 @@ export default function AdminCafeApplications() {
   const [loading, setLoading] = useState(true)
   const [applications, setApplications] = useState<AdminApplication[]>([])
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('PENDING')
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [processingId, setProcessingId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -38,11 +40,27 @@ export default function AdminCafeApplications() {
       setLoading(true)
       const params = filter === 'ALL' ? {} : { status: filter }
       const data = await adminCafeApplicationsApi.list(params)
-      setApplications(data?.items || [])
+      setApplications(Array.isArray(data) ? data : data?.items || [])
+      setNextCursor(data?.next_cursor ?? null)
     } catch (err) {
       console.error('Failed to load applications:', err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadMore = async () => {
+    if (!nextCursor) return
+    try {
+      setLoadingMore(true)
+      const params = filter === 'ALL' ? { cursor: nextCursor } : { status: filter, cursor: nextCursor }
+      const data = await adminCafeApplicationsApi.list(params)
+      setApplications((prev) => [...prev, ...(Array.isArray(data) ? data : data?.items || [])])
+      setNextCursor(data?.next_cursor ?? null)
+    } catch (err) {
+      alert(errorMessage(err))
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -201,6 +219,11 @@ export default function AdminCafeApplications() {
             </article>
           ))}
         </div>
+      )}
+      {nextCursor && !loading && (
+        <button type="button" className="filter-btn" onClick={loadMore} disabled={loadingMore}>
+          {loadingMore ? t('جاري التحميل...', 'Loading...') : t('عرض المزيد', 'Show more')}
+        </button>
       )}
     </div>
   )

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   PageLoader — شاشة تحميل الصفحات (نرد بيتدحرج + شريط تقدّم علوي)
+   PageLoader — شاشة تحميل الصفحات (اللوغو بيتحرّك + شريط تقدّم علوي)
    ═══════════════════════════════════════════════════════════════════════ */
 
 .page-loader {
@@ -55,93 +55,11 @@
   }
 }
 
-/* ── النرد ── */
-.page-loader-stage {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  height: 96px;
-  font-size: 64px; /* كل مقاسات النرد بالـ em */
-}
-
-.page-loader-die {
-  position: relative;
-  width: 0.9em;
-  aspect-ratio: 1;
-  border-radius: 22%;
-  background: linear-gradient(145deg, #ff9a3c 0%, var(--orange) 55%, #e8620c 100%);
-  box-shadow:
-    inset 0 -0.05em 0 rgb(0 0 0 / 0.16),
-    inset 0 0.04em 0 rgb(255 255 255 / 0.35);
-  animation: pl-hop 1.1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-}
-
-.page-loader-die i {
-  position: absolute;
-  width: 18%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
-  transform: translate(-50%, -50%);
-}
-
-.page-loader-die i:nth-child(1) {
-  top: 26%;
-  left: 26%;
-}
-
-.page-loader-die i:nth-child(2) {
-  top: 50%;
-  left: 50%;
-}
-
-.page-loader-die i:nth-child(3) {
-  top: 74%;
-  left: 74%;
-}
-
-/* ظل على الأرض بيصغر لما النرد يطلع */
-.page-loader-shadow {
-  position: absolute;
-  bottom: 0;
-  width: 0.8em;
-  height: 0.12em;
-  border-radius: 50%;
-  background: rgb(var(--purple-rgb) / 0.45);
-  filter: blur(3px);
-  animation: pl-shadow 1.1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-}
-
-@keyframes pl-hop {
-  0%,
-  100% {
-    transform: translateY(0.38em) rotate(0deg) scale(1.06, 0.94);
-  }
-
-  15% {
-    transform: translateY(0.3em) rotate(0deg) scale(1);
-  }
-
-  50% {
-    transform: translateY(-0.12em) rotate(180deg);
-  }
-
-  85% {
-    transform: translateY(0.3em) rotate(360deg) scale(1);
-  }
-}
-
-@keyframes pl-shadow {
-  0%,
-  100% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scaleX(0.55);
-    opacity: 0.45;
-  }
+/* ── اللوغو: بيتحرّك لحاله (CSS جوّا public/kartnard-loader.svg) ── */
+.page-loader-logo {
+  display: block;
+  width: 168px;
+  height: auto;
 }
 
 .page-loader-label {
@@ -153,15 +71,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-loader-die,
-  .page-loader-shadow {
-    animation: none;
-  }
-
-  .page-loader-die {
-    transform: translateY(0.3em);
-  }
-
   .page-loader.is-visible .page-loader-bar {
     animation: none;
     transform: scaleX(0.6);

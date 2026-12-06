@@ -9,9 +9,9 @@ import { useHomeLink } from '../../lib/useHomeLink'
 import './Footer.css'
 
 const SOCIALS = [
-  { href: 'https://www.instagram.com/kartwnard/', label: 'Instagram', Icon: InstagramLogo },
-  { href: 'https://www.facebook.com/kartwnard/', label: 'Facebook', Icon: FacebookLogo },
-  { href: 'https://wa.me/963940000094', label: 'WhatsApp', Icon: WhatsappLogo },
+  { label: 'Instagram', Icon: InstagramLogo },
+  { label: 'Facebook', Icon: FacebookLogo },
+  { label: 'WhatsApp', Icon: WhatsappLogo },
 ]
 
 export default function Footer() {
@@ -59,10 +59,10 @@ export default function Footer() {
           </div>
 
           <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
-            {SOCIALS.map(({ href, label, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+            {SOCIALS.map(({ label, Icon }) => (
+              <Link key={label} to="/not-found-social" aria-label={label}>
                 <Icon size={18} />
-              </a>
+              </Link>
             ))}
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function Footer() {
             <span>
               <MapPin size={15} aria-hidden="true" /> {t('دمشق-العفيف', 'Damascus - Afif')}
             </span>
-            <a href="tel:+963940000094" dir="ltr">
+            <a href="tel:+963933456789" dir="ltr">
               <Phone size={15} aria-hidden="true" /> 0940000094
             </a>
             <a href="mailto:salam@kartwnard.sy" dir="ltr">

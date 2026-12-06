@@ -607,8 +607,9 @@
 /* صورة كريم الواقفة مقصوصة على المحتوى (بدون هوامش): نحدّد الارتفاع بدل التكبير */
 .about-hero-character.about-hero-character--kareem {
   width: auto;
-  height: 340px;
-  max-height: 66vw;
+  --kh: 245px;
+  height: var(--kh); /* نفس حجم كريم القديم (بنفس مقياس ريم) */
+  margin-block-end: calc(var(--kh) * 0.2); /* صورة ريم فيها فراغ تحت القدمين، فنرفع كريم ليقف على نفس الخط */
   margin-inline: 0;
   transform: none;
   transform-origin: 50% 100%;
@@ -619,4 +620,11 @@
 @media (min-width: 981px) {
   .about-hero-character:not(.about-hero-character--kareem) { translate: -70px 0; }
   .about-hero-character--kareem { translate: 24px 0; }
+}
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .about-hero-character.about-hero-character--kareem { --kh: 250px; }
+}
+@media (max-width: 900px) {
+  .about-hero-character.about-hero-character--kareem { --kh: clamp(150px, 45vw, 315px); }
 }

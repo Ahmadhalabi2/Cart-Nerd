@@ -134,6 +134,7 @@ const getStatusInfo = (t: T): Record<OrderItemStatus, string> => ({
   DELIVERED: t('وصلتك! بالإيجار، من هون بيبلّش عدّ الأيام.', "It's arrived! For rentals, this is when the day count starts."),
   RETURNED: t('رجعت اللعبة وعم نفحصها.', 'The game is back and we are inspecting it.'),
   COMPLETED: t('بالإيجار: رجعت اللعبة وانفحصت. بالشراء: صارت إلك.', "Rentals: the game is back and inspected. Purchases: it's all yours."),
+  CANCELLED: t('انلغى الطلب قبل ما يطلع للتوصيل. فيك تلغيه بنفسك وهو «قيد المراجعة».', 'The order was cancelled before it left. You can cancel it yourself while it is “Under review”.'),
 })
 
 const getFaq = (t: T): { q: string; a: ReactNode }[] => [

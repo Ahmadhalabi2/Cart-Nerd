@@ -6,11 +6,19 @@ export interface GamesQuery {
   q?: string
   category_id?: string
   level_game?: string
+  /** newest | name | rent-asc | rent-desc | buy-asc | buy-desc */
+  sort?: string
+  min_players?: number
+  max_players?: number
+  min_duration?: number
+  max_duration?: number
+  min_age?: number
+  max_age?: number
 }
 
 /**
- * ألعاب من السيرفر بصفحات (10 بكل طلب) مع فلترة السيرفر (q / category_id / level_game).
- * loadAll = كمّل جلب الصفحات لحالك (بنحتاجه للترتيب والفلاتر اللي ما إلها بارامتر بالـAPI والمفضلة).
+ * ألعاب من السيرفر بصفحات (10 بكل طلب) مع فلترة السيرفر وترتيبه (GamesQuery).
+ * loadAll = كمّل جلب الصفحات لحالك (بنحتاجه للمفضلة بس).
  * بتغيّر الفلتر بيرجع من أول صفحة (cursor بيتصفّر).
  */
 export function useGamesPages(query: GamesQuery, loadAll: boolean) {

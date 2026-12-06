@@ -42,6 +42,7 @@ function bodyFor(g: InvoiceGroup, couponCode: string | undefined, withCoupon: bo
     order_type: g.mode as OrderType,
     ...(withCoupon && couponCode ? { coupon_code: couponCode } : {}),
     items: g.items.map((i) => {
+      if (g.mode !== 'RENTAL') return { game_id: i.gameId, quantity: i.quantity }
       const start = i.deliveryDate || today
       return {
         game_id: i.gameId,
@@ -55,15 +56,15 @@ function bodyFor(g: InvoiceGroup, couponCode: string | undefined, withCoupon: bo
 }
 
 /**
- * يسأل الباك (POST /orders/quote) عن مبالغ كل فاتورة إيجار: رسوم الإيجار والتأمين والخصم والمجموع.
- * الشراء ما عليه تأمين ولا كوبون، فسعره = سعر اللعبة × الكمية.
- * النتائج بنفس ترتيب groups (null للشراء أو إذا لسا ما وصل الرد).
+ * يسأل الباك (POST /orders/quote) عن مبالغ كل فاتورة: للإيجار رسوم الإيجار والتأمين والخصم والمجموع،
+ * وللشراء سعر الألعاب الحالي × الكمية (بلا تأمين، والكوبون منحطّه على أول فاتورة إيجار بس).
+ * الرد كمان بيتأكد من المخزون، فالسعر والكمية بيطلعوا متل ما رح ينحسبوا عند تأكيد الطلب.
+ * النتائج بنفس ترتيب groups (null إذا لسا ما وصل الرد).
  */
 export function useOrderQuotes(groups: InvoiceGroup[], couponCode: string | undefined, enabled: boolean) {
   const [nonce, setNonce] = useState(0)
   const requests = useMemo(
     () => groups.map((g, idx) => {
-      if (g.mode !== 'RENTAL') return null
       const first = groups.findIndex((x) => x.mode === 'RENTAL')
       return bodyFor(g, couponCode, idx === first)
     }),

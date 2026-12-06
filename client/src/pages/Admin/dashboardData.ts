@@ -84,6 +84,12 @@ export async function loadDashboard(signal?: AbortSignal, days = 14): Promise<Da
   const totals = { count: orders.length, amount: 0, rentAmount: 0, buyAmount: 0, rentCount: 0, buyCount: 0 }
   const byStatus = Object.fromEntries(STATUS_FLOW.map((s) => [s, 0])) as Record<OrderStatus, number>
   for (const o of orders) {
+    // الطلب الملغي ما بينحسب مبيع: بس بينعدّ بحالته
+    if (o.status === 'CANCELLED') {
+      byStatus.CANCELLED = (byStatus.CANCELLED ?? 0) + 1
+      totals.count--
+      continue
+    }
     const amount = Number(o.total_amount) || 0
     totals.amount += amount
     if (o.order_type === 'RENTAL') {
@@ -106,6 +112,7 @@ export async function loadDashboard(signal?: AbortSignal, days = 14): Promise<Da
   })
   const index = new Map(series.map((p) => [p.key, p]))
   for (const o of orders) {
+    if (o.status === 'CANCELLED') continue
     const p = index.get(dayKey(new Date(o.created_at)))
     if (p) {
       p.count++

@@ -138,6 +138,11 @@
   color: var(--orange);
 }
 
+.ord-cancel {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
 .ord-admin-actions {
   display: flex;
   flex-wrap: wrap;

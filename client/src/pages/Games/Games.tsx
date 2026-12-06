@@ -8,7 +8,7 @@ import GamesPager from './GamesPager'
 import { ErrorState } from '../../components/ui/ui'
 import { GameGridSkeleton } from '../../components/ui/Skeleton'
 import { categoriesApi, gamesApi } from '../../lib/endpoints'
-import { useGamesPages } from './useGamesPages'
+import { useGamesPages, type GamesQuery } from './useGamesPages'
 import { LEVEL_LABEL } from '../../lib/format'
 import type { Category, GameListItem, TopRatedGame } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
@@ -21,16 +21,6 @@ const ALL = 'all'
 
 type SortKey = 'default' | 'newest' | 'name' | 'rent-asc' | 'rent-desc' | 'buy-asc' | 'buy-desc'
 const SORT_KEYS: SortKey[] = ['default', 'newest', 'name', 'rent-asc', 'rent-desc', 'buy-asc', 'buy-desc']
-const num = (v: string) => Number(v) || 0
-
-const SORTERS: Record<Exclude<SortKey, 'default'>, (a: GameListItem, b: GameListItem) => number> = {
-  newest: (a, b) => b.id - a.id,
-  name: (a, b) => a.name.localeCompare(b.name, 'ar'),
-  'rent-asc': (a, b) => num(a.rental_price_per_day) - num(b.rental_price_per_day),
-  'rent-desc': (a, b) => num(b.rental_price_per_day) - num(a.rental_price_per_day),
-  'buy-asc': (a, b) => num(a.purchase_price) - num(b.purchase_price),
-  'buy-desc': (a, b) => num(b.purchase_price) - num(a.purchase_price),
-}
 // قيم الفلاتر المسموحة بالرابط (/games?players=2-4&time=<30&age=12%2B&level=EASY)، متل ما بيبعتها «محتار؟»
 export const FILTER_VALUES = {
   players: ['2-4', '5-8', '9+'],
@@ -69,27 +59,21 @@ const getFilterOptions = (t: T) => ({
   ],
 })
 
-// اللعبة بتناسب المدى إذا في تقاطع بين [min_players, max_players] والمدى المختار
-function matchesPlayers(g: GameListItem, v: string) {
-  if (v === '2-4') return g.min_players <= 4 && g.max_players >= 2
-  if (v === '5-8') return g.min_players <= 8 && g.max_players >= 5
-  if (v === '9+') return g.max_players >= 9
-  return true
-}
-
-function matchesTime(g: GameListItem, v: string) {
-  const m = g.play_duration_minutes
-  if (v === '<30') return m < 30
-  if (v === '30-60') return m >= 30 && m <= 60
-  if (v === '>60') return m > 60
-  return true
-}
-
-function matchesAge(g: GameListItem, v: string) {
-  if (v === '<8') return g.min_age < 8
-  if (v === '8-11') return g.min_age >= 8 && g.min_age <= 11
-  if (v === '12+') return g.min_age >= 12
-  return true
+/** الفلاتر كمدى بتنحسب بالسيرفر (GET /games): نفس معنى الخيارات اللي كانت تنحسب هون.
+ *  لاعبين: اللعبة بتناسب إذا في تقاطع بين [min_players, max_players] والمدى المختار.
+ *  مدة: دقائق اللعب. عمر: أصغر عمر مسموح للعبة. */
+function rangeQuery(players: string, time: string, age: string): GamesQuery {
+  const q: GamesQuery = {}
+  if (players === '2-4') Object.assign(q, { min_players: 2, max_players: 4 })
+  if (players === '5-8') Object.assign(q, { min_players: 5, max_players: 8 })
+  if (players === '9+') q.min_players = 9
+  if (time === '<30') q.max_duration = 29
+  if (time === '30-60') Object.assign(q, { min_duration: 30, max_duration: 60 })
+  if (time === '>60') q.min_duration = 61
+  if (age === '<8') q.max_age = 7
+  if (age === '8-11') Object.assign(q, { min_age: 8, max_age: 11 })
+  if (age === '12+') q.min_age = 12
+  return q
 }
 
 interface CatalogData {
@@ -182,13 +166,21 @@ export default function Games() {
   const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
 
-  // فلترة السيرفر: البحث بالاسم + الفئة + الصعوبة. باقي الفلاتر (لاعبين/مدة/عمر كمدى) والترتيب والمفضلة بتشتغل على الألعاب المحمّلة،
-  // فعند استعمالها بنكمّل جلب كل الصفحات (10 بكل طلب) حتى تكون النتيجة كاملة.
+  // السيرفر بيفلتر وبيرتّب كل شي (البحث، الفئة، الصعوبة، اللاعبين، المدة، العمر، الترتيب) وبيعطي 10 بكل صفحة.
+  // «الافتراضي» = الأحدث أولاً، وبنبعته صريح: بدونه، حد المدة بيرتّب حسب المدة.
+  // بس المفضلة بتنفلتر هون، فبنكمّل جلب كل الصفحات إلها.
   const urlQ = (params.get('q') ?? '').trim()
-  const serverQuery = onlyFavorites
-    ? {}
-    : { q: urlQ || undefined, category_id: category === ALL ? undefined : category, level_game: difficulty === ALL ? undefined : difficulty }
-  const needAll = onlyFavorites || sort !== 'default' || players !== ALL || time !== ALL || age !== ALL
+  const apiSort = sort === 'default' ? 'newest' : sort
+  const serverQuery: GamesQuery = onlyFavorites
+    ? { sort: apiSort }
+    : {
+        q: urlQ || undefined,
+        category_id: category === ALL ? undefined : category,
+        level_game: difficulty === ALL ? undefined : difficulty,
+        sort: apiSort,
+        ...rangeQuery(players, time, age),
+      }
+  const needAll = onlyFavorites
   const pages = useGamesPages(serverQuery, needAll)
   const { error, loading, reload } = { error: pages.error ?? meta.error, loading: pages.loading && pages.items.length === 0, reload: () => { pages.reload(); meta.reload() } }
 
@@ -240,13 +232,11 @@ export default function Games() {
   const changeSort = (value: string) => setParam('sort', value, 'default')
 
   const visibleGames = useMemo(() => {
-    const games = pages.items
-    const ordered = (list: GameListItem[]) => (sort === 'default' ? list : [...list].sort(SORTERS[sort]))
-    // المفضلة قائمة شخصية: بتنعرض كاملة بدون بحث ولا فلاتر (والفلاتر بتضل محفوظة للرجعة)
-    if (onlyFavorites) return ordered(games.filter((g) => favorites.includes(g.id)))
-    // البحث والفئة والصعوبة جايين مفلترين من السيرفر؛ هون بس المدى (لاعبين/مدة/عمر)
-    return ordered(games.filter((g) => matchesPlayers(g, players) && matchesTime(g, time) && matchesAge(g, age)))
-  }, [pages.items, players, time, age, onlyFavorites, favorites, sort])
+    // المفضلة قائمة شخصية: بتنعرض كاملة بدون بحث ولا فلاتر (والفلاتر بتضل محفوظة للرجعة)، بترتيب السيرفر
+    if (onlyFavorites) return pages.items.filter((g) => favorites.includes(g.id))
+    // كل الفلاتر والترتيب جايين من السيرفر
+    return pages.items
+  }, [pages.items, onlyFavorites, favorites])
 
   const resetFilters = () => {
     setSearch('')

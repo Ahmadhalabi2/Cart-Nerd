@@ -34,6 +34,7 @@ export const ORDER_STATUS_LABEL = i18nLabels<OrderStatus>({
   DELIVERING: ['بالطريق إليك', 'On its way'],
   DELIVERED: ['تم التسليم', 'Delivered'],
   COMPLETED: ['مكتمل', 'Completed'],
+  CANCELLED: ['ملغي', 'Cancelled'],
 })
 
 export const ITEM_STATUS_LABEL = i18nLabels<OrderItemStatus>({
@@ -44,10 +45,11 @@ export const ITEM_STATUS_LABEL = i18nLabels<OrderItemStatus>({
   DELIVERED: ['تم التسليم', 'Delivered'],
   RETURNED: ['تم الإرجاع', 'Returned'],
   COMPLETED: ['مكتمل', 'Completed'],
+  CANCELLED: ['ملغي', 'Cancelled'],
 })
 
 /** لون نقطة كل حالة بالقوائم المنسدلة (نفس تسلسل رحلة الطلب) */
-export const STATUS_TONE: Record<OrderStatus | OrderItemStatus, 'gold' | 'info' | 'blue' | 'orange' | 'success'> = {
+export const STATUS_TONE: Record<OrderStatus | OrderItemStatus, 'gold' | 'info' | 'blue' | 'orange' | 'success' | 'danger'> = {
   PENDING: 'gold',
   CONFIRMED: 'info',
   PROCESSING: 'blue',
@@ -56,6 +58,7 @@ export const STATUS_TONE: Record<OrderStatus | OrderItemStatus, 'gold' | 'info' 
   DELIVERED: 'success',
   RETURNED: 'info',
   COMPLETED: 'success',
+  CANCELLED: 'danger',
 }
 
 export const ITEM_STATUS_FLOW: OrderItemStatus[] = [

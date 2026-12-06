@@ -9,7 +9,8 @@ import type { Order, OrderItem, OrderStatus } from '../../lib/types'
 import './Orders.css'
 import { usePreferences } from '../../context/PreferencesContext'
 
-export function orderStatusTone(status: OrderStatus): 'neutral' | 'gold' | 'success' | 'info' {
+export function orderStatusTone(status: OrderStatus): 'neutral' | 'gold' | 'success' | 'info' | 'danger' {
+  if (status === 'CANCELLED') return 'danger'
   if (status === 'COMPLETED') return 'success'
   if (status === 'DELIVERED') return 'success'
   if (status === 'PENDING') return 'gold'
@@ -18,6 +19,13 @@ export function orderStatusTone(status: OrderStatus): 'neutral' | 'gold' | 'succ
 
 export function StatusTrack({ status }: { status: OrderItem['status'] }) {
   const { t } = usePreferences()
+  // الملغي ما إلو مكان بالرحلة: شارة وحدة بدل الخطوات
+  if (status === 'CANCELLED')
+    return (
+      <div>
+        <StatusBadge tone="danger">{ITEM_STATUS_LABEL.CANCELLED}</StatusBadge>
+      </div>
+    )
   const current = ITEM_STATUS_FLOW.indexOf(status)
   return (
     <ol className="ord-track" aria-label={t(`الحالة: ${ITEM_STATUS_LABEL[status]}`, `Status: ${ITEM_STATUS_LABEL[status]}`)}>
@@ -35,9 +43,11 @@ interface Props {
   order: Order
   /** عناصر تحكم إضافية لكل عنصر (لوحة الأدمن) */
   renderItemActions?: (item: OrderItem) => ReactNode
+  /** أزرار تحت ملخص الطلب (مثلاً «إلغاء الطلب») */
+  summaryActions?: ReactNode
 }
 
-export default function OrderView({ order, renderItemActions }: Props) {
+export default function OrderView({ order, renderItemActions, summaryActions }: Props) {
   const { t } = usePreferences()
   const isRental = order.order_type === 'RENTAL'
   const subtotal = order.items.reduce((s, i) => s + i.subtotal, 0)
@@ -92,18 +102,27 @@ export default function OrderView({ order, renderItemActions }: Props) {
           <dd>{formatDate(order.created_at, true)}</dd>
           <dt>{t('المجموع', 'Subtotal')}</dt>
           <dd>{formatPrice(subtotal)}</dd>
+          {(order.security_deposit_total ?? 0) > 0 && (
+            <>
+              <dt>{t('تأمين مسترد عند الإرجاع', 'Refundable deposit')}</dt>
+              <dd>{formatPrice(order.security_deposit_total ?? 0)}</dd>
+            </>
+          )}
           {order.discount_amount > 0 && (
             <>
               <dt>{t('الخصم', 'Discount')}</dt>
               <dd className="ord-discount">− {formatPrice(order.discount_amount)}</dd>
             </>
           )}
+          <dt>{t('التوصيل', 'Delivery')}</dt>
+          <dd>{t('مجاني', 'Free')}</dd>
           <dt>{t('الإجمالي', 'Total')}</dt>
           <dd className="ord-total">{formatPrice(order.total_amount)}</dd>
         </dl>
         <p className="ord-address">
           <MapPin size={15} /> {order.address_snapshot}
         </p>
+        {summaryActions}
       </aside>
     </div>
   )

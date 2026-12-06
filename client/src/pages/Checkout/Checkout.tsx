@@ -8,10 +8,9 @@ import { useAuth } from '../../context/AuthContext'
 import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import { useToast } from '../../context/ToastContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
-import { addressesApi, couponsApi, invalidate, ordersApi } from '../../lib/endpoints'
+import { couponsApi, invalidate, ordersApi } from '../../lib/endpoints'
 import { ApiError, errorMessage } from '../../lib/api'
 import { bookingsLabel, couponDiscount, formatDate, formatPrice, itemsLabel, toNumber } from '../../lib/format'
-import { formatAddress } from '../Account/AddressForm'
 import type { CreateOrderInput, MyCoupon, OrderType } from '../../lib/types'
 import type { CartItem } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
@@ -26,11 +25,6 @@ import './Checkout.css'
 /* ── قواعد الإيجار عند الباك: البدء خلال 7 أيام، المدة 1..30 يوم ── */
 
 
-const CITIES = [
-  'دمشق', 'ريف دمشق', 'حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس',
-  'درعا', 'السويداء', 'القنيطرة', 'إدلب', 'دير الزور', 'الرقة', 'الحسكة',
-]
-
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
 export default function Checkout() {
@@ -41,7 +35,7 @@ export default function Checkout() {
   const { user, isAdmin } = useAuth()
   const { notify } = useToast()
   const undo = useUndoSend()
-  const { items, remove, address: cartAddress } = useShopActions()
+  const { items, remove } = useShopActions()
   useCartStockCheck()
   const placing = useRef(false)
 
@@ -53,19 +47,16 @@ export default function Checkout() {
   }, [groups.length, navigate])
 
   /* ── الحالة ── */
-  const [city, setCity] = useState(CITIES[0])
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
-  /* الاسم والموبايل والعنوان: react-hook-form + zod (العنوان العام مطلوب بس للألعاب اللي ما إلها عنوان بالسلة) */
-  const needsDetail = groups.some((g) => !g.address)
+  /* الاسم والموبايل: react-hook-form + zod. العناوين جاية من السلة وثابتة هون (ما بتتعدل) */
   const form = useForm<CheckoutValues>({
-    resolver: (values, ctx, opts) => zodResolver(checkoutSchema(needsDetail))(values, ctx, opts),
-    defaultValues: { fullName: '', phone: '', detail: cartAddress },
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: { fullName: '', phone: '' },
     shouldFocusError: true,
   })
   const fullName = form.watch('fullName')
   const phone = form.watch('phone')
-  const detail = form.watch('detail')
   const fieldErrors = form.formState.errors
   const [submitting, setSubmitting] = useState(false)
 
@@ -80,22 +71,11 @@ export default function Checkout() {
     if (!form.getValues('phone')) form.setValue('phone', str(p.phone))
   }, [user, form])
 
-  /* ── تعبئة المدينة والعنوان من أول عنوان محفوظ (بدون قائمة اختيار) ── */
+  /* كل لعبة لازم يكون إلها عنوان (إجباري بالنافذة والسلة)؛ إذا ناقص منرجّعو للسلة */
+  const missingAddress = groups.some((g) => g.address.trim().length < 3)
   useEffect(() => {
-    if (!user || isAdmin) return
-    const ctrl = new AbortController()
-    addressesApi
-      .list(ctrl.signal)
-      .then((list) => {
-        const first = list[0]
-        if (first) {
-          if (!form.getValues('detail').trim()) form.setValue('detail', formatAddress(first))
-          if (CITIES.includes(first.city)) setCity(first.city)
-        }
-      })
-      .catch(() => undefined)
-    return () => ctrl.abort()
-  }, [user, isAdmin, form])
+    if (missingAddress && !placing.current) navigate('/cart', { replace: true })
+  }, [missingAddress, navigate])
 
   /* ── كوبونات الإيجار (GET /coupons/me): بس المتاحة هلق واللي بتنطبق على الإيجار.
      الكوبون بينبعت مع طلب الإيجار بس (coupon_code)، والشراء بدون كوبون ── */
@@ -173,10 +153,9 @@ export default function Checkout() {
         `Delivery date for ${badStart.name} must be between ${today} and ${maxStart}. Edit it in the cart.`,
       ))
 
-    const fallback = detail.trim().includes(city) ? detail.trim() : `${city} - ${detail.trim()}`
     const addressFor = (own: string) =>
       [
-        own || fallback,
+        own,
         notes.trim() && `${t('ملاحظات', 'Notes')}: ${notes.trim()}`,
         `${fullName.trim()} - ${phone.trim()}`,
       ]
@@ -356,21 +335,17 @@ export default function Checkout() {
                 {(c) => <input type="tel" inputMode="tel" {...c} {...form.register('phone', { onChange: () => form.clearErrors('phone') })} maxLength={20} autoComplete="tel" />}
               </Field>
 
-              <div className="co-form-row">
-                <div className="co-field">
-                  <span>{t('المدينة *', 'City *')}</span>
-                  <CustomSelect
-                    value={city}
-                    onChange={setCity}
-                    options={CITIES.map((c) => ({ value: c, label: c }))}
-                    placeholder={t('اختر المدينة', 'Select city')}
-                    ariaLabel={t('المدينة', 'City')}
-                  />
-                </div>
-
-                <Field className="co-field" errorClassName="co-field-error" label={t('العنوان التفصيلي *', 'Detailed address *')} error={fieldErrors.detail?.message}>
-                  {(c) => <input type="text" {...c} {...form.register('detail', { onChange: () => form.clearErrors('detail') })} maxLength={300} autoComplete="street-address" placeholder={t('مثال: المزة، بناء 12، طابق 3', 'e.g. Mazzeh, Building 12, Floor 3')} />}
-                </Field>
+              <div className="co-field co-field--full">
+                <span>{t('عناوين التوصيل (ثابتة)', 'Delivery addresses (fixed)')}</span>
+                <ul className="co-fixed-addresses">
+                  {[...new Set(groups.map((g) => g.address))].map((a) => (
+                    <li key={a}>📍 {a}</li>
+                  ))}
+                </ul>
+                <small className="co-fixed-note">
+                  {t('العنوان محفوظ من السلة وما بيتعدل هون. لتغييره ارجع للسلة.', 'The address comes from your cart and can’t be edited here. Go back to the cart to change it.')}{' '}
+                  <Link to="/cart">{t('العودة للسلة', 'Back to cart')}</Link>
+                </small>
               </div>
 
               <label className="co-field co-field--full">

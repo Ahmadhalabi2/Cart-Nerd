@@ -34,3 +34,13 @@ describe('splitRemaining', () => {
     expect(splitRemaining(1000, 5000)).toMatchObject({ days: 0, seconds: 0, done: true })
   })
 })
+
+describe('طول الشهر حسب التقويم', () => {
+  const total = (iso: string) => subscriptionPeriod({ ...base, first_delivery_at: iso }, new Date(2026, 0, 1))!.total
+  it('31 يوم (كانون الأول) و30 (نيسان) و28 (شباط)', () => {
+    expect(total('2026-12-11T10:00:00')).toBe(31)
+    expect(total('2026-04-11T10:00:00')).toBe(30)
+    expect(total('2027-02-11T10:00:00')).toBe(28)
+    expect(total('2028-02-11T10:00:00')).toBe(29)
+  })
+})

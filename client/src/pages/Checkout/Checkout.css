@@ -684,3 +684,32 @@
 
 .co-field-error { color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .co-field input[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
+
+.co-fixed-addresses {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-fixed-addresses li {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.co-fixed-note {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.co-fixed-note a {
+  color: var(--accent-text);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+}

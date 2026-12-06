@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 
 const item = {
   key: 'RENTAL-14', gameId: 14, mode: 'RENTAL', quantity: 1, days: 3, name: 'لعبة', image: null,
-  rentPrice: '10000', buyPrice: '235000', maxQty: 5, deliveryDate: '2099-01-01', address: '',
+  rentPrice: '10000', buyPrice: '235000', maxQty: 5, deliveryDate: '2099-01-01', address: 'دمشق، المزة، بناء 12',
 }
 
 // قيم ثابتة بين الرسومات (مثل الـproviders الحقيقية) حتى ما يصير loop
@@ -26,7 +26,6 @@ vi.mock('../../lib/useShopActions', () => ({
   useShopActions: () => stable.shop,
 }))
 vi.mock('../../lib/endpoints', () => ({
-  addressesApi: { list: () => Promise.resolve([]) },
   couponsApi: { listMine: () => Promise.resolve([]) },
   ordersApi: { create: vi.fn(), quote: vi.fn(() => Promise.reject(new Error('offline'))) },
   invalidate: vi.fn(),
@@ -42,7 +41,7 @@ describe('Checkout form (react-hook-form + zod)', () => {
   it('الإرسال الفارغ بيعرض كل الأخطاء تحت الحقول ويركّز أول حقل خاطئ', async () => {
     render(<MemoryRouter><Checkout /></MemoryRouter>)
     fireEvent.click(await screen.findByRole('button', { name: /تأكيد/ }))
-    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(3))
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(2))
     const name = screen.getByLabelText(/الاسم الكامل/)
     expect(name.getAttribute('aria-invalid')).toBe('true')
     expect(name.getAttribute('aria-describedby')).toBeTruthy()
@@ -52,7 +51,7 @@ describe('Checkout form (react-hook-form + zod)', () => {
   it('بتختفي رسالة الحقل بعد تصحيحه', async () => {
     render(<MemoryRouter><Checkout /></MemoryRouter>)
     fireEvent.click(await screen.findByRole('button', { name: /تأكيد/ }))
-    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(3))
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThanOrEqual(2))
     fireEvent.change(screen.getByLabelText(/الاسم الكامل/), { target: { value: 'أحمد حلبي' } })
     await waitFor(() => expect(screen.getByLabelText(/الاسم الكامل/).getAttribute('aria-invalid')).toBe('false'))
   })

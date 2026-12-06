@@ -69,7 +69,7 @@ function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNot
 /* ═══ الـ Popup ═══ */
 export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const { t } = usePreferences()
-  const { addToCart, address: savedAddress } = useShopActions()
+  const { addToCart } = useShopActions()
   const isRental = mode === 'RENTAL'
   const titleId = useId()
 
@@ -84,7 +84,7 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [agreeError, setAgreeError] = useState(false)
   const agreeRef = useRef<HTMLLabelElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [address, setAddress] = useState(savedAddress)
+  const [address, setAddress] = useState('')
   const [addressError, setAddressError] = useState(false)
   const { user, isAdmin } = useAuth()
   const [saved, setSaved] = useState<Address[]>([])

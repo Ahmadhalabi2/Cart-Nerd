@@ -143,6 +143,7 @@ export default function Account() {
 
       {/* ── المحتوى ── */}
       <main className="acc-main">
+        <h1 className="sr-only">{t('حسابي', 'My account')}</h1>
 
         {/* المعلومات الشخصية */}
         {tab === 'profile' && (

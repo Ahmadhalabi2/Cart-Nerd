@@ -10,7 +10,7 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { ApiError, errorMessage } from '../../lib/api'
 import { categoriesApi, gamesApi, invalidate } from '../../lib/endpoints'
-import { availability, LEVEL_LABEL } from '../../lib/format'
+import { availability, formatDate, LEVEL_LABEL } from '../../lib/format'
 import type { AdminGameResponse, Category, GameInput, GameLevel, GameStatus, GameTier, Media } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -561,7 +561,7 @@ export default function AdminGameEdit() {
                   <dt>{t('للزبائن', 'For customers')}</dt>
                   <dd>{avail.label}</dd>
                   <dt>{t('آخر تعديل', 'Last updated')}</dt>
-                  <dd>{new Date(game.data.updated_at).toLocaleDateString()}</dd>
+                  <dd>{formatDate(game.data.updated_at)}</dd>
                 </dl>
                 <Link className="agm-view" to={`/games/${game.data.id}`} target="_blank" rel="noopener">
                   {t('شوف صفحة اللعبة بالموقع ↗', 'View the game page ↗')}

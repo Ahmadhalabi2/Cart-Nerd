@@ -110,7 +110,6 @@ export const adminCafesApi = {
   get: (id: number | string, signal?: AbortSignal) => api.get(`/cafes/${id}`, { signal }),
   /** إنشاء مقهى مع صور اختيارية - TODO: Backend endpoint not available yet */
   create: (input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, files: File[], primaryIndex?: number) => {
-    console.warn('POST /admin/cafes not available in backend yet')
     return Promise.reject(new Error('Admin cafe creation endpoint not implemented'))
   },
   update: (id: number, input: Partial<CafeInput>) => api.patch(`/cafes/${id}`, input),
@@ -123,7 +122,6 @@ export const adminCafesApi = {
   },
   removeMedia: (id: number, mediaId: number) => api.del(`/cafes/${id}/media/${mediaId}`),
   setGames: (id: number, gameIds: number[]) => {
-    console.warn('POST /admin/cafes/:id/games not available in backend yet')
     return Promise.reject(new Error('Set cafe games endpoint not implemented'))
   },
 }

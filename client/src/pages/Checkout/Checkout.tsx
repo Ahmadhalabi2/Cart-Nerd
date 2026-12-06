@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { addressesApi, couponsApi, invalidate, ordersApi } from '../../lib/endpoints'
 import { ApiError, errorMessage } from '../../lib/api'
-import { couponDiscount, formatDate, formatPrice, toNumber } from '../../lib/format'
+import { bookingsLabel, couponDiscount, formatDate, formatPrice, itemsLabel, toNumber } from '../../lib/format'
 import { formatAddress } from '../Account/AddressForm'
 import type { CreateOrderInput, MyCoupon, OrderType } from '../../lib/types'
 import type { CartItem } from '../../context/CartContext'
@@ -89,6 +89,9 @@ export default function Checkout() {
   const [detail, setDetail] = useState(cartAddress)
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
+  /** أخطاء الحقول (كل حقل برسالته) */
+  const [fieldErrors, setFieldErrors] = useState<{ fullName?: string; phone?: string; detail?: string }>({})
+  const clearFieldError = (k: 'fullName' | 'phone' | 'detail') => setFieldErrors((e) => (e[k] ? { ...e, [k]: undefined } : e))
   const [submitting, setSubmitting] = useState(false)
 
   const today = isoDate(new Date())
@@ -171,13 +174,20 @@ export default function Checkout() {
   async function placeOrders() {
     setError(null)
 
-    if (fullName.trim().length < 2)
-      return setError(t('اكتب اسمك الكامل.', 'Enter your full name.'))
-    if (phone.replace(/\D/g, '').length < 7)
-      return setError(t('اكتب رقم موبايل صحيح.', 'Enter a valid phone number.'))
+    // كل الحقول مع بعض: بتظهر كل الأخطاء مرة وحدة تحت حقولها، والتركيز على أول حقل خاطئ
+    const fe: { fullName?: string; phone?: string; detail?: string } = {}
+    if (fullName.trim().length < 2) fe.fullName = t('اكتب اسمك الكامل.', 'Enter your full name.')
+    if (phone.replace(/\D/g, '').length < 7) fe.phone = t('اكتب رقم موبايل صحيح.', 'Enter a valid phone number.')
     // العنوان العام مطلوب بس للألعاب اللي ما إلها عنوان خاص بالسلة
     if (groups.some((g) => !g.address) && detail.trim().length < 3)
-      return setError(t('اكتب العنوان التفصيلي (3 أحرف على الأقل).', 'Enter the detailed address (at least 3 characters).'))
+      fe.detail = t('اكتب العنوان التفصيلي (3 أحرف على الأقل).', 'Enter the detailed address (at least 3 characters).')
+    setFieldErrors(fe)
+    const firstBad = (['fullName', 'phone', 'detail'] as const).find((k) => fe[k])
+    if (firstBad) {
+      const ids = { fullName: 'co-fullname', phone: 'co-phone', detail: 'co-detail' }
+      document.getElementById(ids[firstBad])?.focus()
+      return
+    }
 
     const rental = { items: groups.filter((g) => g.mode === 'RENTAL').flatMap((g) => g.items) }
     const bad = rental.items.find((i) => i.days < 1 || i.days > MAX_RENTAL_DAYS)
@@ -288,7 +298,7 @@ export default function Checkout() {
   const two = groups.length > 1
 
   return (
-    <div className="co-page">
+    <main className="co-page">
       {undo.dialog}
       {/* ══ الرأس ══ */}
       <header className="co-head">
@@ -332,7 +342,7 @@ export default function Checkout() {
                         {isRental ? t('فاتورة الإيجار', 'Rental invoice') : t('فاتورة الشراء', 'Purchase invoice')}
                       </h3>
                       <span className="co-pill">
-                        {group.length} {isRental ? t('حجوزات', 'bookings') : t('أصناف', 'items')}
+                        {isRental ? bookingsLabel(group.length) : itemsLabel(group.length)}
                       </span>
                     </div>
 
@@ -370,12 +380,14 @@ export default function Checkout() {
             <div className="co-form">
               <label className="co-field">
                 <span>{t('الاسم الكامل *', 'Full name *')}</span>
-                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={80} autoComplete="name" />
+                <input id="co-fullname" type="text" value={fullName} onChange={(e) => { setFullName(e.target.value); clearFieldError('fullName') }} maxLength={80} autoComplete="name" aria-invalid={fieldErrors.fullName ? true : undefined} aria-describedby={fieldErrors.fullName ? 'co-fullname-err' : undefined} />
+                {fieldErrors.fullName && <small id="co-fullname-err" className="co-field-error" role="alert">{fieldErrors.fullName}</small>}
               </label>
 
               <label className="co-field">
                 <span>{t('رقم الموبايل *', 'Mobile number *')}</span>
-                <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} autoComplete="tel" />
+                <input id="co-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); clearFieldError('phone') }} maxLength={20} autoComplete="tel" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby={fieldErrors.phone ? 'co-phone-err' : undefined} />
+                {fieldErrors.phone && <small id="co-phone-err" className="co-field-error" role="alert">{fieldErrors.phone}</small>}
               </label>
 
               <div className="co-form-row">
@@ -392,7 +404,8 @@ export default function Checkout() {
 
                 <label className="co-field">
                   <span>{t('العنوان التفصيلي *', 'Detailed address *')}</span>
-                  <input type="text" value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={300} autoComplete="street-address" />
+                  <input id="co-detail" type="text" value={detail} onChange={(e) => { setDetail(e.target.value); clearFieldError('detail') }} maxLength={300} autoComplete="street-address" placeholder={t('مثال: المزة، بناء 12، طابق 3', 'e.g. Mazzeh, Building 12, Floor 3')} aria-invalid={fieldErrors.detail ? true : undefined} aria-describedby={fieldErrors.detail ? 'co-detail-err' : undefined} />
+                  {fieldErrors.detail && <small id="co-detail-err" className="co-field-error" role="alert">{fieldErrors.detail}</small>}
                 </label>
               </div>
 
@@ -496,6 +509,6 @@ export default function Checkout() {
           </section>
         </aside>
       </div>
-    </div>
+    </main>
   )
 }

@@ -7,6 +7,7 @@ import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import DatePicker from '../../components/ui/DatePicker'
 import { ErrorState, Loader, PageShell } from '../../components/ui/ui'
 import { errorMessage } from '../../lib/api'
+import { formatDate } from '../../lib/format'
 import { addressesApi, subscriptionsApi } from '../../lib/endpoints'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -94,7 +95,7 @@ function Finalize({ sub }: { sub: Subscription }) {
   }, [saved.data, address])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [step])
 
-  const deadline = sub.selection_deadline_at ? new Date(sub.selection_deadline_at).toLocaleDateString() : null
+  const deadline = sub.selection_deadline_at ? formatDate(sub.selection_deadline_at) : null
   const ready = !!date && (!needsAddress || address.trim().length >= 5)
 
   async function send() {

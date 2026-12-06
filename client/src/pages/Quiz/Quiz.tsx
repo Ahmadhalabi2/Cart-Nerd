@@ -387,6 +387,7 @@ export default function Quiz() {
   if (showWelcome) {
     return (
       <main className="quiz-page quiz-page--welcome">
+        <h1 className="sr-only">{t('محتار؟ اختارلك لعبة', 'Not sure? Let us pick a game')}</h1>
         <section className="quiz-welcome">
           <div className="quiz-welcome-stage">
             <img className="quiz-welcome-img" src={imgWelcome} alt="" aria-hidden="true" />
@@ -559,6 +560,7 @@ export default function Quiz() {
 
   return (
     <main className="quiz-page">
+      <h1 className="sr-only">{t('محتار؟ اختارلك لعبة', 'Not sure? Let us pick a game')}</h1>
       <section className="quiz-card" aria-labelledby="quiz-question" onKeyDown={onKeyDown}>
         <div className="quiz-card-top">
           <span className="quiz-count">

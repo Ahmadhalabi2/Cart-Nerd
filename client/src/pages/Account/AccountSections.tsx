@@ -219,16 +219,16 @@ export function AccountSubscriptions() {
                     {s.first_delivery_at && (
                       <p className="ui-note">
                         <CalendarCheck size={13} /> {t(
-                          `أول توصيل: ${new Date(s.first_delivery_at).toLocaleDateString()}`,
-                          `First delivery: ${new Date(s.first_delivery_at).toLocaleDateString()}`,
+                          `أول توصيل: ${formatDate(s.first_delivery_at)}`,
+                          `First delivery: ${formatDate(s.first_delivery_at)}`,
                         )}
                       </p>
                     )}
                     {s.selection_deadline_at && s.status === 'APPROVED' && (
                       <p className="ui-note">
                         {t(
-                          `اختر ألعابك قبل ${new Date(s.selection_deadline_at).toLocaleDateString()} من زر «اختر ألعاب الأسابيع الأربعة» تحت`,
-                          `Pick your games before ${new Date(s.selection_deadline_at).toLocaleDateString()} from the button below`,
+                          `اختر ألعابك قبل ${formatDate(s.selection_deadline_at)} من زر «اختر ألعاب الأسابيع الأربعة» تحت`,
+                          `Pick your games before ${formatDate(s.selection_deadline_at)} from the button below`,
                         )}
                       </p>
                     )}

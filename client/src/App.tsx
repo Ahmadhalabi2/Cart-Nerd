@@ -13,15 +13,15 @@ import { RequireAuth } from './components/ui/ui'
 // الرئيسية بتنحمّل مع الحزمة الرئيسية (شاشة الإقلاع بتغطي تحميلها)
 import Home from './pages/Home/Home'
 
-/** دوال تحميل الصفحات، منحمّلها بالخلفية بعد ما يفتح الموقع ليصير التنقل فوري */
+/** دوال تحميل الصفحات المرجّحة (الألعاب، التفاصيل، السلة) بس، منحمّلها بالخلفية بعد ما يفتح الموقع. الباقي (والإدارة) عند الطلب */
 const pageLoaders: Array<() => Promise<unknown>> = []
 
 /**
  * باقي الصفحات بتنحمّل عند الطلب (كل صفحة بملف لحالها).
  * ما في أي تأخير مصطنع: الصفحة بتظهر أول ما توصل، و PageLoader بيبيّن بس إذا طوّلت.
  */
-function page<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
-  pageLoaders.push(load)
+function page<T extends ComponentType<any>>(load: () => Promise<{ default: T }>, prefetch = false) {
+  if (prefetch) pageLoaders.push(load)
   return lazy(load)
 }
 
@@ -44,12 +44,12 @@ function usePrefetchPages() {
   }, [])
 }
 
-const Games = page(() => import('./pages/Games/Games'))
+const Games = page(() => import('./pages/Games/Games'), true)
 const Cafes = page(() => import('./pages/Cafes/Cafes'))
 
-const GameDetailsPage = page(() => import('./pages/GameDetails/GameDetailsPage'))
+const GameDetailsPage = page(() => import('./pages/GameDetails/GameDetailsPage'), true)
 const CafeDetails = page(() => import('./pages/Cafes/CafeDetails'))
-const Cart = page(() => import('./pages/Cart/Cart'))
+const Cart = page(() => import('./pages/Cart/Cart'), true)
 const Favorites = page(() => import('./pages/Favorites/Favorites'))
 const Checkout = page(() => import('./pages/Checkout/Checkout'))
 const Login = page(() => import('./pages/Auth/Login'))

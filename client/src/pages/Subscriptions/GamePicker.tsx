@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useAuth } from '../../context/AuthContext'
 import { errorMessage } from '../../lib/api'
+import { formatPrice, playersLabel } from '../../lib/format'
 import type { SubscriptionCatalog, SubscriptionCatalogGame } from '../../lib/types'
 
 export interface StaticGame {
@@ -198,14 +199,14 @@ function GameCard({ game, isSelected, isDisabled, onToggle }: {
         {game.description && <p className="sg-desc">{game.description}</p>}
 
         <div className="sg-meta">
-          <span><UsersThree size={12} /> {game.min_players}-{game.max_players} {t('لاعبين', 'players')}</span>
+          <span><UsersThree size={12} /> {playersLabel(game.min_players, game.max_players)}</span>
           <span><Clock size={12} /> {game.play_duration_minutes} {t('دقيقة', 'min')}</span>
         </div>
 
         <div className="sg-prices">
           <div className="sg-price-item">
             <span className="sg-price-label">{t('استئجار من', 'Rent from')}</span>
-            <span className="sg-price-val sg-price-rent">{Math.round(parseFloat(game.rental_price_per_day) * 150)} {t('ل.س/يوم', 'SYP/day')}</span>
+            <span className="sg-price-val sg-price-rent">{formatPrice(game.rental_price_per_day)}{t('/يوم', '/day')}</span>
           </div>
         </div>
 

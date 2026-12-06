@@ -522,3 +522,5 @@
 .acp-select[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
 .acp-input[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
 .acp-cs-error .custom-select-trigger { border-color: var(--danger-solid, #c0392b); }
+.acp-footer .acp-field-error { display: block; margin-bottom: var(--space-2); text-align: center; }
+.acp-agree input[type='checkbox'][aria-invalid='true'] { outline: 2px solid var(--danger-solid, #c0392b); outline-offset: 2px; }

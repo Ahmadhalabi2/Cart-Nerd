@@ -9,7 +9,7 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useUndoSend } from '../../components/UndoSend/UndoSend'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../../lib/api'
 import { useAsync } from '../../lib/useAsync'
 import { cafeApplicationsApi, packagesApi, subscriptionsApi } from '../../lib/endpoints'
@@ -18,7 +18,7 @@ import DatePicker from '../../components/ui/DatePicker'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import { TIER_COLORS, TIER_TEXT, type StaticGame } from './GamePicker'
 import { WeeksPicker } from './WeeksPicker'
-import { emptyWeeks, saveDraft, type WeekPick } from '../../lib/subscriptionDraft'
+import { emptyWeeks, saveDraft, weekIds, type WeekPick } from '../../lib/subscriptionDraft'
 import './Subscriptions.css'
 
 /** يصعد الصفحة لأعلى عند تغيير الـ dep */
@@ -187,7 +187,16 @@ export default function Subscriptions() {
   /* ?tab=b2b بيفتح تبويب المقاهي (مثلاً بعد ما يسجّل صاحب المقهى دخول) */
   const [tab, setTab] = useState<TabId>(() =>
     new URLSearchParams(window.location.search).get('tab') === 'b2b' ? 'b2b' : 'b2c')
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null)
+  /* الباقة المختارة بالرابط (?plan=): زر الرجوع والتحديث بيشتغلوا */
+  const [params, setParams] = useSearchParams()
+  const planParam = params.get('plan')
+  const setSelectedPlan = (plan: Plan | null) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (plan) next.set('plan', plan.id)
+      else { next.delete('plan'); next.delete('step') }
+      return next
+    })
 
   /* باقات B2C الحقيقية من السيرفر */
   const b2cPackages = useAsync((signal) => packagesApi.list('B2C', signal), [])
@@ -196,6 +205,7 @@ export default function Subscriptions() {
   /* B2C_PLANS الثابتة تُستعمل كـ fallback لحين تحميل السيرفر */
   const plans = b2cPlans.length > 0 ? b2cPlans : (b2cPackages.loading ? [] : B2C_PLANS)
 
+  const selectedPlan = planParam ? plans.find((p) => p.id === planParam) ?? null : null
   useScrollTop(selectedPlan)
 
   if (selectedPlan) {
@@ -791,8 +801,18 @@ type WizardStep = 1 | 2 | 3 | 4
 
 function SubscriptionWizard({ plan, onBack }: { plan: Plan; onBack: () => void }) {
   const { t } = usePreferences()
-  const [step, setStep] = useState<WizardStep>(2)
+  const [params, setParams] = useSearchParams()
   const [weeks, setWeeks] = useState<WeekPick[]>(emptyWeeks)
+  /* الخطوة بالرابط (?step=): بعد تحديث الصفحة الاختيارات بتضيع، فبنرجع للخطوة 2 إذا ما في ألعاب */
+  const urlStep = Number(params.get('step'))
+  const hasPicks = weeks.some((w) => weekIds(w).length > 0)
+  const step: WizardStep = urlStep === 3 || urlStep === 4 ? (hasPicks ? (urlStep as WizardStep) : 2) : 2
+  const setStep = (n: WizardStep) =>
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      next.set('step', String(n))
+      return next
+    })
   const [deliveryDate, setDeliveryDate] = useState('')
   const today = new Date().toISOString().split('T')[0]
 

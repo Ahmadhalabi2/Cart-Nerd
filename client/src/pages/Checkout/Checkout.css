@@ -681,3 +681,6 @@
   color: var(--co-gold-dark);
 }
 .co-inv-address { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+
+.co-field-error { color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.co-field input[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }

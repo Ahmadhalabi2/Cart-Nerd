@@ -92,6 +92,17 @@ export const playersLabel = (min: number, max: number) =>
     ? tr(`${min} لاعبين`, `${min} ${min === 1 ? 'player' : 'players'}`)
     : tr(`${min}-${max} لاعبين`, `${min}-${max} players`)
 
+/** جمع عربي صحيح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد. (en: مفرد/جمع) */
+export function countLabel(n: number, forms: { one: string; two: string; few: string; many: string; enOne: string; enMany: string }) {
+  const ar = n === 1 ? forms.one : n === 2 ? forms.two : n >= 3 && n <= 10 ? forms.few : forms.many
+  return tr(n === 2 ? ar : `${n} ${ar}`, `${n} ${n === 1 ? forms.enOne : forms.enMany}`)
+}
+
+export const bookingsLabel = (n: number) =>
+  countLabel(n, { one: 'حجز', two: 'حجزان', few: 'حجوزات', many: 'حجز', enOne: 'booking', enMany: 'bookings' })
+export const itemsLabel = (n: number) =>
+  countLabel(n, { one: 'صنف', two: 'صنفان', few: 'أصناف', many: 'صنف', enOne: 'item', enMany: 'items' })
+
 export const durationLabel = (minutes: number) => tr(`${minutes} دقيقة`, `${minutes} min`)
 
 /** توحيد النص العربي للبحث: بدون تشكيل، وأ/إ/آ → ا، ة → ه، ى → ي */

@@ -6,6 +6,10 @@ import { CaretDown, CaretUp, ShieldCheck, ShoppingCartSimple, X } from '@phospho
 import { formatPrice, toNumber } from '../../lib/format'
 import CustomSelect from '../CustomSelect/CustomSelect'
 import { useShopActions } from '../../lib/useShopActions'
+import { useAuth } from '../../context/AuthContext'
+import { addressesApi } from '../../lib/endpoints'
+import { formatAddress } from '../../pages/Account/AddressForm'
+import type { Address } from '../../lib/types'
 import { usePreferences } from '../../context/PreferencesContext'
 import { maxQtyOf, type CartGame } from '../../context/CartContext'
 import type { OrderType } from '../../lib/types'
@@ -78,8 +82,22 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
   const [pickupError, setPickupError] = useState(false)
+  const [agreeError, setAgreeError] = useState(false)
+  const agreeRef = useRef<HTMLLabelElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [address, setAddress] = useState(savedAddress)
   const [addressError, setAddressError] = useState(false)
+  const { user, isAdmin } = useAuth()
+  const [saved, setSaved] = useState<Address[]>([])
+  const addressInputRef = useRef<HTMLInputElement>(null)
+
+  /* عناوين الحساب المحفوظة (GET /addresses): اختيار سريع بدل الكتابة من جديد */
+  useEffect(() => {
+    if (!user || isAdmin) return
+    const ctrl = new AbortController()
+    addressesApi.list(ctrl.signal).then((list: Address[]) => { if (!ctrl.signal.aborted) setSaved(list) }).catch(() => undefined)
+    return () => ctrl.abort()
+  }, [user, isAdmin])
   // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وحدة (إيجار أو شراء) وبتضل مكبوسة بالاتنين (طلب محمد، 5 كانون الأول)
   const [agreed,   setAgreedState] = useState(() => {
     try { return ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].some((k) => localStorage.getItem(k) === '1') } catch { return false }
@@ -93,6 +111,14 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   }
   
   const backdropRef = useRef<HTMLDivElement>(null)
+
+  /* التركيز: ينتقل لأول حقل عند الفتح، وبيرجع للزر اللي فتح النافذة عند الإغلاق */
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    const first = dialogRef.current?.querySelector<HTMLElement>('input:not([type=hidden]), button.custom-select-trigger, button:not(.acp-close)')
+    first?.focus()
+    return () => opener?.focus?.()
+  }, [])
 
   /* إغلاق بـ Escape + منع scroll */
   useEffect(() => {
@@ -131,8 +157,10 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
 
   function handleAdd() {
     if (isRental && !pickup) setPickupError(true)
+    if (!agreed) setAgreeError(true)
     if (address.trim().length < 3) setAddressError(true)
-    if ((isRental && !pickup) || address.trim().length < 3) return
+    if (!agreed) { agreeRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+    if ((isRental && !pickup) || address.trim().length < 3 || !agreed) return
     // التاريخ والمدة والعنوان بينتقلوا للسلة (والدفع) تلقائياً وبيقدر يعدّلهم هناك
     addToCart(game, mode, { quantity, days, address, ...(isRental ? { deliveryDate: pickup } : {}) })
     onClose()
@@ -147,7 +175,7 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="acp-dialog">
+      <div className="acp-dialog" ref={dialogRef}>
 
         {/* رأس */}
         <div className="acp-head">
@@ -222,7 +250,24 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
           {/* ══ عنوان التوصيل ══ */}
           <div className="acp-field">
             <label className="acp-field-label" htmlFor="acp-addr">{t('عنوان التوصيل', 'Delivery address')}</label>
+            {saved.length > 0 && (
+              <CustomSelect
+                value={saved.find((a) => formatAddress(a) === address)?.id.toString() ?? ''}
+                onChange={(v) => {
+                  if (v === 'other') { setAddress(''); setAddressError(false); setTimeout(() => addressInputRef.current?.focus(), 0); return }
+                  const a = saved.find((x) => String(x.id) === v)
+                  if (a) { setAddress(formatAddress(a)); setAddressError(false) }
+                }}
+                options={[
+                  ...saved.map((a) => ({ value: String(a.id), label: formatAddress(a) })),
+                  { value: 'other', label: t('عنوان آخر', 'Another address') },
+                ]}
+                placeholder={t('اختر من عناوينك المحفوظة', 'Choose a saved address')}
+                ariaLabel={t('عناوينك المحفوظة', 'Your saved addresses')}
+              />
+            )}
             <input
+              ref={addressInputRef}
               id="acp-addr"
               type="text"
               className="acp-input"
@@ -283,8 +328,8 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
               )}
             </p>
 
-            <label className="acp-agree">
-              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <label className="acp-agree" ref={agreeRef}>
+              <input type="checkbox" checked={agreed} aria-invalid={agreeError && !agreed ? true : undefined} onChange={(e) => { setAgreed(e.target.checked); setAgreeError(false) }} />
               <span>
                 {isRental
                   ? <>{t('أوافق على ', 'I agree to the ')}<Link to="/rental-policy" target="_blank" rel="noopener noreferrer" onClick={onClose}>{t('سياسة التأجير الموضحة أعلاه', 'rental policy above')}</Link></>
@@ -297,7 +342,8 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
 
         {/* فوتر */}
         <div className="acp-footer">
-          <button type="button" className="acp-submit" disabled={!agreed} onClick={handleAdd}>
+          {agreeError && !agreed && <span className="acp-field-error" role="alert">{t('وافق على السياسة لتكمل.', 'Please agree to the policy to continue.')}</span>}
+          <button type="button" className="acp-submit" onClick={handleAdd}>
             <ShoppingCartSimple size={18} weight="bold" />
             {isRental ? t('أضف طلب الإيجار للسلة', 'Add rental to cart') : t('أضف طلب الشراء للسلة', 'Add purchase to cart')}
           </button>

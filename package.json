@@ -8,7 +8,6 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=client",
-    "dev:server": "npm run start:dev --prefix server",
     "build": "npm run build --workspace=client",
     "preview": "npm run preview --workspace=client"
   }

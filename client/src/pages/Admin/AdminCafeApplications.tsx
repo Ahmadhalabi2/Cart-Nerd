@@ -4,6 +4,7 @@ import { adminCafeApplicationsApi } from '../../lib/endpoints'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { Check, X, Clock, MapPin, Phone, User, WarningCircle } from '@phosphor-icons/react'
 import './AdminCafeApplications.css'
+import { formatDate } from '../../lib/format'
 
 interface CafeApplication {
   id: number
@@ -188,11 +189,7 @@ export default function AdminCafeApplications() {
                 )}
 
                 <time className="application-date">
-                  {new Date(app.created_at).toLocaleDateString('ar-SY', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
+                  {formatDate(app.created_at)}
                 </time>
               </div>
             </article>

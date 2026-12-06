@@ -4,7 +4,7 @@ import { Minus, Plus, Tote, Trash } from '@phosphor-icons/react'
 import { EmptyState, PageShell } from '../../components/ui/ui'
 import { type CartItem } from '../../context/CartContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
-import { formatPrice, toNumber } from '../../lib/format'
+import { bookingsLabel, formatPrice, itemsLabel, toNumber } from '../../lib/format'
 import type { OrderType } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
 import { useToast } from '../../context/ToastContext'
@@ -70,7 +70,7 @@ export default function Cart() {
   const grandTotal = purchaseTotal + rentalTotal + shipping
 
   return (
-    <div className="cart-page-wrapper">
+    <main className="cart-page-wrapper">
       <header className="cart-page-head">
         <div className="cart-page-head-text">
           <h1>{t('سلتك', 'Your cart')}</h1>
@@ -105,7 +105,7 @@ export default function Cart() {
                     </p>
                   </div>
                   <span className="cart-invoice-count">
-                    {group.length} {isRental ? t('حجوزات', 'bookings') : t('أصناف', 'items')}
+                    {isRental ? bookingsLabel(group.length) : itemsLabel(group.length)}
                   </span>
                 </div>
 
@@ -287,6 +287,6 @@ export default function Cart() {
           )}
         </aside>
       </div>
-    </div>
+    </main>
   )
 }

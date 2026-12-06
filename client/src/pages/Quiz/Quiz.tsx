@@ -386,7 +386,7 @@ export default function Quiz() {
         <h1 className="sr-only">{t('محتار؟ اختارلك لعبة', 'Not sure? Let us pick a game')}</h1>
         <section className="quiz-welcome">
           <div className="quiz-welcome-stage">
-            <img className="quiz-welcome-img" src={imgWelcome} alt="" aria-hidden="true" />
+            <img className="quiz-welcome-img" src={imgWelcome} width={1120} height={505} alt="" aria-hidden="true" decoding="async" />
             <div className="quiz-welcome-content">
               <div className="quiz-welcome-bubble">
                 <div className="quiz-welcome-bubble-inner">

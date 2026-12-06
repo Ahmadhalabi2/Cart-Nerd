@@ -21,12 +21,15 @@ const lineTotal = (i: CartItem) =>
     ? toNumber(i.rentPrice) * i.quantity * (i.days || 7)
     : toNumber(i.buyPrice) * i.quantity
 
-const RENT_OPTIONS = [
-  { days: 7, ar: '1 أسبوع (7 أيام)', en: '1 week (7 days)' },
-  { days: 14, ar: '2 أسبوع (14 يوم)', en: '2 weeks (14 days)' },
-  { days: 21, ar: '3 أسابيع (21 يوم)', en: '3 weeks (21 days)' },
-  { days: 28, ar: '4 أسابيع (28 يوم)', en: '4 weeks (28 days)' },
-]
+/* نفس خيارات نافذة «أضف للسلة»: 1..30 يوم (حد الباك) */
+const RENT_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 28, 30].map((d) => ({
+  days: d,
+  ar: d === 1 ? 'يوم' : d === 2 ? 'يومان' : d <= 10 ? `${d} أيام` : `${d} يوماً`,
+  en: `${d} ${d === 1 ? 'day' : 'days'}`,
+}))
+const MAX_ADVANCE = 7
+const isoLocal = (d: Date) => d.toLocaleDateString('en-CA')
+const plusDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return isoLocal(d) }
 
 export default function Cart() {
   const { t } = usePreferences()
@@ -158,9 +161,13 @@ export default function Cart() {
                             <DatePicker
                               value={item.deliveryDate || ''}
                               onChange={(date) => update(item.key, { deliveryDate: date })}
-                              min={new Date().toISOString().split('T')[0]}
+                              min={plusDays(0)}
+                              max={plusDays(MAX_ADVANCE)}
                               placeholder={t('اختر تاريخ التوصيل', 'Select delivery date')}
                             />
+                            {!item.deliveryDate && (
+                              <span className="cart-field-error" role="alert">{t('اختر تاريخ التوصيل (خلال 7 أيام).', 'Choose a delivery date (within 7 days).')}</span>
+                            )}
                           </div>
                           <div className="cart-mini-field">
                             <span className="cart-mini-label">⌛ {t('مدة الاستئجار:', 'Rental period:')}</span>

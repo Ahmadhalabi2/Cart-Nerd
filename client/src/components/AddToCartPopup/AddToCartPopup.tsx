@@ -15,7 +15,7 @@ const DEPOSIT = 50_000
 const MAX_QTY = 99
 const MAX_RENT_DAYS = 30 // الباك بيسمح حتى 30 يوم (MAX_RENTAL_DAYS)
 const MAX_PICKUP_DAYS = 7
-const DAY_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 30].filter((d) => d <= MAX_RENT_DAYS)
+const DAY_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 28, 30].filter((d) => d <= MAX_RENT_DAYS)
 
 interface Props {
   game: CartGame & { name: string }
@@ -76,7 +76,7 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [quantity, setQuantity] = useState(1)
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
-  const [address,  setAddress]  = useState(t('دمشق - المزة', 'Damascus - Mazzeh'))
+  const [pickupError, setPickupError] = useState(false)
   // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وحدة (إيجار أو شراء) وبتضل مكبوسة بالاتنين (طلب محمد، 5 كانون الأول)
   const [agreed,   setAgreedState] = useState(() => {
     try { return ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].some((k) => localStorage.getItem(k) === '1') } catch { return false }
@@ -127,7 +127,9 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
     )
 
   function handleAdd() {
-    addToCart(game, mode, { quantity, days })
+    if (isRental && !pickup) { setPickupError(true); return }
+    // التاريخ والمدة بينتقلوا للسلة تلقائياً وبيقدر يعدّلهم هناك. العنوان بينكتب مرة وحدة بصفحة الدفع
+    addToCart(game, mode, { quantity, days, ...(isRental ? { deliveryDate: pickup } : {}) })
     onClose()
   }
 
@@ -169,12 +171,13 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
 
               <div className="acp-field">
                 <label className="acp-field-label" htmlFor="acp-pickup">{t('تاريخ الاستلام بالتوصيل', 'Pickup date')}</label>
-                <select id="acp-pickup" className="acp-select" value={pickup} onChange={(e) => setPickup(e.target.value)}>
+                <select id="acp-pickup" className="acp-select" value={pickup} aria-invalid={pickupError || undefined} onChange={(e) => { setPickup(e.target.value); setPickupError(false) }}>
                   <option value="" disabled hidden>{t('اختر التاريخ', 'Select date')}</option>
                   {pickupDates.map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
                   ))}
                 </select>
+                {pickupError && <span className="acp-field-error" role="alert">{t('اختر تاريخ الاستلام.', 'Choose a pickup date.')}</span>}
               </div>
 
               <div className="acp-field">
@@ -206,19 +209,6 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
                 max={maxQty}
                 maxNote={maxNote}
               />
-
-              <div className="acp-field">
-                <label className="acp-field-label" htmlFor="acp-addr-buy">{t('عنوان التوصيل', 'Delivery address')}</label>
-                <input id="acp-addr-buy" type="text" className="acp-input" value={address} onChange={(e) => setAddress(e.target.value)} />
-              </div>
-            </div>
-          )}
-
-          {/* ══ عنوان التوصيل (للإيجار فقط، بعرض كامل) ══ */}
-          {isRental && (
-            <div className="acp-field">
-              <label className="acp-field-label" htmlFor="acp-addr">{t('عنوان التوصيل', 'Delivery address')}</label>
-              <input id="acp-addr" type="text" className="acp-input" value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
           )}
 

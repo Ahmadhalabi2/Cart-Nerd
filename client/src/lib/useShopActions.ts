@@ -24,7 +24,7 @@ export function useShopActions() {
     mode === 'RENTAL' ? t('إيجار', 'rental') : t('شراء', 'purchase')
 
   const addToCart = useCallback(
-    (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
+    (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string }) => {
       const inCart = items.find((i) => i.key === `${mode}-${game.id}`)
       if (inCart && inCart.quantity >= maxQtyOf(game.available_quantity)) {
         notify(

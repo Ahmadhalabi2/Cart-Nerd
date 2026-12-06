@@ -652,3 +652,5 @@
 [data-theme='light'] .cart-summary-total-amount {
   color: var(--cart-gold-dark);
 }
+
+.cart-field-error { display: block; margin-top: 4px; color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }

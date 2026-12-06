@@ -518,3 +518,5 @@
   font-size: var(--fs-xs, 12px);
 }
 [data-theme='light'] .acp-qty-note { color: #8F5C00; }
+.acp-field-error { margin-top: 4px; color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.acp-select[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }

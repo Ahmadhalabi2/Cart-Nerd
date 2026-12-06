@@ -23,11 +23,12 @@ interface DatePickerProps {
   value: string        // YYYY-MM-DD
   onChange: (v: string) => void
   min?: string         // YYYY-MM-DD
+  max?: string         // YYYY-MM-DD
   placeholder?: string
   id?: string
 }
 
-export default function DatePicker({ value, onChange, min, placeholder = 'اختر تاريخ', id }: DatePickerProps) {
+export default function DatePicker({ value, onChange, min, max, placeholder = 'اختر تاريخ', id }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const [dropUp, setDropUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -35,6 +36,8 @@ export default function DatePicker({ value, onChange, min, placeholder = 'اخت
   const selected = parseYMD(value)
   const minDate = parseYMD(min ?? '') ?? new Date()
   minDate.setHours(0, 0, 0, 0)
+  const maxDate = parseYMD(max ?? '')
+  maxDate?.setHours(0, 0, 0, 0)
 
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -88,7 +91,7 @@ export default function DatePicker({ value, onChange, min, placeholder = 'اخت
   function isDisabled(day: number) {
     const d = new Date(viewYear, viewMonth, day)
     d.setHours(0, 0, 0, 0)
-    return d < minDate
+    return d < minDate || (maxDate != null && d > maxDate)
   }
 
   function isSelected(day: number) {

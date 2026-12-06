@@ -39,7 +39,7 @@ export const maxQtyOf = (available?: number) =>
 interface CartValue {
   items: CartItem[]
   count: number
-  add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => void
+  add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string }) => void
   update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
@@ -151,14 +151,14 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   useEffect(() => localStorage.setItem(cartKey, JSON.stringify(items)), [cartKey, items])
   useEffect(() => localStorage.setItem(favKey, JSON.stringify(favorites)), [favKey, favorites])
 
-  const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number }) => {
+  const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string }) => {
     const key = `${mode}-${game.id}`
     const days = clamp(opts?.days ?? 1, 1, MAX_RENTAL_DAYS)
     const maxQty = maxQtyOf(game.available_quantity)
     const quantity = clamp(opts?.quantity ?? 1, 1, maxQty)
     setItems((cur) => {
       const existing = cur.find((i) => i.key === key)
-      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty, quantity: Math.min(maxQty, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days } : i))
+      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty, quantity: Math.min(maxQty, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days, ...(mode === 'RENTAL' && opts?.deliveryDate ? { deliveryDate: opts.deliveryDate } : {}) } : i))
       return [
         ...cur,
         {
@@ -167,6 +167,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           mode,
           quantity,
           days: mode === 'RENTAL' ? days : 1,
+          ...(mode === 'RENTAL' && opts?.deliveryDate ? { deliveryDate: opts.deliveryDate } : {}),
           name: game.name,
           image: game.primary_image_url,
           rentPrice: game.rental_price_per_day,

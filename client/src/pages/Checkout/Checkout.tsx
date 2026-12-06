@@ -178,6 +178,13 @@ export default function Checkout() {
         `Rental duration for ${bad.name} must be between 1 and ${MAX_RENTAL_DAYS} days.`,
       ))
 
+    const noDate = rental?.items.find((i) => !i.deliveryDate)
+    if (noDate)
+      return setError(t(
+        `اختر تاريخ توصيل ${noDate.name} من السلة.`,
+        `Choose a delivery date for ${noDate.name} in the cart.`,
+      ))
+
     const maxStart = addDays(today, MAX_ADVANCE_DAYS)
     const badStart = rental?.items.find((i) => startOf(i) < today || startOf(i) > maxStart)
     if (badStart)

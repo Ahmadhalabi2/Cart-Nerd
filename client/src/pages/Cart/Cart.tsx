@@ -306,7 +306,7 @@ export default function Cart() {
             <strong>{formatPrice(grandTotal)}</strong>
           </div>
           <button type="button" className="cart-btn-checkout cart-btn-checkout--bar" onClick={goCheckout}>
-            ← {t('المتابعة لإتمام الدفع', 'Continue to checkout')}
+            ← {t('إتمام الدفع', 'Checkout')}
           </button>
         </div>
       )}

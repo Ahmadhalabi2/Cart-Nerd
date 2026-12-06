@@ -105,8 +105,9 @@
 
 .cart-summary-total-amount {
   color: var(--cart-gold);
-  font-size: 28px;
+  font-size: clamp(22px, 7vw, 28px);
   font-weight: var(--fw-black);
+  white-space: nowrap;
 }
 
 .cart-summary-note {
@@ -705,6 +706,8 @@
     width: auto;
     height: 48px;
     min-width: 0;
+    white-space: nowrap;
+    padding-inline: var(--space-3);
   }
   /* المحتوى ما بيتغطى بالشريط */
   main.cart-page-wrapper { padding-bottom: calc(var(--space-6) + 96px); }

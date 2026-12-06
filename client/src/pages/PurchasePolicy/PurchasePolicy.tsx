@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowLeft, ArrowUUpLeft, Coins, CreditCard, Gift, Package,
-  ShieldCheck, ShoppingBag, Truck, WarningCircle,
-} from '@phosphor-icons/react'
+import { ArrowLeft, ArrowUUpLeft, Coins, CreditCard, Gift, ShieldCheck, ShoppingBag, Truck, WarningCircle } from '@phosphor-icons/react'
 import '../RentalPolicy/RentalPolicy.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 interface Section {
   id: string

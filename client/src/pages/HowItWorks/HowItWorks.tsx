@@ -1,14 +1,12 @@
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowLeft, ArrowsCounterClockwise, CalendarCheck, CaretDown, CheckCircle, ClipboardText, Coffee, Gift,
-  MagnifyingGlass, Package, Question, ShieldCheck, ShoppingBagOpen, Sparkle, Tote, Truck, UserPlus,
-} from '@phosphor-icons/react'
+import { ArrowLeft, ArrowsCounterClockwise, CalendarCheck, CaretDown, CheckCircle, ClipboardText, Coffee, Gift, MagnifyingGlass, Package, Question, ShieldCheck, ShoppingBagOpen, Sparkle, Tote, Truck, UserPlus } from '@phosphor-icons/react'
 import { ITEM_STATUS_FLOW, ITEM_STATUS_LABEL } from '../../lib/format'
 import type { OrderItemStatus } from '../../lib/types'
 import './HowItWorks.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 /*
  * كل المعلومات بهالصفحة مطابقة لقواعد السيرفر الحالية:

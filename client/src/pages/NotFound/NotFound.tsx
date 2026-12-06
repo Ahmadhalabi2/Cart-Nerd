@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
-import {
-  ArrowLeft, Campfire, Cards, Coffee, DiceFive, DiceFour, DiceThree, House,
-} from '@phosphor-icons/react'
+import { ArrowLeft, Campfire, Cards, Coffee, DiceFive, DiceThree, House } from '@phosphor-icons/react'
 import './NotFound.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 interface NotFoundProps {
   title?: string

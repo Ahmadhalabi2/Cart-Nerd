@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Heart, MagnifyingGlass, SlidersHorizontal, X } from '@phosphor-icons/react'
 
 import './Games.css'
@@ -8,13 +8,13 @@ import GamesPager from './GamesPager'
 import { ErrorState } from '../../components/ui/ui'
 import { GameGridSkeleton } from '../../components/ui/Skeleton'
 import { categoriesApi, gamesApi } from '../../lib/endpoints'
-import { api } from '../../lib/api'
 import { LEVEL_LABEL, normalizeArabic } from '../../lib/format'
 import type { Category, GameListItem, TopRatedGame } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { useShopActions } from '../../lib/useShopActions'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 const ALL = 'all'
 
@@ -99,7 +99,7 @@ interface CatalogData {
 
 export async function loadCatalog(): Promise<CatalogData> {
   // جلب كل الألعاب (pagination loop)
-  const allGames: any[] = []
+  const allGames: GameListItem[] = []
   let cursor: string | null | undefined = undefined
   
   // Loop through all pages
@@ -144,7 +144,7 @@ export async function loadCatalog(): Promise<CatalogData> {
     gamesApi.topRated().catch(() => [] as TopRatedGame[]),
   ])
   
-  return { games: allGames, categories, ratings: new Map(top.map((t: any) => [t.id, t])) }
+  return { games: allGames, categories, ratings: new Map(top.map((t) => [t.id, t])) }
 }
 
 export default function Games() {

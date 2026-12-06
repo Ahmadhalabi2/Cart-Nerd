@@ -1,10 +1,7 @@
 
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowLeft, Balloon, Clock, Coffee, Confetti, DiceFive, MapPin, Robot, RocketLaunch, ShoppingBagOpen, Sparkle,
-  Trophy, Truck, UsersFour, UsersThree,
-} from '@phosphor-icons/react'
+import { ArrowLeft, Balloon, Coffee, Confetti, DiceFive, Robot, RocketLaunch, ShoppingBagOpen, Sparkle, Trophy, Truck, UsersFour, UsersThree } from '@phosphor-icons/react'
 
 import StepsJourney, { type JourneyStep } from '../../components/StepsJourney/StepsJourney'
 import TestimonialsCarousel from '../../components/TestimonialsCarousel/TestimonialsCarousel'
@@ -14,8 +11,10 @@ import CafesCarousel, { type CafeItem } from '../../components/CafesCarousel/Caf
 import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import { categoryVisual } from '../../lib/categoryIcons'
 
+
 // ── الصور الرئيسية ──
 import heroImg from '../../assets/images/group.svg'
+
 
 // ── قطع اللعب العائمة (ديكور) ──
 import FloatingPieces, { type Piece } from '../../components/FloatingPieces/FloatingPieces'
@@ -34,6 +33,7 @@ import pcFlag from '../../assets/images/pieces/flag.webp'
 import pcMeeple from '../../assets/images/pieces/meeple.webp'
 import pcPuzzle from '../../assets/images/pieces/puzzle.webp'
 import pcDie from '../../assets/images/pieces/die.webp'
+
 
 /*
  * توزيع القطع: كل قسم إله "ثيم"، والقطع على الأطراف (برّا عمود المحتوى)،
@@ -98,7 +98,6 @@ const CTA_PIECES: Piece[] = [
   { src: pcDiamond, x: 30, y: 82, size: 46, depth: 0.7, rotate: 18, desktopOnly: true },
   { src: pcSpade, x: 70, y: 18, size: 44, depth: 0.75, rotate: -14, desktopOnly: true },
 ]
-
 import { CafeGridSkeleton, CarouselSkeleton, TypesSkeleton } from '../../components/ui/Skeleton'
 import { useShopActions } from '../../lib/useShopActions'
 import { cafesApi } from '../../lib/endpoints'
@@ -110,6 +109,7 @@ import { loadCatalog } from '../Games/Games'
 import './Home.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 const CAROUSEL_SIZE = 6
 
@@ -324,16 +324,15 @@ export default function Home() {
 
   const partnerCafes = useMemo<CafeItem[]>(() => {
     return (cafes.data ?? [])
-      .filter((c: any) => c.status === 'ACTIVE')
-      .map((cafe: any) => ({
+      .filter((c) => c.status === 'ACTIVE')
+      .map((cafe) => ({
         id: cafe.id,
         name: cafe.name,
         description: cafe.description || t('مقهى يوفر ألعاب كرت ونرد', 'Café offering Kart W Nard games'),
         address: cafe.address || t('العنوان غير متوفر', 'Address not available'),
         hours: cafeHours(cafe),
-        primary_image_url: cafe.primary_image_url,
+        primary_image_url: cafe.primary_image_url ?? undefined,
         rating: cafe.rating_avg ? Number(cafe.rating_avg).toFixed(1) : undefined,
-        rating_count: cafe.rating_count,
       }))
   }, [cafes.data, t])
 

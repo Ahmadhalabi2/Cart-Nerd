@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { CaretDown, CaretUp, ShieldCheck, ShoppingCartSimple, X } from '@phosphor-icons/react'
-
 import { formatPrice, toNumber } from '../../lib/format'
 import CustomSelect from '../CustomSelect/CustomSelect'
 import { useShopActions } from '../../lib/useShopActions'
@@ -75,7 +74,6 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
 
   /* الكمية ما بتتعدى النسخ المتوفرة من اللعبة */
   const maxQty = maxQtyOf(game.available_quantity)
-  const hasStock = !!game.available_quantity && game.available_quantity > 0
   const maxNote = t(`هاد كل المتوفر (${maxQty})`, `That's all in stock (${maxQty})`)
   
   const [quantity, setQuantity] = useState(1)

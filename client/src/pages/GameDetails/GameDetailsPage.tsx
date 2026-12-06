@@ -1,7 +1,7 @@
 import NotFound from '../NotFound/NotFound'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { useMemo } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import GameDetails, { type GameDetailsData, type GameReview, type RelatedGame, type ReviewDraft } from './GameDetails'
 import { ErrorState } from '../../components/ui/ui'
 import { GameDetailSkeleton } from '../../components/ui/Skeleton'
@@ -9,9 +9,7 @@ import { useShopActions } from '../../lib/useShopActions'
 import { useAuth } from '../../context/AuthContext'
 import { ApiError, errorMessage } from '../../lib/api'
 import { adminReviewsApi, gamesApi, reviewsApi } from '../../lib/endpoints'
-import {
-  availability, durationLabel, gameImage, LEVEL_LABEL, playersLabel, toNumber,
-} from '../../lib/format'
+import { availability, durationLabel, gameImage, LEVEL_LABEL, playersLabel, toNumber } from '../../lib/format'
 import type { GameDetail, GameListItem, OrderType, Review } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { loadCatalog } from '../Games/Games'
@@ -20,6 +18,7 @@ import { tr } from '../../lib/i18n'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../../context/ConfirmContext'
+
 
 function toDetails(g: GameDetail, categoryName: string, rating: number): GameDetailsData {
   const images = g.media.filter((m) => m.media_type === 'IMAGE')
@@ -103,6 +102,7 @@ export default function GameDetailsPage() {
       related,
     }
     // language: النصوص المترجمة (العمر، التوصيل، المدة…) بتنبنى هون
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail.data, catalog.data, language])
 
   if (detail.loading && !detail.data) return <main className="gd-page"><div className="gd-wrap"><GameDetailSkeleton /></div></main>
@@ -137,7 +137,7 @@ export default function GameDetailsPage() {
       return {
         id: current.id,
         name: current.name,
-        primary_image_url: current.media.find((m: any) => m.is_primary)?.url ?? null,
+        primary_image_url: current.media.find((m) => m.is_primary)?.url ?? null,
         rental_price_per_day: current.rental_price_per_day,
         purchase_price: current.purchase_price,
         // بدونها السلة بتسمح لحد 99 نسخة من هالصفحة

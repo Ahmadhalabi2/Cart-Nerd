@@ -1,5 +1,4 @@
 import { Ticket } from '@phosphor-icons/react'
-
 import { EmptyState, ErrorState } from '../../components/ui/ui'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'

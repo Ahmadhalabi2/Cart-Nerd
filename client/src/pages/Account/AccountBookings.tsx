@@ -2,7 +2,6 @@ import { useRef, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { CalendarCheck, CaretDown } from '@phosphor-icons/react'
-
 import { EmptyState, ErrorState } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'

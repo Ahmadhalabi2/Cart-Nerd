@@ -35,6 +35,8 @@ export default function AdminCafeApplications() {
 
   useEffect(() => {
     loadApplications()
+    // loadApplications بتتعرّف بكل رسم وبتقرأ filter؛ المطلوب إعادة التحميل عند تغيّر الفلتر بس
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter])
 
   const loadApplications = async () => {

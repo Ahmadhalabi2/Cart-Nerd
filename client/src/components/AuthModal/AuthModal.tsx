@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { SignIn, UserPlus, X } from '@phosphor-icons/react'
-
 import PasswordInput from '../ui/PasswordInput'
 import { FormError } from '../ui/ui'
 import { useAuth } from '../../context/AuthContext'

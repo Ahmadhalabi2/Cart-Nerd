@@ -4,7 +4,6 @@ import type { Swiper as SwiperInstance } from 'swiper'
 import { A11y, Keyboard } from 'swiper/modules'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import 'swiper/css'
-
 import GameProductCard from './GameProductCard'
 import { usePreferences } from '../../context/PreferencesContext'
 import type { GameListItem, TopRatedGame } from '../../lib/types'

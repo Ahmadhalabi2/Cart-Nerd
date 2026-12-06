@@ -1,7 +1,6 @@
 import { useMemo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarCheck, Crown } from '@phosphor-icons/react'
-
 import { ErrorState } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'

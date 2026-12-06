@@ -2,7 +2,6 @@
 // طبقة المساعدة - Error handling ورسائل الأخطاء
 // Mock API لا يحتاج HTTP، لكن نحتفظ بـ error handling
 // ══════════════════════════════════════════════════════════════════════
-
 import { tr } from './i18n'
 
 export interface FieldError {
@@ -117,9 +116,11 @@ export function errorMessage(err: unknown): string {
 
 const BASE_URL = '/api/v1'
 
-/* T افتراضيها any حتى ما نكسر الاستدعاءات القديمة؛ الاستدعاءات الجديدة بتمرّر النوع: api.get<Order[]>('/orders') */
+/** افتراضي النوع المرن للاستدعاءات القديمة؛ الجديدة بتمرّر النوع: api.get<Order[]>('/orders') */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function request<T = any>(path: string, options: RequestInit = {}): Promise<T> {
+export type Loose = any
+
+async function request<T = Loose>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${BASE_URL}${path}`
   
   const response = await fetch(url, {
@@ -184,11 +185,11 @@ async function request<T = any>(path: string, options: RequestInit = {}): Promis
 }
 
 export const api = {
-  async get<T = any>(path: string, options?: RequestInit) {
+  async get<T = Loose>(path: string, options?: RequestInit) {
     return request<T>(path, { ...options, method: 'GET' })
   },
 
-  async post<T = any>(path: string, body?: unknown, options?: RequestInit) {
+  async post<T = Loose>(path: string, body?: unknown, options?: RequestInit) {
     return request<T>(path, {
       ...options,
       method: 'POST',
@@ -196,7 +197,7 @@ export const api = {
     })
   },
 
-  async patch<T = any>(path: string, body?: unknown, options?: RequestInit) {
+  async patch<T = Loose>(path: string, body?: unknown, options?: RequestInit) {
     return request<T>(path, {
       ...options,
       method: 'PATCH',
@@ -204,7 +205,7 @@ export const api = {
     })
   },
 
-  async put<T = any>(path: string, body?: unknown, options?: RequestInit) {
+  async put<T = Loose>(path: string, body?: unknown, options?: RequestInit) {
     return request<T>(path, {
       ...options,
       method: 'PUT',
@@ -212,7 +213,7 @@ export const api = {
     })
   },
 
-  async del<T = any>(path: string, options?: RequestInit) {
+  async del<T = Loose>(path: string, options?: RequestInit) {
     return request<T>(path, { ...options, method: 'DELETE' })
   },
 

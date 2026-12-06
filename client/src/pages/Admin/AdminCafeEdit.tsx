@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CaretRight, Storefront, FloppyDiskBack, ImageSquare as ImageIcon, GameController, Trash, X } from '@phosphor-icons/react'
+import { CaretRight, Storefront, FloppyDiskBack, ImageSquare as ImageIcon, X } from '@phosphor-icons/react'
 import { ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useConfirm } from '../../context/ConfirmContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
-import { adminCafesApi, gamesApi } from '../../lib/endpoints'
+import { adminCafesApi } from '../../lib/endpoints'
 import { loadCatalog } from '../Games/Games'
-import type { CafeAdminResponse, CafeInput, GameListItem, Media } from '../../lib/types'
+import type { CafeAdminResponse, CafeInput, Media } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { gameImage } from '../../lib/format'
@@ -256,12 +256,12 @@ export default function AdminCafeEdit() {
   }
 
   /* ─── الألعاب المفلترة للبحث ─── */
-  const allGames = gamesAsync.data ?? []
   const filteredGames = useMemo(() => {
+    const allGames = gamesAsync.data ?? []
     const q = gameSearch.trim().toLowerCase()
     if (!q) return allGames
     return allGames.filter((g) => g.name.toLowerCase().includes(q))
-  }, [allGames, gameSearch])
+  }, [gamesAsync.data, gameSearch])
 
   /* ─── loading / error ─── */
   if (!isNew && ((cafeAsync.loading && !cafeAsync.data) || cafeAsync.error)) {

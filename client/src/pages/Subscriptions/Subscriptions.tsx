@@ -73,7 +73,7 @@ export default function Subscriptions() {
         </div>
       ) : (
         <div className="subs-plans">
-          {plans.map((plan: any) => (
+          {plans.map((plan) => (
             <PlanCard key={plan.id} plan={plan} onSelect={() => setSelectedPlan(plan)} />
           ))}
         </div>

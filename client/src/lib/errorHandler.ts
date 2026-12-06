@@ -2,7 +2,6 @@
  * Error Handling Utilities
  * معالجة موحدة للأخطاء في كل التطبيق
  */
-
 import { ApiError } from './api'
 
 export interface ErrorDetails {

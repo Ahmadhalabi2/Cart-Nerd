@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MagnifyingGlass, PencilSimpleLine, Plus, GameController } from '@phosphor-icons/react'
-
 import { EmptyState, ErrorState, PageShell, StatusBadge } from '../../components/ui/ui'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import { TableSkeleton } from '../../components/ui/Skeleton'

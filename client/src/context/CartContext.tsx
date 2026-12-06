@@ -193,7 +193,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
         },
       ]
     })
-  }, [])
+  }, [setAddress])
 
   const update = useCallback((key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate' | 'address'>>) => {
     setItems((cur) =>

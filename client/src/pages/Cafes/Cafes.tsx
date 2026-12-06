@@ -27,7 +27,7 @@ export default function Cafes() {
   )
 
   const { data, error, loading, reload } = useAsync((signal) => cafesApi.list(signal), [])
-  const cafes = data?.filter((c: any) => c.status === 'ACTIVE') ?? []
+  const cafes = data?.filter((c) => c.status === 'ACTIVE') ?? []
 
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(cafes.length / CARDS_PER_PAGE)
@@ -69,7 +69,7 @@ export default function Cafes() {
       ) : (
         <>
           <div className="cafes-grid" ref={gridRef}>
-            {visible.map((cafe: any) => (
+            {visible.map((cafe) => (
               <CafeCard key={cafe.id} cafe={cafe} />
             ))}
           </div>

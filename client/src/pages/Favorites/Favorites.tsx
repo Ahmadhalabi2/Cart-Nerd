@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from '@phosphor-icons/react'
-
 import { EmptyState, ErrorState, PageShell } from '../../components/ui/ui'
 import { GameGridSkeleton } from '../../components/ui/Skeleton'
 import GameProductCard from '../Games/GameProductCard'
@@ -22,10 +21,11 @@ export default function Favorites() {
   const catalog = useAsync(() => loadCatalog(), [])
 
   const games = useMemo(() => {
-    if (!catalog.data) return []
+    const games = catalog.data?.games
+    if (!games) return []
     return favorites
-      .map((id) => catalog.data!.games.find((g) => g.id === id))
-      .filter(Boolean) as typeof catalog.data.games
+      .map((id) => games.find((g) => g.id === id))
+      .filter(Boolean) as typeof games
   }, [favorites, catalog.data])
 
   const catName = useMemo(() => {

@@ -97,7 +97,7 @@ export default function CafeDetails() {
                   {t('مكتبة الألعاب المتاحة بهذا المقهى:', 'Games library available at this café:')}
                 </h2>
                 <div className="cd-games-grid">
-                  {cafe.games.map((g: any) => (
+                  {cafe.games.map((g) => (
                     <Link key={g.id} to={`/games/${g.id}`} className="cd-game-item">
                       <img src={gameImage(g.primary_image_url)} alt={g.name} loading="lazy" />
                       <div className="cd-game-info">

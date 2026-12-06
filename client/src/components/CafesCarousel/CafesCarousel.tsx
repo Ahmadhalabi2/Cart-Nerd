@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { ArrowLeft, CaretLeft, CaretRight, Clock, Coffee, MapPin } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Clock, Coffee, MapPin } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
 import './CafesCarousel.css'

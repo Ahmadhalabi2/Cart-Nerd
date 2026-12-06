@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, Package } from '@phosphor-icons/react'
-
 import { EmptyState, ErrorState, Pagination } from '../../components/ui/ui'
 import { GameGridSkeleton, TableSkeleton } from '../../components/ui/Skeleton'
 import { usePreferences } from '../../context/PreferencesContext'

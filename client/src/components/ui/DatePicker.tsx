@@ -32,7 +32,6 @@ interface DatePickerProps {
 
 export default function DatePicker({ value, onChange, min, max, placeholder = 'اختر تاريخ', id }: DatePickerProps) {
   const [open, setOpen] = useState(false)
-  const [dropUp, setDropUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -62,10 +61,6 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
   }, [])
 
   function toggle() {
-    if (!open && ref.current) {
-      // دايماً تنزل لتحت - ما نستخدم dropUp
-      setDropUp(false)
-    }
     setOpen(o => !o)
   }
 

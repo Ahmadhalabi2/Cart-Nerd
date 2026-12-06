@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
 import Footer from './components/Footer/Footer'
 import OfflineNotice from './components/OfflineNotice/OfflineNotice'
@@ -20,6 +19,7 @@ const pageLoaders: Array<() => Promise<unknown>> = []
  * باقي الصفحات بتنحمّل عند الطلب (كل صفحة بملف لحالها).
  * ما في أي تأخير مصطنع: الصفحة بتظهر أول ما توصل، و PageLoader بيبيّن بس إذا طوّلت.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function page<T extends ComponentType<any>>(load: () => Promise<{ default: T }>, prefetch = false) {
   if (prefetch) pageLoaders.push(load)
   return lazy(load)

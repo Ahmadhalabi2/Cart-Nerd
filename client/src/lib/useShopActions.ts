@@ -59,7 +59,6 @@ export function useShopActions() {
         notify(t(`انضافت «${name}» للمفضلة ❤️`, `Added "${name}" to favorites ❤️`))
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [isFavorite, toggleFavorite, notify, t],
   )
 

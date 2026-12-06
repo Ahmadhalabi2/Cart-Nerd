@@ -1,27 +1,14 @@
 import { shrinkImages } from './imageResize'
+
 // ══════════════════════════════════════════════════════════════════════
 // Backend API - Frontend متصل بالـ Backend الحقيقي
 // ══════════════════════════════════════════════════════════════════════
 import { ApiError, api, qs } from './api'
 
-import type {
-  Address, AddressInput, AdminGameResponse, CafeAdminResponse, CafeApplication,
-  CafeApplicationInput, CafeAvailabilitySlot, CafeDetail, CafeInput, CafeListItem,
-  CafeReservationCreated, CafeReservationInput, MyCafeReservation, MyCoupon,
-  CancelSubscriptionResult, Category, CreateOrderInput, CreateReviewInput,
-  FavoriteGame, FinalizeResult, FinalizeSelectionsInput, GameDetail, GameInput, GameListItem, Media,
-  Order, OrderItemStatus, OrderQuery, OrderStatus,
-  OrderSummary, Package, Page, RegisterInput, ReturnInspectionInput, Review, ReviewsPage,
-  Subscription, SubscriptionCatalog, SubscriptionCreated, SubscriptionSelections,
-  TopRatedGame, User,
-} from './types'
+import type { CafeDetail, CafeListItem, GameDetail, Package, TopRatedGame, AddressInput, CafeApplicationInput, CafeAvailabilitySlot, CafeInput, CafeReservationCreated, CafeReservationInput, MyCafeReservation, MyCoupon, CreateOrderInput, CreateReviewInput, FinalizeSelectionsInput, GameInput, OrderItemStatus, OrderQuery, RegisterInput, ReturnInspectionInput } from './types'
 
-type Items<T> = { items: T[] } | null
-/** صفحة بـ cursor (GET /games): next_cursor = null بآخر صفحة */
-type CursorPage<T> = { items: T[]; next_cursor: string | null; has_more: boolean } | null
 
-/** حد أمان: ما منلحق أكتر من هيك صفحات حتى لو السيرفر رجّع cursor غلط */
-const MAX_PAGES = 50
+
 
 // كاش بسيط بالذاكرة للبيانات العامة اللي بتنطلب من أكتر من صفحة.
 const cache = new Map<string, { at: number; promise: Promise<unknown> }>()
@@ -63,8 +50,8 @@ export const gamesApi = {
    * كل الألعاب من Backend
    */
   list: (signal?: AbortSignal) => cached('games', () => api.get('/games', { signal })),
-  topRated: (signal?: AbortSignal) => cached('top-rated', () => api.get('/games/top-rated', { signal })),
-  get: (id: number | string, signal?: AbortSignal) => api.get(`/games/${id}`, { signal }),
+  topRated: (signal?: AbortSignal) => cached('top-rated', () => api.get<TopRatedGame[]>('/games/top-rated', { signal })),
+  get: (id: number | string, signal?: AbortSignal) => api.get<GameDetail>(`/games/${id}`, { signal }),
 
   // ── إدارة (مدير): /admin/games ──
   /**
@@ -102,15 +89,15 @@ export const categoriesApi = {
 }
 
 export const cafesApi = {
-  list: (signal?: AbortSignal) => api.get('/cafes', { signal }),
-  get: (id: number | string, signal?: AbortSignal) => api.get(`/cafes/${id}`, { signal }),
+  list: (signal?: AbortSignal) => api.get<CafeListItem[]>('/cafes', { signal }),
+  get: (id: number | string, signal?: AbortSignal) => api.get<CafeDetail>(`/cafes/${id}`, { signal }),
 }
 
 export const adminCafesApi = {
   list: (signal?: AbortSignal) => api.get('/cafes', { signal }),
   get: (id: number | string, signal?: AbortSignal) => api.get(`/cafes/${id}`, { signal }),
   /** إنشاء مقهى مع صور اختيارية - TODO: Backend endpoint not available yet */
-  create: (input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, files: File[], primaryIndex?: number) => {
+  create: (_input: Omit<CafeInput, 'status'> & { status?: CafeInput['status'] }, _files: File[], _primaryIndex?: number) => {
     return Promise.reject(new Error('Admin cafe creation endpoint not implemented'))
   },
   update: (id: number, input: Partial<CafeInput>) => api.patch(`/cafes/${id}`, input),
@@ -122,7 +109,7 @@ export const adminCafesApi = {
     return api.postForm(`/cafes/${id}/media`, formData)
   },
   removeMedia: (id: number, mediaId: number) => api.del(`/cafes/${id}/media/${mediaId}`),
-  setGames: (id: number, gameIds: number[]) => {
+  setGames: (_id: number, _gameIds: number[]) => {
     return Promise.reject(new Error('Set cafe games endpoint not implemented'))
   },
 }
@@ -138,7 +125,6 @@ export const addressesApi = {
   remove: (id: number) => api.del(`/addresses/${id}`),
 }
 
-const emptyPage = <T,>(q: OrderQuery): Page<T> => ({ items: [], total: 0, page: q.page ?? 1, limit: q.limit ?? 10 })
 
 export const ordersApi = {
   create: (input: CreateOrderInput) => api.post('/orders', input),
@@ -161,7 +147,7 @@ export const favoritesApi = {
     // Backend returns paginated {items: [...], total: X}
     // Extract game IDs from items
     if (response && typeof response === 'object' && 'items' in response && Array.isArray(response.items)) {
-      return response.items.map((fav: any) => fav.game_id)
+      return (response.items as { game_id: number }[]).map((fav) => fav.game_id)
     }
     // Fallback if already an array of IDs
     return Array.isArray(response) ? response : []
@@ -191,7 +177,7 @@ export const reviewsApi = {
 /* ═══════════════════════ الباقات (عام) ═══════════════════════ */
 export const packagesApi = {
   /** الباقات الفعّالة — فلترة اختيارية حسب النوع */
-  list: (kind?: 'B2C' | 'B2B', signal?: AbortSignal) => api.get(`/packages${kind ? qs({ kind }) : ''}`, { signal }),
+  list: (kind?: 'B2C' | 'B2B', signal?: AbortSignal) => api.get<Package[]>(`/packages${kind ? qs({ kind }) : ''}`, { signal }),
 }
 
 /* ═══════════════════════ الاشتراكات ═══════════════════════ */

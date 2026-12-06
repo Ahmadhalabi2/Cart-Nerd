@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CaretRight, FloppyDiskBack, ImageSquare as ImageIcon, TrashSimple } from '@phosphor-icons/react'
-
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import { Skeleton } from '../../components/ui/Skeleton'
@@ -107,10 +106,10 @@ export default function AdminGameEdit() {
   const extraMain = extraPrimary ?? (hasPrimary ? null : 0)
 
   useEffect(() => {
-    if (game.data) setForm(fromGame(game.data))
+    if (game.data) setForm(fromGame(game.data as AdminGameResponse))
   }, [game.data])
 
-  const original = useMemo(() => (game.data ? fromGame(game.data) : EMPTY), [game.data])
+  const original = useMemo(() => (game.data ? fromGame(game.data as AdminGameResponse) : EMPTY), [game.data])
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
     setErrors((e) => ({ ...e, [key]: undefined }))

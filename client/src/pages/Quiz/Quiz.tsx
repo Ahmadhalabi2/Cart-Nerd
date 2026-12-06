@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import {
-  ArrowCounterClockwise, ArrowLeft, ArrowRight, Baby, Books, Brain, Cards, Check, Detective, Feather, Fire, GraduationCap, Handshake,
-  Hourglass, HouseLine, Lightning, PencilSimple, PuzzlePiece, Scales, Shuffle, Smiley, Sparkle,
-  Strategy, Timer, Trophy, Users, UsersFour, UsersThree, X,
-} from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
+import { ArrowCounterClockwise, ArrowLeft, ArrowRight, Baby, Books, Brain, Cards, Check, Detective, Feather, Fire, GraduationCap, Handshake, Hourglass, HouseLine, Lightning, PencilSimple, PuzzlePiece, Scales, Shuffle, Smiley, Sparkle, Strategy, Timer, Trophy, Users, UsersFour, UsersThree, X } from '@phosphor-icons/react'
 
 import { ErrorState } from '../../components/ui/ui'
 import { useAsync } from '../../lib/useAsync'
 import { LEVEL_LABEL } from '../../lib/format'
 import { FILTER_VALUES, loadCatalog } from '../Games/Games'
 import GameProductCard from '../Games/GameProductCard'
+
 
 // استيراد صور الشخصيات (بحسب المحتوى والمعنى)
 import imgKnowingSelfM from '../../assets/photos/knowing-self-m.svg'
@@ -23,7 +20,6 @@ import imgDiceM from '../../assets/photos/dice-m.svg'
 import imgDiceF from '../../assets/photos/dice-f.svg'
 import imgJumpingM from '../../assets/photos/jumping-m.svg'
 import imgJumpingF from '../../assets/photos/jumping-f.svg'
-import imgTogether from '../../assets/photos/together.svg'
 import imgChristmasM from '../../assets/photos/christmas-m.svg'
 import imgChristmasF from '../../assets/photos/christmas-f.svg'
 import imgWelcome from '../../assets/photos/quiz-welcome.svg'
@@ -31,6 +27,7 @@ import imgWelcome from '../../assets/photos/quiz-welcome.svg'
 import './Quiz.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+
 
 // «محتار؟» بيسأل نفس فلاتر صفحة الألعاب، وبالآخر بيفتح /games والفلاتر معبّاية (فكرة همام، 3 كانون الأول).
 // «مو فارقة» = بلا فلتر لهالسؤال.
@@ -197,7 +194,6 @@ export default function Quiz() {
       "Answer 5 quick questions and we'll show you the games that fit your crew.",
     ),
   )
-  const navigate = useNavigate()
   const catalog = useAsync(() => loadCatalog(), [])
   // بس الفئات اللي فيها ألعاب فعلاً، حتى ما يطلع خيار نتيجته فاضية
   const categories = useMemo(() => {

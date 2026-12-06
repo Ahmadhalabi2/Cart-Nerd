@@ -5,11 +5,7 @@ import { errorMessage } from '../../lib/api'
 import { adminCafeApplicationsApi, adminStatisticsApi, type StatsPeriod } from '../../lib/endpoints'
 import { loadDashboard as loadOrdersDashboard } from './dashboardData'
 import { usePageMeta } from '../../lib/usePageMeta'
-import { 
-  ChartLine, Package, ShoppingCart, TrendUp, Users, 
-  CurrencyCircleDollar, GameController, Trophy, WarningCircle, ArrowRight,
-  CreditCard, Shapes, Storefront 
-} from '@phosphor-icons/react'
+import { Package, ShoppingCart, TrendUp, Users, CurrencyCircleDollar, GameController, Trophy, WarningCircle, ArrowRight, CreditCard, Shapes, Storefront } from '@phosphor-icons/react'
 import './AdminDashboard.css'
 
 interface DashboardStats {
@@ -41,6 +37,19 @@ const num = (v: unknown) => {
 }
 const pct = (v: unknown) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v))
 
+/** شكل رد /admin/statistics/orders (الحقول اللي منستعملها بس؛ السيرفر ممكن يلفّها بـ data) */
+interface StatsPayload {
+  overview?: { total_orders?: unknown; total_amount?: unknown; unique_customers?: unknown }
+  inventory?: { open_rental_items?: unknown; low_unrented_stock_games?: unknown; no_unrented_stock_games?: unknown; overdue_rental_items?: unknown; pending_orders?: unknown }
+  orders?: { total_orders?: unknown; by_status?: Record<string, unknown> }
+  top_games?: { rentals?: { name: string; quantity?: unknown; orders_count?: unknown }[] }
+  top_customers?: { name: string; orders_count?: unknown }[]
+  top_categories?: { name: string; quantity?: unknown }[]
+  revenue?: { bucket_start: string; total_amount?: unknown }[]
+  comparison?: { orders_change_percent?: unknown; revenue_change_percent?: unknown }
+}
+type StatsResponse = StatsPayload & { data?: StatsPayload }
+
 export default function AdminDashboard() {
   const { t, language } = usePreferences()
   usePageMeta(
@@ -61,7 +70,7 @@ export default function AdminDashboard() {
 
   const loadFromStatistics = async () => {
     const [res, apps] = await Promise.all([
-      adminStatisticsApi.dashboard({ period, limit: 5 }) as Promise<any>,
+      adminStatisticsApi.dashboard({ period, limit: 5 }) as Promise<StatsResponse>,
       adminCafeApplicationsApi.list({ status: 'PENDING' }).catch(() => null),
     ])
     const d = res?.data ?? res
@@ -80,10 +89,10 @@ export default function AdminDashboard() {
       pending_cafe_applications: appItems.length,
     })
     setExtra({
-      topGames: (d.top_games?.rentals ?? []).map((g: any) => ({ name: g.name, quantity: num(g.quantity), orders_count: num(g.orders_count) })),
-      topCustomers: (d.top_customers ?? []).map((c: any) => ({ name: c.name, orders_count: num(c.orders_count) })),
-      topCategories: (d.top_categories ?? []).map((c: any) => ({ name: c.name, quantity: num(c.quantity) })),
-      revenue: (d.revenue ?? []).map((r: any) => ({ bucket_start: r.bucket_start, total_amount: num(r.total_amount) })),
+      topGames: (d.top_games?.rentals ?? []).map((g) => ({ name: g.name, quantity: num(g.quantity), orders_count: num(g.orders_count) })),
+      topCustomers: (d.top_customers ?? []).map((c) => ({ name: c.name, orders_count: num(c.orders_count) })),
+      topCategories: (d.top_categories ?? []).map((c) => ({ name: c.name, quantity: num(c.quantity) })),
+      revenue: (d.revenue ?? []).map((r) => ({ bucket_start: r.bucket_start, total_amount: num(r.total_amount) })),
       ordersChange: pct(d.comparison?.orders_change_percent),
       revenueChange: pct(d.comparison?.revenue_change_percent),
     })

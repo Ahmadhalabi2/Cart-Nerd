@@ -178,9 +178,9 @@ export function StepConfirm({ plan, weeks, deliveryDate, catalog, onBack }: {
       const weeklyCount = plan.gamesPerWeek
       /* نحاول المطابقة بالاسم أولاً (لو الباقة جاية من السيرفر)، ثم بعدد الألعاب */
       const match =
-        serverPackages.find((p: any) => p.name === plan.id) ??
-        serverPackages.find((p: any) => p.games_per_week === weeklyCount && p.max_c_games === plan.maxC) ??
-        serverPackages.find((p: any) => p.games_per_week === weeklyCount)
+        serverPackages.find((p) => p.name === plan.id) ??
+        serverPackages.find((p) => p.games_per_week === weeklyCount && p.max_c_games === plan.maxC) ??
+        serverPackages.find((p) => p.games_per_week === weeklyCount)
 
       if (!match) {
         notify(t('ما لقينا باقة مطابقة على السيرفر، تواصل مع الإدارة.', 'No matching plan found on the server — contact the admin.'), 'error')

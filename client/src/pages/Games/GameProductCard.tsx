@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarCheck, Clock, Heart, ShoppingCartSimple, Star, Users } from '@phosphor-icons/react'
-
 import { availability, durationLabel, formatPrice, gameImage, LEVEL_LABEL, playersLabel } from '../../lib/format'
 import type { GameListItem, TopRatedGame } from '../../lib/types'
 import type { OrderType } from '../../lib/types'

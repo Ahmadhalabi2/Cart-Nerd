@@ -1,0 +1,322 @@
+import { useRef, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
+import { CalendarCheck, CaretDown } from '@phosphor-icons/react'
+
+import { EmptyState, ErrorState } from '../../components/ui/ui'
+import { TableSkeleton } from '../../components/ui/Skeleton'
+import { usePreferences } from '../../context/PreferencesContext'
+import { useConfirm } from '../../context/ConfirmContext'
+import { useToast } from '../../context/ToastContext'
+import { errorMessage } from '../../lib/api'
+import { cafeReservationsApi } from '../../lib/endpoints'
+import type { CafeReservationStatus, MyCafeReservation } from '../../lib/types'
+import { useAsync } from '../../lib/useAsync'
+
+
+/* ═══════════════ طلباتي ═══════════════ */
+/* ═══════════════ حجوزاتي (مقاهي) ═══════════════
+ * من السيرفر: GET /cafe-reservations/me (الأحدث أولاً)
+ */
+const STATUS_LABEL: Record<CafeReservationStatus, { ar: string; en: string; tone: 'gold' | 'success' | 'danger' }> = {
+  CONFIRMED: { ar: 'مؤكد',   en: 'Confirmed', tone: 'gold' },
+  COMPLETED: { ar: 'مكتمل',  en: 'Completed', tone: 'success' },
+  CANCELLED: { ar: 'ملغى',   en: 'Cancelled', tone: 'danger' },
+}
+
+const bookingStatus = (status: string) =>
+  STATUS_LABEL[status as CafeReservationStatus] ?? { ar: status, en: status, tone: 'neutral' as const }
+
+/** الإلغاء بس لحجز مؤكد لسا ما بلّش (المواعيد بتوقيت دمشق، +03:00). السيرفر كمان بيرفض قبل الموعد بأقل من ساعتين */
+function canCancelBooking(b: MyCafeReservation) {
+  if (b.status !== 'CONFIRMED') return false
+  const startsAt = new Date(`${b.date}T${b.start_time.slice(0, 5)}:00+03:00`).getTime()
+  return Number.isFinite(startsAt) && startsAt > Date.now()
+}
+
+/* ── نافذة تفاصيل الحجز ── */
+function BookingDetails({ booking: b, onClose, onCancel }: {
+  booking: MyCafeReservation
+  onClose: () => void
+  onCancel?: () => void
+}) {
+  const { t, language } = usePreferences()
+  const s = bookingStatus(b.status)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return createPortal(
+    <div className="kc-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="kc-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-details-title">
+        <span className="kc-icon" aria-hidden="true">
+          <CalendarCheck size={24} />
+        </span>
+        <h2 id="bk-details-title">{t(`حجز #${b.id}`, `Booking #${b.id}`)}</h2>
+        <dl className="ui-dl" style={{ marginTop: 'var(--space-4)', textAlign: 'start' }}>
+          <dt>{t('المقهى', 'Café')}</dt>
+          <dd>{b.cafe_name}</dd>
+          {b.cafe_address && (
+            <>
+              <dt>{t('العنوان', 'Address')}</dt>
+              <dd>{b.cafe_address}</dd>
+            </>
+          )}
+          <dt>{t('اللعبة', 'Game')}</dt>
+          <dd>{b.game_name}</dd>
+          <dt>{t('التاريخ', 'Date')}</dt>
+          <dd dir="ltr">{b.date}</dd>
+          <dt>{t('الوقت', 'Time')}</dt>
+          <dd dir="ltr">{b.end_time ? `${b.start_time} - ${b.end_time}` : b.start_time}</dd>
+          <dt>{t('عدد اللاعبين', 'Players')}</dt>
+          <dd>{b.players_count}</dd>
+          <dt>{t('باسم', 'Name')}</dt>
+          <dd>{b.customer_name}</dd>
+          <dt>{t('الحالة', 'Status')}</dt>
+          <dd><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></dd>
+        </dl>
+        <div className="kc-actions" style={onCancel ? undefined : { gridTemplateColumns: '1fr' }}>
+          {onCancel && (
+            <button type="button" className="kc-btn kc-btn--confirm kc-btn--danger" onClick={onCancel}>
+              {t('إلغاء الحجز', 'Cancel booking')}
+            </button>
+          )}
+          <button type="button" className="kc-btn kc-btn--cancel" onClick={onClose} autoFocus>
+            {t('سكّر', 'Close')}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+const PAGE_SIZE = 10
+
+/* ── Custom Select للحجوزات ── */
+function BookingSelect({
+  value, onChange, options,
+}: {
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string }[]
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const selected = options.find((o) => o.value === value) ?? options[0]
+
+  useEffect(() => {
+    function onDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [])
+
+  return (
+    <div className="bk-select" ref={ref}>
+      <button
+        type="button"
+        className={`bk-select-btn${open ? ' open' : ''}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {selected.label}
+        <CaretDown size={12} weight="bold" className={`bk-select-caret${open ? ' flipped' : ''}`} />
+      </button>
+      {open && (
+        <ul className="bk-select-list">
+          {options.map((o) => (
+            <li
+              key={o.value}
+              className={`bk-select-item${o.value === value ? ' active' : ''}`}
+              onMouseDown={() => { onChange(o.value); setOpen(false) }}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export function AccountBookings() {
+  const { t, language } = usePreferences()
+  const confirm = useConfirm()
+  const { notify } = useToast()
+  const { data, error, loading, reload } = useAsync((signal) => cafeReservationsApi.mine(signal), [])
+  const bookings = data ?? []
+  const [details, setDetails] = useState<MyCafeReservation | null>(null)
+  const [cancellingId, setCancellingId] = useState<number | null>(null)
+  const [cafeFilter, setCafeFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
+
+  // فلاتر
+  const cafes = [...new Set(bookings.map((b) => b.cafe_name))]
+  const filtered = bookings.filter((b) => {
+    if (cafeFilter && b.cafe_name !== cafeFilter) return false
+    if (statusFilter && b.status !== statusFilter) return false
+    return true
+  })
+  const total = filtered.length
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  /* إلغاء حجز (PATCH /cafe-reservations/:id/cancel) بعد خطوة تأكيد */
+  async function handleCancel(b: MyCafeReservation) {
+    setDetails(null)
+    const ok = await confirm({
+      title: t('إلغاء الحجز؟', 'Cancel booking?'),
+      message: t(
+        `رح يتلغى حجز «${b.game_name}» بـ ${b.cafe_name} يوم ${b.date} الساعة ${b.start_time}. فيك تلغي لحد ساعتين قبل الموعد.`,
+        `Your booking for “${b.game_name}” at ${b.cafe_name} on ${b.date} at ${b.start_time} will be cancelled. You can cancel up to 2 hours before it starts.`,
+      ),
+      confirmLabel: t('إلغاء الحجز', 'Cancel booking'),
+      cancelLabel: t('خليه', 'Keep it'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    setCancellingId(b.id)
+    try {
+      await cafeReservationsApi.cancel(b.id)
+      notify(t('تم إلغاء الحجز.', 'Booking cancelled.'))
+      reload()
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setCancellingId(null)
+    }
+  }
+
+  return (
+    <section className="ui-card" aria-labelledby="acc-bookings">
+      {/* Header + فلاتر */}
+      <div className="acc-head">
+        <h2 id="acc-bookings">
+          <CalendarCheck size={17} weight="duotone" /> {t('حجوزاتي', 'My bookings')}
+        </h2>
+        <div className="acc-booking-filters">
+          <BookingSelect
+            value={cafeFilter}
+            onChange={(v) => { setCafeFilter(v); setPage(1) }}
+            options={[
+              { value: '', label: `☕ ${t('كل المقاهي', 'All cafés')}` },
+              ...cafes.map((c) => ({ value: c, label: c })),
+            ]}
+          />
+          <BookingSelect
+            value={statusFilter}
+            onChange={(v) => { setStatusFilter(v); setPage(1) }}
+            options={[
+              { value: '', label: `${t('كل الحالات', 'All statuses')} ▾` },
+              ...Object.entries(STATUS_LABEL).map(([k, v]) => ({
+                value: k,
+                label: language === 'ar' ? v.ar : v.en,
+              })),
+            ]}
+          />
+        </div>
+      </div>
+
+      {/* الجدول */}
+      {loading && !data ? (
+        <TableSkeleton rows={3} cols={5} />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : bookings.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck size={28} />}
+          title={t('ما في حجوزات', 'No bookings yet')}
+          text={t('لما تحجز لعبة بمقهى، رح تظهر هون.', "When you book a game at a café, it'll appear here.")}
+          action={<Link className="ui-btn" to="/cafes">{t('شوف المقاهي', 'Browse cafés')}</Link>}
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck size={28} />}
+          title={t('ما في حجوزات بهالفلاتر', 'No bookings match these filters')}
+        />
+      ) : (
+        <>
+          <div className="acc-booking-table-wrap">
+            <table className="acc-booking-table">
+              <thead>
+                <tr>
+                  <th>{t('رقم الحجز', 'Booking #')}</th>
+                  <th>{t('المقهى', 'Café')}</th>
+                  <th>{t('الحالة', 'Status')}</th>
+                  <th>{t('اللعبة / اللاعبين', 'Game / Players')}</th>
+                  <th>{t('التاريخ والوقت', 'Date & Time')}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {slice.map((b) => {
+                  const s = bookingStatus(b.status)
+                  return (
+                    <tr key={b.id}>
+                      <td className="acc-booking-id">#{b.id}</td>
+                      <td data-label={t('المقهى', 'Café')}>{b.cafe_name}</td>
+                      <td data-label={t('الحالة', 'Status')}><span className={`ui-badge ui-badge--${s.tone}`}>{language === 'ar' ? s.ar : s.en}</span></td>
+                      <td data-label={t('اللعبة / اللاعبين', 'Game / Players')}>
+                        <span>
+                          <span className="acc-booking-game">{b.game_name}</span>
+                          <small> ({b.players_count} {t('لاعبين', 'players')})</small>
+                        </span>
+                      </td>
+                      <td data-label={t('التاريخ والوقت', 'Date & Time')} style={{ textAlign: 'end' }}><span dir="ltr">{b.date} • {b.start_time}</span></td>
+                      <td className="acc-booking-actions">
+                        <button
+                          type="button"
+                          className="acc-booking-detail-btn"
+                          onClick={() => setDetails(b)}
+                        >
+                          {t('التفاصيل', 'Details')}
+                        </button>
+                        {canCancelBooking(b) && (
+                          <button
+                            type="button"
+                            className="ui-btn ui-btn--danger ui-btn--sm"
+                            onClick={() => void handleCancel(b)}
+                            disabled={cancellingId === b.id}
+                          >
+                            {cancellingId === b.id ? t('جارٍ الإلغاء…', 'Cancelling…') : t('إلغاء الحجز', 'Cancel booking')}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {pages > 1 && (
+            <div className="acc-booking-pag">
+              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+                → {t('السابق', 'Prev')}
+              </button>
+              <span>{t(`صفحة ${page} من ${pages}`, `Page ${page} of ${pages}`)}</span>
+              <button className="ui-btn ui-btn--ghost ui-btn--sm" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>
+                {t('التالي', 'Next')} ←
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {details && (
+        <BookingDetails
+          booking={details}
+          onClose={() => setDetails(null)}
+          onCancel={canCancelBooking(details) ? () => void handleCancel(details) : undefined}
+        />
+      )}
+    </section>
+  )
+}
+

@@ -1,0 +1,700 @@
+
+.subs-step-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+  font-weight: var(--fw-black);
+  line-height: 1.3;
+}
+
+.subs-step-desc {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+.subs-step-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.subs-step-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+
+.subs-step-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+/* ── الأزرار المشتركة ── */
+.subs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 46px;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--gold);
+  color: #000;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-black);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform var(--dur-fast), opacity var(--dur-fast);
+}
+
+.subs-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.subs-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.subs-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 46px;
+  padding: 0 var(--space-5);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.subs-btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ── بطاقة التأكيد ── */
+.subs-confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+[data-theme='light'] .subs-confirm-card {
+  background: var(--surface-sunken);
+}
+
+/* شبكة المعلومات: صفوف full-width */
+.subs-confirm-grid {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--divider);
+}
+
+.subs-confirm-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+}
+
+.subs-confirm-cell:last-child {
+  border-bottom: none;
+}
+
+/* صف الألعاب: label فوق ثم chips */
+.subs-confirm-cell--full {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.subs-confirm-label {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.subs-confirm-val {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  text-align: start;
+}
+
+.subs-confirm-val--bold {
+  font-weight: var(--fw-black);
+  color: var(--heading);
+}
+
+/* رقائق الألعاب */
+.subs-confirm-games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.subs-confirm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  border: 1px solid transparent;
+}
+
+.subs-confirm-chip--a {
+  background: rgb(var(--gold-rgb) / 0.15);
+  border-color: rgb(var(--gold-rgb) / 0.4);
+  color: var(--accent-text);
+}
+
+[data-theme='dark'] .subs-confirm-chip--a {
+  color: var(--gold);
+}
+
+.subs-confirm-chip--b {
+  background: rgb(var(--pink-rgb) / 0.12);
+  border-color: rgb(var(--pink-rgb) / 0.35);
+  color: var(--text);
+}
+
+.subs-confirm-chip--c {
+  background: rgb(var(--purple-rgb) / 0.15);
+  border-color: rgb(var(--purple-rgb) / 0.4);
+  color: var(--text);
+}
+
+.subs-confirm-chip-tier {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+}
+
+/* صف السعر */
+.subs-confirm-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5);
+}
+
+.subs-confirm-price-label {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.subs-confirm-price-val {
+  color: var(--gold);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* الشروط */
+.subs-confirm-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-relaxed);
+  cursor: pointer;
+}
+
+.subs-confirm-terms-check {
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* بطاقة أعرض للخطوة 3 */
+.subs-step-card--wide {
+  max-width: 720px;
+}
+
+/* ── شاشة النجاح ── */
+.subs-done {
+  align-items: center;
+  text-align: center;
+  padding: var(--space-10) var(--space-7);
+}
+
+.subs-done-icon { font-size: 3rem; line-height: 1; }
+
+.subs-done-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  font-weight: var(--fw-black);
+}
+
+.subs-done-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-relaxed);
+  max-width: 380px;
+}
+
+.subs-done-crown {
+  color: var(--gold);
+  opacity: 0.6;
+  margin-top: var(--space-4);
+}
+
+/* ══════════════════════════════════════════
+   Responsive
+══════════════════════════════════════════ */
+@media (max-width: 1000px) {
+  .subs-plans {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .subs-plan.highlight {
+    margin-top: 0;
+  }
+
+  .subs-games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .subs-tier-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .subs-wizard-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .subs-wizard-steps {
+    flex-direction: row;
+  }
+
+  .subs-games-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .subs-step-card {
+    padding: var(--space-5);
+  }
+
+  .subs-step-actions {
+    flex-direction: column;
+  }
+
+  .subs-btn-primary,
+  .subs-btn-ghost {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ══════════════════════════════════════════
+   Light mode overrides
+   مبدأ التصميم: لون واحد للـ accent = الذهبي. لا بنفسجي، لا أخضر.
+   الأسطح: أبيض / بنفسجي فاتح جداً. الحدود: لافندر خفيف.
+══════════════════════════════════════════ */
+
+/* ── التابات ── */
+[data-theme='light'] .subs-tabs {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .subs-tab {
+  color: var(--muted);
+}
+
+[data-theme='light'] .subs-tab:hover:not(.active) {
+  color: var(--heading);
+  background: var(--surface-sunken);
+}
+
+[data-theme='light'] .subs-tab.active {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: 0 2px 6px rgb(var(--gold-rgb) / 0.4);
+}
+
+/* ── بطاقات الباقات ── */
+[data-theme='light'] .subs-plan {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .subs-plan:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme='light'] .subs-plan.highlight {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgb(var(--gold-rgb) / 0.25), var(--shadow-md);
+}
+
+[data-theme='light'] .subs-plan-badge {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+[data-theme='light'] .subs-plan-tag {
+  color: var(--accent-text);
+}
+
+[data-theme='light'] .subs-plan-tiers {
+  background: var(--surface-sunken);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .subs-tier-item {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .subs-plan-btn {
+  border-color: var(--border-strong);
+  color: var(--heading);
+  background: transparent;
+}
+
+[data-theme='light'] .subs-plan-btn:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  background: rgb(var(--gold-rgb) / 0.07);
+}
+
+[data-theme='light'] .subs-plan.highlight .subs-plan-btn {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+
+[data-theme='light'] .subs-plan.highlight .subs-plan-btn:hover {
+  background: var(--gold-hover);
+  border-color: var(--gold-hover);
+}
+
+/* ── الويزارد ── */
+[data-theme='light'] .subs-wizard-header {
+  border-color: var(--border);
+}
+
+/* stepper: خطوة غير نشطة ← رمادي لافندر
+   خطوة نشطة ← ذهبي
+   خطوة مكتملة ← حدود ذهبية خفيفة، نص heading (لا أخضر لا تيل) */
+[data-theme='light'] .subs-wizard-step {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+[data-theme='light'] .subs-wizard-step.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+  font-weight: var(--fw-black);
+}
+
+[data-theme='light'] .subs-wizard-step.done,
+[data-theme='light'] .subs-wizard-step.plan-step {
+  background: rgb(var(--gold-rgb) / 0.1);
+  border-color: rgb(var(--gold-rgb) / 0.55);
+  color: var(--accent-text);
+}
+
+[data-theme='light'] .subs-wizard-step.plan-step:hover {
+  background: rgb(var(--gold-rgb) / 0.15);
+}
+
+[data-theme='light'] .subs-wizard-step-sep {
+  color: var(--border-strong);
+}
+
+/* ── خطوة ١: اختيار الألعاب ── */
+[data-theme='light'] .subs-step-card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .subs-tier-bar-item {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* badge "متاحة": بدل الأخضر ← ذهبي فاتح */
+[data-theme='light'] .sg-available {
+  background: rgb(var(--gold-rgb) / 0.18);
+  color: var(--accent-text);
+}
+
+/* بطاقة اللعبة */
+[data-theme='light'] .sg-card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 2px 6px rgb(39 30 84 / 0.06);
+}
+
+[data-theme='light'] .sg-card:hover:not(.disabled) {
+  border-color: rgb(var(--gold-rgb) / 0.6);
+  box-shadow: 0 6px 20px rgb(39 30 84 / 0.1);
+  transform: translateY(-2px);
+}
+
+[data-theme='light'] .sg-card.selected {
+  border-color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.06);
+  box-shadow: 0 0 0 2px var(--gold), 0 6px 20px rgb(var(--gold-rgb) / 0.2);
+}
+
+[data-theme='light'] .sg-img-wrap {
+  background: var(--surface-sunken);
+}
+
+[data-theme='light'] .sg-fav {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .sg-rating {
+  background: rgb(23 20 46 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+[data-theme='light'] .sg-prices {
+  background: var(--surface-sunken);
+  border-top: 1px solid var(--border);
+}
+
+[data-theme='light'] .sg-select-btn {
+  border-color: rgb(var(--gold-rgb) / 0.5);
+  color: var(--accent-text);
+  background: rgb(var(--gold-rgb) / 0.06);
+}
+
+[data-theme='light'] .sg-select-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  background: rgb(var(--gold-rgb) / 0.12);
+  transform: translateY(-1px);
+}
+
+[data-theme='light'] .sg-select-btn.selected {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+  box-shadow: 0 2px 8px rgb(var(--gold-rgb) / 0.4);
+}
+
+[data-theme='light'] .sg-select-btn:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  background: transparent;
+}
+
+/* footer خطوة الألعاب */
+[data-theme='light'] .subs-step1-footer {
+  background: rgb(255 255 255 / 0.9);
+  border-color: var(--border);
+  box-shadow: 0 -2px 16px rgb(39 30 84 / 0.07), var(--shadow-sm);
+  backdrop-filter: blur(10px);
+}
+
+/* ── خطوة ٣: التأكيد ── */
+[data-theme='light'] .subs-confirm-card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='light'] .subs-confirm-cell {
+  border-bottom-color: var(--divider);
+}
+
+[data-theme='light'] .subs-confirm-price-row {
+  border-top: 1px solid var(--border);
+  background: rgb(var(--gold-rgb) / 0.04);
+}
+
+[data-theme='light'] .subs-confirm-price-val {
+  color: var(--accent-text);
+}
+
+[data-theme='light'] .subs-confirm-chip--a {
+  background: rgb(var(--gold-rgb) / 0.12);
+  border-color: rgb(var(--gold-rgb) / 0.4);
+  color: var(--accent-text);
+}
+
+[data-theme='light'] .subs-confirm-chip--b {
+  background: rgb(var(--pink-rgb) / 0.1);
+  border-color: rgb(var(--pink-rgb) / 0.35);
+  color: #6B2D47;
+}
+
+[data-theme='light'] .subs-confirm-chip--c {
+  background: rgb(var(--purple-rgb) / 0.08);
+  border-color: rgb(var(--purple-rgb) / 0.3);
+  color: var(--purple);
+}
+
+/* ── الأزرار (نفس أسلوب الموقع: ذهبي + عمق) ── */
+[data-theme='light'] .subs-btn-primary {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: 0 4px 0 var(--gold-dark);
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+}
+
+[data-theme='light'] .subs-btn-primary:hover:not(:disabled) {
+  background: var(--gold-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--gold-dark), 0 8px 20px rgb(var(--gold-rgb) / 0.3);
+}
+
+[data-theme='light'] .subs-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold-dark);
+}
+
+[data-theme='light'] .subs-btn-ghost {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--surface);
+}
+
+[data-theme='light'] .subs-btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--accent-text);
+  background: rgb(var(--gold-rgb) / 0.06);
+}
+
+/* ══════════════════════════════════════════
+   B2B Section — صفحة المقاهي: باقتين (Pro وMax) + نموذج الطلب
+   حسب تصميم «اشتراكات المقاهي» (3 كانون الأول)
+══════════════════════════════════════════ */
+.b2b-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.b2b-plans {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ── صف الباقة: النص بجهة، وصندوق السعر بالجهة التانية ── */
+.b2b-plan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.b2b-plan-row:hover {
+  border-color: rgb(var(--gold-rgb) / 0.45);
+}
+
+.b2b-plan-row.is-selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgb(var(--gold-rgb) / 0.12), var(--shadow-md);
+}
+
+/* عمود الوصف */
+.b2b-plan-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.b2b-plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.b2b-plan-tag {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.b2b-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: none;
+  border-radius: var(--r-pill, 999px);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+button.b2b-chip {
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+
+button.b2b-chip:hover {
+  background: color-mix(in srgb, var(--text) 24%, transparent);
+}

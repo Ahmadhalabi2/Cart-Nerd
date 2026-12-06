@@ -44,9 +44,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 )
 
 // إخفاء شاشة الإقلاع بعد أول رسم للتطبيق، مع حد أدنى للعرض لتبان الهوية بشكل مريح
-// للمعاينة: افتح أي صفحة بـ ?splash=14 وبيضل اللودر ظاهر 14 ثانية (حتى 15) لتشوف دورته كاملة؛ بدونها 13.5 ثانية (دورة الحركة كاملة)
+// للمعاينة: افتح أي صفحة بـ ?splash=14 وبيضل اللودر ظاهر 14 ثانية (حتى 15) لتشوف دورته كاملة؛ بدونها 6 ثواني
 const splashParam = Number(new URLSearchParams(window.location.search).get('splash'))
-const MIN_SPLASH_MS = splashParam > 0 ? Math.min(splashParam, 15) * 1000 : 13500
+const MIN_SPLASH_MS = splashParam > 0 ? Math.min(splashParam, 15) * 1000 : 6000
 const hideSplash = () => {
   const splash = document.getElementById('boot-splash')
   if (!splash) return

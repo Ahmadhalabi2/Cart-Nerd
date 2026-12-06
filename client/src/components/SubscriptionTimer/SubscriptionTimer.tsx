@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { usePreferences } from '../../context/PreferencesContext'
 import { formatDate } from '../../lib/format'
-import { splitRemaining, type subscriptionPeriod } from '../../lib/subscriptionPeriod'
+import { timerState, type subscriptionPeriod } from '../../lib/subscriptionPeriod'
 import './SubscriptionTimer.css'
 
 type Period = NonNullable<ReturnType<typeof subscriptionPeriod>>
@@ -19,8 +19,8 @@ export function SubscriptionTimer({ period }: { period: Period }) {
     return () => window.clearInterval(id)
   }, [period.ended])
 
-  const r = splitRemaining(period.endMs, now)
-  const ended = period.ended || r.done
+  const r = timerState(period, now)
+  const ended = period.ended || (r.started && r.done)
   const progress = Math.min(1, Math.max(0, (now - period.startMs) / (period.endMs - period.startMs)))
   const units: [string, string, number][] = [
     [t('يوم', 'Days'), 'd', r.days],
@@ -34,6 +34,8 @@ export function SubscriptionTimer({ period }: { period: Period }) {
       <p className="sub-timer-title">
         {ended
           ? t('انتهت مدة الاشتراك', 'Subscription period ended')
+          : !r.started
+          ? t(`مدة الاشتراك (بتبدأ بتاريخ ${formatDate(period.start)})`, `Subscription length (starts ${formatDate(period.start)})`)
           : t('الوقت المتبقي على انتهاء الاشتراك', 'Time left until the subscription ends')}
       </p>
       {/* قارئ الشاشة بياخد نص ثابت (بيتغيّر مرة باليوم) مو الثواني */}

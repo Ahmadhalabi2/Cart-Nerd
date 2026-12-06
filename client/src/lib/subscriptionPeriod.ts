@@ -40,3 +40,8 @@ export function splitRemaining(endMs: number, nowMs: number) {
     done: total === 0,
   }
 }
+
+/** قبل بداية الاشتراك (أول توصيل بالمستقبل) بنعرض مدته كاملة (28/29/30/31 يوم) بدل ما نعدّ من اليوم */
+export function timerState(p: { startMs: number; endMs: number }, nowMs: number) {
+  return { started: nowMs >= p.startMs, ...splitRemaining(p.endMs, Math.max(nowMs, p.startMs)) }
+}

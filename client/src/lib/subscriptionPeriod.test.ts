@@ -44,3 +44,19 @@ describe('طول الشهر حسب التقويم', () => {
     expect(total('2028-02-11T10:00:00')).toBe(29)
   })
 })
+
+import { timerState } from './subscriptionPeriod'
+describe('timerState', () => {
+  it('قبل البداية بيعرض المدة كاملة (31 يوم بين 11 كانون الأول و11 كانون الثاني)', () => {
+    const p = subscriptionPeriod({ ...base, first_delivery_at: '2026-12-11T10:00:00' }, new Date(2026, 11, 6))!
+    const r = timerState(p, new Date(2026, 11, 6, 17, 50).getTime())
+    expect(r).toMatchObject({ started: false, days: 31, hours: 0, minutes: 0, seconds: 0 })
+  })
+  it('بعد البداية بيعدّ تنازلياً', () => {
+    const p = subscriptionPeriod({ ...base, first_delivery_at: '2026-12-11T10:00:00' }, new Date(2026, 11, 12))!
+    const r = timerState(p, new Date(2026, 11, 12, 12, 0).getTime())
+    expect(r.started).toBe(true)
+    expect(r.days).toBe(29)
+    expect(r.hours).toBe(12)
+  })
+})

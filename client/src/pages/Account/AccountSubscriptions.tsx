@@ -13,8 +13,6 @@ import { formatDate, formatPrice, ORDER_STATUS_LABEL } from '../../lib/format'
 import { weekFromGames, type WeekPick } from '../../lib/subscriptionDraft'
 import { EditWeekModal } from './EditWeekModal'
 import { useAsync } from '../../lib/useAsync'
-import { subscriptionPeriod } from '../../lib/subscriptionPeriod'
-import { SubscriptionTimer } from '../../components/SubscriptionTimer/SubscriptionTimer'
 
 
 /* ═══════════════ طلباتي ═══════════════ */
@@ -99,7 +97,6 @@ export function AccountSubscriptions() {
             const cancellable = ['PENDING', 'APPROVED', 'ACTIVE'].includes(s.status)
             const hasGames = ['ACTIVE', 'COMPLETED'].includes(s.status)
             const gamesOpen = openGames.includes(s.id)
-            const period = subscriptionPeriod(s)
             return (
               <li key={s.id} className="acc-box acc-sub">
                 <div className="acc-address">
@@ -122,7 +119,6 @@ export function AccountSubscriptions() {
                         )}
                       </p>
                     )}
-                    {period && <SubscriptionTimer period={period} />}
                     {s.selection_deadline_at && s.status === 'APPROVED' && (
                       <p className="ui-note">
                         {t(

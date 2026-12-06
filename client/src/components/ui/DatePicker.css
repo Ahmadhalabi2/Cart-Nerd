@@ -93,9 +93,11 @@
   user-select: none;
 }
 
-.dp-nav:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+@media (hover: hover) {
+  .dp-nav:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
 }
 
 .dp-month-label {
@@ -143,9 +145,11 @@
   user-select: none;
 }
 
-.dp-day:hover:not(.disabled):not(.selected) {
-  background: var(--surface-sunken);
-  color: var(--gold);
+@media (hover: hover) {
+  .dp-day:hover:not(.disabled):not(.selected) {
+    background: var(--surface-sunken);
+    color: var(--gold);
+  }
 }
 
 .dp-day.today:not(.selected) {
@@ -178,4 +182,13 @@
 .dp-day.disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+
+/* اللوحة بتنعرض بـ portal على body و position: fixed (موضعها من useAnchoredPanel) */
+.dp-panel--fixed {
+  position: fixed;
+  inset-inline-start: auto;
+  top: auto;
+  overflow-y: auto;
+  box-sizing: border-box;
 }

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useAnchoredPanel } from './useAnchoredPanel'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import './DatePicker.css'
 
@@ -32,6 +34,9 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
   const [open, setOpen] = useState(false)
   const [dropUp, setDropUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelStyle = useAnchoredPanel(open, triggerRef, { width: 280, maxHeight: 340 })
 
   const selected = parseYMD(value)
   const minDate = parseYMD(min ?? '') ?? new Date()
@@ -47,11 +52,13 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
 
   // إغلاق عند الكبس برا
   useEffect(() => {
-    function onDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    function onDown(e: Event) {
+      const t = e.target as Node
+      if (ref.current?.contains(t) || panelRef.current?.contains(t)) return
+      setOpen(false)
     }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
   }, [])
 
   function toggle() {
@@ -115,6 +122,7 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
     <div className="dp-wrap" ref={ref}>
       <button
         id={id}
+        ref={triggerRef}
         type="button"
         className={`dp-trigger${open ? ' open' : ''}`}
         onClick={() => toggle()}
@@ -130,8 +138,8 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
         </svg>
       </button>
 
-      {open && (
-        <div className={`dp-panel${dropUp ? ' dp-panel--up' : ''}`} role="dialog" aria-label="التقويم">
+      {open && panelStyle && createPortal(
+        <div ref={panelRef} className="dp-panel dp-panel--fixed" style={panelStyle} role="dialog" aria-label="التقويم">
           {/* header */}
           <div className="dp-header">
             <button type="button" className="dp-nav" onClick={nextMonth} aria-label="الشهر التالي">
@@ -170,7 +178,8 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
               )
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

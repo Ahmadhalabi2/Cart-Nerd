@@ -311,3 +311,16 @@
     transition: none;
   }
 }
+
+/* القائمة بتنعرض بـ portal على body و position: fixed (موضعها من useAnchoredPanel) */
+.custom-select-menu--fixed {
+  position: fixed;
+  inset-inline: auto;
+  top: auto;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transform-origin: top center;
+  -webkit-overflow-scrolling: touch;
+}

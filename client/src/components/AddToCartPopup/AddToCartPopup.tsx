@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { CaretDown, CaretUp, ShieldCheck, ShoppingCartSimple, X } from '@phosphor-icons/react'
 
 import { formatPrice, toNumber } from '../../lib/format'
+import CustomSelect from '../CustomSelect/CustomSelect'
 import { useShopActions } from '../../lib/useShopActions'
 import { usePreferences } from '../../context/PreferencesContext'
 import { maxQtyOf, type CartGame } from '../../context/CartContext'
@@ -174,27 +175,29 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
               />
 
               <div className="acp-field">
-                <label className="acp-field-label" htmlFor="acp-pickup">{t('تاريخ الاستلام بالتوصيل', 'Pickup date')}</label>
-                <select id="acp-pickup" className="acp-select" value={pickup} aria-invalid={pickupError || undefined} onChange={(e) => { setPickup(e.target.value); setPickupError(false) }}>
-                  <option value="" disabled hidden>{t('اختر التاريخ', 'Select date')}</option>
-                  {pickupDates.map(({ value, label }) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
+                <label className="acp-field-label">{t('تاريخ الاستلام بالتوصيل', 'Pickup date')}</label>
+                <CustomSelect
+                  value={pickup}
+                  onChange={(v) => { setPickup(v); setPickupError(false) }}
+                  options={pickupDates.map(({ value, label }) => ({ value, label }))}
+                  placeholder={t('اختر التاريخ', 'Select date')}
+                  ariaLabel={t('تاريخ الاستلام بالتوصيل', 'Pickup date')}
+                  className={pickupError ? 'acp-cs-error' : ''}
+                />
                 {pickupError && <span className="acp-field-error" role="alert">{t('اختر تاريخ الاستلام.', 'Choose a pickup date.')}</span>}
               </div>
 
               <div className="acp-field">
-                <label className="acp-field-label" htmlFor="acp-days">
+                <label className="acp-field-label">
                   {t(`مدة الإيجار (أقصاها ${MAX_RENT_DAYS} يوماً)`, `Duration (max ${MAX_RENT_DAYS} days)`)}
                 </label>
-                <select id="acp-days" className="acp-select" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-                  {DAY_OPTIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {dayLabel(d)} ({formatPrice(unitRent * quantity * d)})
-                    </option>
-                  ))}
-                </select>
+                <CustomSelect
+                  value={String(days)}
+                  onChange={(v) => setDays(Number(v))}
+                  options={DAY_OPTIONS.map((d) => ({ value: String(d), label: `${dayLabel(d)} (${formatPrice(unitRent * quantity * d)})` }))}
+                  placeholder={t('اختر المدة', 'Select period')}
+                  ariaLabel={t('مدة الإيجار', 'Rental duration')}
+                />
               </div>
 
               <p className="acp-hint">

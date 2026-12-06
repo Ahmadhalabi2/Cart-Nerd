@@ -5,7 +5,7 @@
 .acp-backdrop {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-toast) - 1);
+  z-index: 1100; /* فوق زر المساعد (999) وتحت القوائم (2000) والتنبيهات */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -521,3 +521,4 @@
 .acp-field-error { margin-top: 4px; color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .acp-select[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
 .acp-input[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
+.acp-cs-error .custom-select-trigger { border-color: var(--danger-solid, #c0392b); }

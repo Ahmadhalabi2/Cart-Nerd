@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useAnchoredPanel } from '../ui/useAnchoredPanel'
 import { CaretDown, Check } from '@phosphor-icons/react'
 import './CustomSelect.css'
 
@@ -53,6 +55,7 @@ export default function CustomSelect({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  const menuStyle = useAnchoredPanel(open, triggerRef, { maxHeight: 300, matchWidth: true, minWidth: 200 })
 
   const selectedIndex = options.findIndex((o) => o.value === value)
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined
@@ -60,11 +63,14 @@ export default function CustomSelect({
   // إغلاق عند الضغط برّا
   useEffect(() => {
     if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    // pointerdown (مو mousedown): Safari على الآيفون ما بيطلق mousedown بنفس الوقت مع اللمس
+    const onDown = (e: Event) => {
+      const t = e.target as Node
+      if (rootRef.current?.contains(t) || menuRef.current?.contains(t)) return
+      setOpen(false)
     }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
   }, [open])
 
   // الخيار النشط دايماً ظاهر بالقائمة
@@ -176,7 +182,8 @@ export default function CustomSelect({
         <CaretDown size={15} weight="bold" className="select-chevron" aria-hidden="true" />
       </button>
 
-      <div ref={menuRef} id={listId} className="custom-select-menu" role="listbox" aria-label={ariaLabel ?? placeholder}>
+      {open && menuStyle && createPortal(
+      <div ref={menuRef} id={listId} className="custom-select-menu custom-select-menu--fixed" style={menuStyle} role="listbox" aria-label={ariaLabel ?? placeholder}>
         {options.map((o, i) => {
           const isSelected = o.value === value
           return (
@@ -189,7 +196,7 @@ export default function CustomSelect({
               className={['custom-select-option', isSelected && 'selected', i === active && 'is-active', o.disabled && 'is-disabled']
                 .filter(Boolean)
                 .join(' ')}
-              onMouseEnter={() => !o.disabled && setActive(i)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && !o.disabled && setActive(i)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(i)}
             >
@@ -203,7 +210,9 @@ export default function CustomSelect({
             </div>
           )
         })}
-      </div>
+      </div>,
+      document.body,
+      )}
     </div>
   )
 }

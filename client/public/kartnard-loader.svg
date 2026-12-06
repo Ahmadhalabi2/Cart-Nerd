@@ -16,190 +16,222 @@
  35.000%{transform:scaleX(1);opacity:.5}}
 @keyframes kn-pip0{
  0%{transform:translate(39.975px,34.750px) scale(1.131)}
- 1.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(38.700px,36.200px) scale(1.000)}
- 11.000%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(39.975px,34.750px) scale(1.131)}
- 21.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(38.700px,36.200px) scale(1.000)}
- 31.000%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(39.975px,34.750px) scale(1.131)}
- 41.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(38.700px,36.200px) scale(1.000)}
- 51.000%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(39.975px,34.750px) scale(1.131)}
- 61.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(38.700px,36.200px) scale(1.000)}
- 71.000%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(39.975px,34.750px) scale(1.131)}
- 81.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 91.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 0.909%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 10.000%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(38.700px,36.200px) scale(1.000)}
+ 19.091%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 28.182%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(38.700px,36.200px) scale(1.000)}
+ 37.273%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 46.364%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(38.700px,36.200px) scale(1.000)}
+ 55.455%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 64.545%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(38.700px,36.200px) scale(1.000)}
+ 73.636%{transform:translate(38.700px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(39.975px,34.750px) scale(1.131)}
+ 82.727%{transform:translate(39.975px,34.750px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(39.975px,34.750px) scale(1.131)}
  100%{transform:translate(39.975px,34.750px) scale(1.131)}}
 @keyframes kn-pip1{
  0%{transform:translate(45.795px,32.890px) scale(1.131)}
- 1.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(47.100px,27.800px) scale(1.000)}
- 11.000%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(45.795px,32.890px) scale(1.131)}
- 21.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(47.100px,27.800px) scale(1.000)}
- 31.000%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(45.795px,32.890px) scale(1.131)}
- 41.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(47.100px,27.800px) scale(1.000)}
- 51.000%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(45.795px,32.890px) scale(1.131)}
- 61.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(47.100px,27.800px) scale(1.000)}
- 71.000%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(45.795px,32.890px) scale(1.131)}
- 81.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 91.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 0.909%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 10.000%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(47.100px,27.800px) scale(1.000)}
+ 19.091%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 28.182%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(47.100px,27.800px) scale(1.000)}
+ 37.273%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 46.364%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(47.100px,27.800px) scale(1.000)}
+ 55.455%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 64.545%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(47.100px,27.800px) scale(1.000)}
+ 73.636%{transform:translate(47.100px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(45.795px,32.890px) scale(1.131)}
+ 82.727%{transform:translate(45.795px,32.890px) scale(1.131);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(45.795px,32.890px) scale(1.131)}
  100%{transform:translate(45.795px,32.890px) scale(1.131)}}
 @keyframes kn-pip2{
  0%{transform:translate(42.900px,32.000px) scale(0.000)}
- 1.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(42.900px,32.000px) scale(1.000)}
- 11.000%{transform:translate(42.900px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 21.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 31.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 41.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(42.900px,32.000px) scale(1.000)}
- 51.000%{transform:translate(42.900px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 61.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(38.700px,32.000px) scale(1.000)}
- 71.000%{transform:translate(38.700px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 81.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(1.314)}
- 91.000%{transform:translate(42.900px,32.000px) scale(1.314);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 0.909%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 10.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(42.900px,32.000px) scale(1.000)}
+ 19.091%{transform:translate(42.900px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 28.182%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 37.273%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 46.364%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(42.900px,32.000px) scale(1.000)}
+ 55.455%{transform:translate(42.900px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 64.545%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(38.700px,32.000px) scale(1.000)}
+ 73.636%{transform:translate(38.700px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 82.727%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(1.314)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(1.314);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(42.900px,32.000px) scale(0.000)}
  100%{transform:translate(42.900px,32.000px) scale(0.000)}}
 @keyframes kn-pip3{
  0%{transform:translate(42.900px,32.000px) scale(0.000)}
- 1.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 11.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 21.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(38.700px,27.800px) scale(1.000)}
- 31.000%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 41.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(38.700px,27.800px) scale(1.000)}
- 51.000%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 61.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(38.700px,27.800px) scale(1.000)}
- 71.000%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 81.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 91.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 0.909%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 10.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 19.091%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 28.182%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(38.700px,27.800px) scale(1.000)}
+ 37.273%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 46.364%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(38.700px,27.800px) scale(1.000)}
+ 55.455%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 64.545%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(38.700px,27.800px) scale(1.000)}
+ 73.636%{transform:translate(38.700px,27.800px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 82.727%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(42.900px,32.000px) scale(0.000)}
  100%{transform:translate(42.900px,32.000px) scale(0.000)}}
 @keyframes kn-pip4{
  0%{transform:translate(42.900px,32.000px) scale(0.000)}
- 1.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 11.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 21.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(47.100px,36.200px) scale(1.000)}
- 31.000%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 41.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(47.100px,36.200px) scale(1.000)}
- 51.000%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 61.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(47.100px,36.200px) scale(1.000)}
- 71.000%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 81.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 91.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 0.909%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 10.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 19.091%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 28.182%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(47.100px,36.200px) scale(1.000)}
+ 37.273%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 46.364%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(47.100px,36.200px) scale(1.000)}
+ 55.455%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 64.545%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(47.100px,36.200px) scale(1.000)}
+ 73.636%{transform:translate(47.100px,36.200px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 82.727%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(42.900px,32.000px) scale(0.000)}
  100%{transform:translate(42.900px,32.000px) scale(0.000)}}
 @keyframes kn-pip5{
  0%{transform:translate(42.900px,32.000px) scale(0.000)}
- 1.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 3.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 11.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 13.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 21.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 23.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 31.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 33.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 41.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 43.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 51.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 53.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 61.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 63.500%{transform:translate(47.100px,32.000px) scale(1.000)}
- 71.000%{transform:translate(47.100px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 73.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 81.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 83.500%{transform:translate(42.900px,32.000px) scale(0.000)}
- 91.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 93.500%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 0.909%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 3.182%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 10.000%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 12.273%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 19.091%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 21.364%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 28.182%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 30.455%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 37.273%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 39.545%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 46.364%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 48.636%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 55.455%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 57.727%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 64.545%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 66.818%{transform:translate(47.100px,32.000px) scale(1.000)}
+ 73.636%{transform:translate(47.100px,32.000px) scale(1.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 75.909%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 82.727%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 85.000%{transform:translate(42.900px,32.000px) scale(0.000)}
+ 91.818%{transform:translate(42.900px,32.000px) scale(0.000);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 94.091%{transform:translate(42.900px,32.000px) scale(0.000)}
  100%{transform:translate(42.900px,32.000px) scale(0.000)}}
 @keyframes kn-s-star{
- 0%{transform:scaleX(0)}
- 8.889%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 11.667%{transform:scaleX(1)}
- 23.889%{transform:scaleX(1);animation-timing-function:ease-in}
- 25.556%{transform:scaleX(0)}
- 42.222%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 45.000%{transform:scaleX(1)}
- 57.222%{transform:scaleX(1);animation-timing-function:ease-in}
- 58.889%{transform:scaleX(0)}
- 75.556%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 78.333%{transform:scaleX(1)}
- 90.556%{transform:scaleX(1);animation-timing-function:ease-in}
- 92.222%{transform:scaleX(0)}
- 100%{transform:scaleX(0)}}
-@keyframes kn-s-spade{
  0%{transform:scaleX(1)}
- 7.222%{transform:scaleX(1);animation-timing-function:ease-in}
- 8.889%{transform:scaleX(0)}
- 92.222%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 95.000%{transform:scaleX(1)}
+ 3.939%{transform:scaleX(1);animation-timing-function:ease-in}
+ 4.848%{transform:scaleX(0)}
+ 13.939%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 15.455%{transform:scaleX(1)}
+ 22.121%{transform:scaleX(1);animation-timing-function:ease-in}
+ 23.030%{transform:scaleX(0)}
+ 32.121%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 33.636%{transform:scaleX(1)}
+ 40.303%{transform:scaleX(1);animation-timing-function:ease-in}
+ 41.212%{transform:scaleX(0)}
+ 50.303%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 51.818%{transform:scaleX(1)}
+ 58.485%{transform:scaleX(1);animation-timing-function:ease-in}
+ 59.394%{transform:scaleX(0)}
+ 68.485%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 70.000%{transform:scaleX(1)}
+ 76.667%{transform:scaleX(1);animation-timing-function:ease-in}
+ 77.576%{transform:scaleX(0)}
+ 95.758%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 97.273%{transform:scaleX(1)}
  100%{transform:scaleX(1)}}
+@keyframes kn-s-spade{
+ 0%{transform:scaleX(0)}
+ 41.212%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 42.727%{transform:scaleX(1)}
+ 49.394%{transform:scaleX(1);animation-timing-function:ease-in}
+ 50.303%{transform:scaleX(0)}
+ 86.667%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 88.182%{transform:scaleX(1)}
+ 94.848%{transform:scaleX(1);animation-timing-function:ease-in}
+ 95.758%{transform:scaleX(0)}
+ 100%{transform:scaleX(0)}}
 @keyframes kn-s-heart{
  0%{transform:scaleX(0)}
- 25.556%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 28.333%{transform:scaleX(1)}
- 40.556%{transform:scaleX(1);animation-timing-function:ease-in}
- 42.222%{transform:scaleX(0)}
+ 4.848%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 6.364%{transform:scaleX(1)}
+ 13.030%{transform:scaleX(1);animation-timing-function:ease-in}
+ 13.939%{transform:scaleX(0)}
+ 59.394%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 60.909%{transform:scaleX(1)}
+ 67.576%{transform:scaleX(1);animation-timing-function:ease-in}
+ 68.485%{transform:scaleX(0)}
  100%{transform:scaleX(0)}}
 @keyframes kn-s-club{
  0%{transform:scaleX(0)}
- 58.889%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 61.667%{transform:scaleX(1)}
- 73.889%{transform:scaleX(1);animation-timing-function:ease-in}
- 75.556%{transform:scaleX(0)}
+ 23.030%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 24.545%{transform:scaleX(1)}
+ 31.212%{transform:scaleX(1);animation-timing-function:ease-in}
+ 32.121%{transform:scaleX(0)}
+ 77.576%{transform:scaleX(0);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+ 79.091%{transform:scaleX(1)}
+ 85.758%{transform:scaleX(1);animation-timing-function:ease-in}
+ 86.667%{transform:scaleX(0)}
  100%{transform:scaleX(0)}}
 .kn-hop{transform-box:fill-box;transform-origin:50% 100%;animation:kn-hop 1.2s infinite}
 .kn-die{transform-box:view-box;transform-origin:42.9px 32.0px;animation:kn-roll 1.2s infinite}
 .kn-shadow{transform-box:fill-box;transform-origin:center;animation:kn-shadow 1.2s infinite}
 .kn-suit{transform-box:fill-box;transform-origin:center}
-.kn-p0{transform:translate(39.975px,34.750px) scale(1.131);animation:kn-pip0 12.0s infinite}
-.kn-p1{transform:translate(45.795px,32.890px) scale(1.131);animation:kn-pip1 12.0s infinite}
-.kn-p2{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip2 12.0s infinite}
-.kn-p3{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip3 12.0s infinite}
-.kn-p4{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip4 12.0s infinite}
-.kn-p5{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip5 12.0s infinite}
-.kn-s-star{animation:kn-s-star 7.2s -6.4s infinite}
-.kn-s-spade{transform:scaleX(0);animation:kn-s-spade 7.2s -6.4s infinite}
-.kn-s-heart{transform:scaleX(0);animation:kn-s-heart 7.2s -6.4s infinite}
-.kn-s-club{transform:scaleX(0);animation:kn-s-club 7.2s -6.4s infinite}
+.kn-p0{transform:translate(39.975px,34.750px) scale(1.131);animation:kn-pip0 13.2s infinite}
+.kn-p1{transform:translate(45.795px,32.890px) scale(1.131);animation:kn-pip1 13.2s infinite}
+.kn-p2{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip2 13.2s infinite}
+.kn-p3{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip3 13.2s infinite}
+.kn-p4{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip4 13.2s infinite}
+.kn-p5{transform:translate(42.900px,32.000px) scale(0.000);animation:kn-pip5 13.2s infinite}
+.kn-s-star{animation:kn-s-star 13.2s -12.4s infinite}
+.kn-s-spade{transform:scaleX(0);animation:kn-s-spade 13.2s -12.4s infinite}
+.kn-s-heart{transform:scaleX(0);animation:kn-s-heart 13.2s -12.4s infinite}
+.kn-s-club{transform:scaleX(0);animation:kn-s-club 13.2s -12.4s infinite}
 @media (prefers-reduced-motion:reduce){.kn-hop,.kn-die,.kn-shadow,[class*="kn-p"],.kn-suit{animation:none}.kn-logo{animation:kn-breathe 2.4s ease-in-out infinite}}@keyframes kn-breathe{0%,100%{opacity:1}50%{opacity:.55}}</style><g class="kn-logo"><ellipse class="kn-shadow" cx="66" cy="71.6" rx="30" ry="1.5" fill="#4E498E"/><g class="kn-hop"><g transform="translate(0.3 0.7)" fill="#fff" stroke="#fff" stroke-width="5.3" stroke-linejoin="round"><path d="M44.34 36.83C44.34 36.83 44.35 36.84 44.36 36.85H44.32C44.32 36.85 44.33 36.84 44.34 36.83H44.34Z"/><path d="M60.96 39.65C60.18 39.84 59.12 39.93 57.79 39.93V46.59C59.76 46.62 61.41 46.44 62.73 46.06C64.05 45.68 65.08 45.15 65.81 44.48C66.55 43.81 67.08 43.06 67.41 42.24C67.73 41.41 67.93 40.59 68.00 39.79C68.03 39.45 68.05 39.07 68.07 38.67C68.25 38.79 68.44 38.88 68.65 38.94C69.09 39.08 69.66 39.15 70.35 39.16V39.17H96.24C97.48 39.17 98.32 38.77 98.74 37.97C99.17 37.17 99.38 36.37 99.39 35.57V31.09C99.39 29.91 98.94 29.04 98.02 28.49C97.11 27.93 95.88 27.65 94.34 27.65H85.03V27.05C85.84 27.05 86.53 26.92 87.09 26.67C87.64 26.42 88.08 26.09 88.39 25.69C88.71 25.29 88.94 24.86 89.07 24.41C89.21 23.96 89.29 23.53 89.32 23.12C89.34 22.72 89.32 22.21 89.26 21.61C88.57 21.43 87.66 21.25 86.57 21.24C85.34 21.22 84.31 21.41 83.57 21.61C83.68 23.01 83.45 24.11 83.31 24.83C83.14 25.70 82.81 26.39 82.33 26.89C81.85 27.40 81.16 27.65 80.28 27.65C80.28 27.67 80.28 30.01 80.28 30.03C80.28 30.05 80.28 32.19 80.28 32.21H94.07C94.69 32.21 95.18 32.22 95.54 32.26C95.90 32.30 96.20 32.41 96.45 32.58C96.70 32.76 96.83 33.03 96.83 33.41H70.36V33.42H68.05L67.97 28.89C67.39 28.62 66.89 28.42 66.47 28.29C66.06 28.16 65.61 28.07 65.11 28.03C64.62 27.98 64.13 28.02 63.64 28.15C63.15 28.28 62.72 28.52 62.34 28.89C62.65 30.97 62.86 32.62 62.98 33.84C63.10 35.05 63.16 36.13 63.16 37.08C63.16 37.78 62.99 38.34 62.65 38.75C62.30 39.15 61.74 39.46 60.96 39.65L60.96 39.65Z"/><path d="M33.01 44.09C33.50 44.47 34.23 44.66 35.20 44.66H46.16C48.36 44.73 50.05 44.43 51.24 43.76C52.43 43.09 53.30 42.31 53.87 41.43C54.25 40.84 54.53 40.17 54.72 39.44C54.90 38.71 55.01 37.98 55.04 37.26C55.08 36.55 55.07 35.89 55.02 35.30C54.98 34.71 54.88 33.99 54.73 33.14C54.26 33.02 53.67 32.90 52.98 32.78C52.29 32.65 51.56 32.60 50.80 32.62C50.04 32.63 49.47 32.81 49.10 33.13C49.06 33.16 49.05 33.20 49.06 33.24L49.53 36.06C49.48 36.50 49.40 36.86 49.30 37.14C49.20 37.41 49.03 37.68 48.78 37.96C48.54 38.23 48.20 38.45 47.76 38.63C47.33 38.81 46.79 38.90 46.16 38.90H36.70V34.59C36.45 34.35 36.07 34.21 35.57 34.16C35.06 34.11 34.54 34.12 33.99 34.19C33.45 34.25 32.73 34.39 31.82 34.59V41.17C31.82 41.20 31.83 41.24 31.84 41.31C31.86 41.87 31.94 42.37 32.07 42.83C32.20 43.3 32.52 43.72 33.01 44.10V44.09Z"/><g class="kn-die"><circle class="kn-p0" r="1.75"/><circle class="kn-p1" r="1.75"/><circle class="kn-p2" r="1.75"/><circle class="kn-p3" r="1.75"/><circle class="kn-p4" r="1.75"/><circle class="kn-p5" r="1.75"/></g><path d="M41.68 54.15H41.67C41.60 53.22 41.50 52.48 41.36 51.91C41.22 51.33 40.99 50.76 40.68 50.19C40.37 49.62 39.93 49.14 39.38 48.76C38.82 48.38 38.14 48.19 37.32 48.19C35.61 48.19 34.34 48.81 33.51 50.04C33.02 50.78 32.65 51.54 32.38 52.35C32.32 52.54 32.12 53.18 31.99 54.06C31.86 55.04 31.88 55.89 31.94 56.54C33.21 56.48 34.48 56.43 35.76 56.38C35.97 55.77 36.12 55.31 36.21 55.02C36.26 54.87 36.44 54.29 36.80 53.99C36.90 53.90 37.01 53.84 37.13 53.84C37.24 53.84 37.35 53.89 37.45 53.99C37.67 54.18 37.77 54.53 37.77 55.04V59.97H31.73V64.18C31.73 64.61 31.88 64.98 32.19 65.28C32.50 65.59 32.87 65.74 33.30 65.74H39.41C40.31 65.74 40.95 65.17 41.31 64.02C41.93 62.06 41.87 60.00 41.87 60.00C41.81 58.69 41.74 56.79 41.68 54.15L41.68 54.15Z"/><path d="M80.18 47.16C79.68 47.17 79.18 47.18 78.67 47.18C77.40 47.19 76.14 47.18 74.90 47.16C75.18 48.82 75.25 50.07 75.21 50.46C75.18 50.78 75.11 51.06 75.11 51.06C75.08 51.19 75.04 51.36 74.98 51.54C74.88 51.81 74.70 52.08 74.45 52.36C74.21 52.63 73.87 52.86 73.43 53.03C72.99 53.21 72.46 53.30 71.82 53.30H56.50V53.32H54.18L54.10 48.78C53.51 48.51 53.01 48.31 52.60 48.18C52.18 48.06 51.73 47.97 51.23 47.92C50.73 47.87 50.24 47.91 49.75 48.04C49.26 48.17 48.82 48.42 48.44 48.78C48.75 50.87 48.97 52.52 49.08 53.73C49.20 54.95 49.26 56.03 49.26 56.98C49.26 57.68 49.09 58.23 48.75 58.64C48.40 59.05 47.84 59.35 47.06 59.54C46.27 59.73 45.21 59.83 43.87 59.83V66.49C45.85 66.51 47.51 66.34 48.83 65.96C50.16 65.57 51.19 65.05 51.94 64.38C52.68 63.71 53.21 62.96 53.53 62.13C53.86 61.31 54.06 60.49 54.13 59.68C54.16 59.35 54.18 58.97 54.20 58.57C54.38 58.68 54.57 58.77 54.78 58.84C55.23 58.97 55.80 59.04 56.50 59.06V59.06H71.82C74.02 59.13 75.72 58.83 76.92 58.16C78.11 57.49 79.00 56.71 79.57 55.83C79.95 55.24 80.23 54.58 80.42 53.84C80.60 53.11 80.71 52.38 80.75 51.67C80.77 51.28 80.81 50.59 80.73 49.70C80.66 49.05 80.52 48.17 80.18 47.16H80.18Z"/><path d="M95.86 52.88C95.86 51.75 95.72 50.70 95.44 49.75C95.16 48.79 94.55 47.97 93.62 47.27C92.68 46.58 91.32 46.23 89.54 46.23C87.39 46.23 85.83 46.94 84.86 48.36C83.89 49.78 83.31 51.48 83.11 53.46C83.01 54.50 83.14 55.44 83.50 56.29C83.87 57.13 84.46 57.80 85.29 58.30C86.12 58.79 87.15 59.04 88.39 59.04C88.95 59.04 89.43 58.97 89.82 58.82C90.22 58.68 90.53 58.50 90.76 58.29C90.98 58.08 91.15 57.87 91.26 57.66C91.37 57.44 91.45 57.17 91.52 56.82V58.17C91.52 58.75 91.37 59.16 91.07 59.39C90.77 59.63 90.29 59.77 89.62 59.81C88.96 59.86 87.79 59.88 86.12 59.86C85.01 59.84 84.12 59.83 83.46 59.83V66.49C88.31 66.49 91.60 65.51 93.32 63.55C95.04 61.59 95.91 59.23 95.91 56.45V54.57C95.91 54.07 95.89 53.51 95.87 52.88L95.86 52.88ZM91.52 55.68V56.33H89.95C89.69 56.33 89.46 56.25 89.24 56.10C89.03 55.94 88.88 55.75 88.80 55.51C88.63 54.95 88.56 54.38 88.58 53.80C88.61 53.22 88.76 52.74 89.05 52.35C89.34 51.97 89.77 51.77 90.33 51.77C90.71 51.77 90.99 51.94 91.17 52.29C91.34 52.63 91.45 53.06 91.48 53.57C91.52 54.09 91.53 54.79 91.52 55.67L91.52 55.68Z"/><g transform="translate(77.75 43.255)"><g class="kn-suit kn-s-star"><path transform="translate(-77.75 -43.255)" d="M77.75 40.09C77.95 41.31 78.98 42.41 80.58 43.25C78.98 44.08 77.95 45.18 77.75 46.40C77.54 45.18 76.50 44.08 74.90 43.25C76.50 42.41 77.54 41.31 77.75 40.09Z"/></g><g class="kn-suit kn-s-spade"><path d="M0-3.2C.55-2.55 3.15-1 3.15.55C3.15 1.7 2.35 2.3 1.55 2.3C.95 2.3.45 2 .22 1.6C.32 2.35.75 2.9 1.35 3.2H-1.35C-.75 2.9-.32 2.35-.22 1.6C-.45 2-.95 2.3-1.55 2.3C-2.35 2.3-3.15 1.7-3.15.55C-3.15-1-.55-2.55 0-3.2Z"/></g><g class="kn-suit kn-s-heart"><path d="M0 2.95C-.45 2.5-3.2.7-3.2-.95C-3.2-2.2-2.3-2.95-1.45-2.95C-.8-2.95-.22-2.55 0-1.9C.22-2.55.8-2.95 1.45-2.95C2.3-2.95 3.2-2.2 3.2-.95C3.2.7.45 2.5 0 2.95Z"/></g><g class="kn-suit kn-s-club"><circle cx="0" cy="-1.55" r="1.5"/><circle cx="-1.6" cy=".55" r="1.5"/><circle cx="1.6" cy=".55" r="1.5"/><path d="M-.38.3C-.38 1.8-.85 2.7-1.45 3.2H1.45C.85 2.7.38 1.8.38.3Z"/></g></g></g><g><path d="M44.34 36.83C44.34 36.83 44.35 36.84 44.36 36.85H44.32C44.32 36.85 44.33 36.84 44.34 36.83H44.34Z" fill="#4E498E"/><path d="M60.96 39.65C60.18 39.84 59.12 39.93 57.79 39.93V46.59C59.76 46.62 61.41 46.44 62.73 46.06C64.05 45.68 65.08 45.15 65.81 44.48C66.55 43.81 67.08 43.06 67.41 42.24C67.73 41.41 67.93 40.59 68.00 39.79C68.03 39.45 68.05 39.07 68.07 38.67C68.25 38.79 68.44 38.88 68.65 38.94C69.09 39.08 69.66 39.15 70.35 39.16V39.17H96.24C97.48 39.17 98.32 38.77 98.74 37.97C99.17 37.17 99.38 36.37 99.39 35.57V31.09C99.39 29.91 98.94 29.04 98.02 28.49C97.11 27.93 95.88 27.65 94.34 27.65H85.03V27.05C85.84 27.05 86.53 26.92 87.09 26.67C87.64 26.42 88.08 26.09 88.39 25.69C88.71 25.29 88.94 24.86 89.07 24.41C89.21 23.96 89.29 23.53 89.32 23.12C89.34 22.72 89.32 22.21 89.26 21.61C88.57 21.43 87.66 21.25 86.57 21.24C85.34 21.22 84.31 21.41 83.57 21.61C83.68 23.01 83.45 24.11 83.31 24.83C83.14 25.70 82.81 26.39 82.33 26.89C81.85 27.40 81.16 27.65 80.28 27.65C80.28 27.67 80.28 30.01 80.28 30.03C80.28 30.05 80.28 32.19 80.28 32.21H94.07C94.69 32.21 95.18 32.22 95.54 32.26C95.90 32.30 96.20 32.41 96.45 32.58C96.70 32.76 96.83 33.03 96.83 33.41H70.36V33.42H68.05L67.97 28.89C67.39 28.62 66.89 28.42 66.47 28.29C66.06 28.16 65.61 28.07 65.11 28.03C64.62 27.98 64.13 28.02 63.64 28.15C63.15 28.28 62.72 28.52 62.34 28.89C62.65 30.97 62.86 32.62 62.98 33.84C63.10 35.05 63.16 36.13 63.16 37.08C63.16 37.78 62.99 38.34 62.65 38.75C62.30 39.15 61.74 39.46 60.96 39.65L60.96 39.65Z" fill="#4E498E"/><path d="M33.01 44.09C33.50 44.47 34.23 44.66 35.20 44.66H46.16C48.36 44.73 50.05 44.43 51.24 43.76C52.43 43.09 53.30 42.31 53.87 41.43C54.25 40.84 54.53 40.17 54.72 39.44C54.90 38.71 55.01 37.98 55.04 37.26C55.08 36.55 55.07 35.89 55.02 35.30C54.98 34.71 54.88 33.99 54.73 33.14C54.26 33.02 53.67 32.90 52.98 32.78C52.29 32.65 51.56 32.60 50.80 32.62C50.04 32.63 49.47 32.81 49.10 33.13C49.06 33.16 49.05 33.20 49.06 33.24L49.53 36.06C49.48 36.50 49.40 36.86 49.30 37.14C49.20 37.41 49.03 37.68 48.78 37.96C48.54 38.23 48.20 38.45 47.76 38.63C47.33 38.81 46.79 38.90 46.16 38.90H36.70V34.59C36.45 34.35 36.07 34.21 35.57 34.16C35.06 34.11 34.54 34.12 33.99 34.19C33.45 34.25 32.73 34.39 31.82 34.59V41.17C31.82 41.20 31.83 41.24 31.84 41.31C31.86 41.87 31.94 42.37 32.07 42.83C32.20 43.3 32.52 43.72 33.01 44.10V44.09Z" fill="#4E498E"/><g class="kn-die"><circle class="kn-p0" r="1.75" fill="#F3BA5A"/><circle class="kn-p1" r="1.75" fill="#F3BA5A"/><circle class="kn-p2" r="1.75" fill="#F3BA5A"/><circle class="kn-p3" r="1.75" fill="#F3BA5A"/><circle class="kn-p4" r="1.75" fill="#F3BA5A"/><circle class="kn-p5" r="1.75" fill="#F3BA5A"/></g><path d="M41.68 54.15H41.67C41.60 53.22 41.50 52.48 41.36 51.91C41.22 51.33 40.99 50.76 40.68 50.19C40.37 49.62 39.93 49.14 39.38 48.76C38.82 48.38 38.14 48.19 37.32 48.19C35.61 48.19 34.34 48.81 33.51 50.04C33.02 50.78 32.65 51.54 32.38 52.35C32.32 52.54 32.12 53.18 31.99 54.06C31.86 55.04 31.88 55.89 31.94 56.54C33.21 56.48 34.48 56.43 35.76 56.38C35.97 55.77 36.12 55.31 36.21 55.02C36.26 54.87 36.44 54.29 36.80 53.99C36.90 53.90 37.01 53.84 37.13 53.84C37.24 53.84 37.35 53.89 37.45 53.99C37.67 54.18 37.77 54.53 37.77 55.04V59.97H31.73V64.18C31.73 64.61 31.88 64.98 32.19 65.28C32.50 65.59 32.87 65.74 33.30 65.74H39.41C40.31 65.74 40.95 65.17 41.31 64.02C41.93 62.06 41.87 60.00 41.87 60.00C41.81 58.69 41.74 56.79 41.68 54.15L41.68 54.15Z" fill="#4E498E"/><path d="M80.18 47.16C79.68 47.17 79.18 47.18 78.67 47.18C77.40 47.19 76.14 47.18 74.90 47.16C75.18 48.82 75.25 50.07 75.21 50.46C75.18 50.78 75.11 51.06 75.11 51.06C75.08 51.19 75.04 51.36 74.98 51.54C74.88 51.81 74.70 52.08 74.45 52.36C74.21 52.63 73.87 52.86 73.43 53.03C72.99 53.21 72.46 53.30 71.82 53.30H56.50V53.32H54.18L54.10 48.78C53.51 48.51 53.01 48.31 52.60 48.18C52.18 48.06 51.73 47.97 51.23 47.92C50.73 47.87 50.24 47.91 49.75 48.04C49.26 48.17 48.82 48.42 48.44 48.78C48.75 50.87 48.97 52.52 49.08 53.73C49.20 54.95 49.26 56.03 49.26 56.98C49.26 57.68 49.09 58.23 48.75 58.64C48.40 59.05 47.84 59.35 47.06 59.54C46.27 59.73 45.21 59.83 43.87 59.83V66.49C45.85 66.51 47.51 66.34 48.83 65.96C50.16 65.57 51.19 65.05 51.94 64.38C52.68 63.71 53.21 62.96 53.53 62.13C53.86 61.31 54.06 60.49 54.13 59.68C54.16 59.35 54.18 58.97 54.20 58.57C54.38 58.68 54.57 58.77 54.78 58.84C55.23 58.97 55.80 59.04 56.50 59.06V59.06H71.82C74.02 59.13 75.72 58.83 76.92 58.16C78.11 57.49 79.00 56.71 79.57 55.83C79.95 55.24 80.23 54.58 80.42 53.84C80.60 53.11 80.71 52.38 80.75 51.67C80.77 51.28 80.81 50.59 80.73 49.70C80.66 49.05 80.52 48.17 80.18 47.16H80.18Z" fill="#4E498E"/><path d="M95.86 52.88C95.86 51.75 95.72 50.70 95.44 49.75C95.16 48.79 94.55 47.97 93.62 47.27C92.68 46.58 91.32 46.23 89.54 46.23C87.39 46.23 85.83 46.94 84.86 48.36C83.89 49.78 83.31 51.48 83.11 53.46C83.01 54.50 83.14 55.44 83.50 56.29C83.87 57.13 84.46 57.80 85.29 58.30C86.12 58.79 87.15 59.04 88.39 59.04C88.95 59.04 89.43 58.97 89.82 58.82C90.22 58.68 90.53 58.50 90.76 58.29C90.98 58.08 91.15 57.87 91.26 57.66C91.37 57.44 91.45 57.17 91.52 56.82V58.17C91.52 58.75 91.37 59.16 91.07 59.39C90.77 59.63 90.29 59.77 89.62 59.81C88.96 59.86 87.79 59.88 86.12 59.86C85.01 59.84 84.12 59.83 83.46 59.83V66.49C88.31 66.49 91.60 65.51 93.32 63.55C95.04 61.59 95.91 59.23 95.91 56.45V54.57C95.91 54.07 95.89 53.51 95.87 52.88L95.86 52.88ZM91.52 55.68V56.33H89.95C89.69 56.33 89.46 56.25 89.24 56.10C89.03 55.94 88.88 55.75 88.80 55.51C88.63 54.95 88.56 54.38 88.58 53.80C88.61 53.22 88.76 52.74 89.05 52.35C89.34 51.97 89.77 51.77 90.33 51.77C90.71 51.77 90.99 51.94 91.17 52.29C91.34 52.63 91.45 53.06 91.48 53.57C91.52 54.09 91.53 54.79 91.52 55.67L91.52 55.68Z" fill="#F3BA5A"/><g transform="translate(77.75 43.255)" fill="#F3BA5A"><g class="kn-suit kn-s-star"><path transform="translate(-77.75 -43.255)" d="M77.75 40.09C77.95 41.31 78.98 42.41 80.58 43.25C78.98 44.08 77.95 45.18 77.75 46.40C77.54 45.18 76.50 44.08 74.90 43.25C76.50 42.41 77.54 41.31 77.75 40.09Z"/></g><g class="kn-suit kn-s-spade"><path d="M0-3.2C.55-2.55 3.15-1 3.15.55C3.15 1.7 2.35 2.3 1.55 2.3C.95 2.3.45 2 .22 1.6C.32 2.35.75 2.9 1.35 3.2H-1.35C-.75 2.9-.32 2.35-.22 1.6C-.45 2-.95 2.3-1.55 2.3C-2.35 2.3-3.15 1.7-3.15.55C-3.15-1-.55-2.55 0-3.2Z"/></g><g class="kn-suit kn-s-heart"><path d="M0 2.95C-.45 2.5-3.2.7-3.2-.95C-3.2-2.2-2.3-2.95-1.45-2.95C-.8-2.95-.22-2.55 0-1.9C.22-2.55.8-2.95 1.45-2.95C2.3-2.95 3.2-2.2 3.2-.95C3.2.7.45 2.5 0 2.95Z"/></g><g class="kn-suit kn-s-club"><circle cx="0" cy="-1.55" r="1.5"/><circle cx="-1.6" cy=".55" r="1.5"/><circle cx="1.6" cy=".55" r="1.5"/><path d="M-.38.3C-.38 1.8-.85 2.7-1.45 3.2H1.45C.85 2.7.38 1.8.38.3Z"/></g></g></g></g></g></svg>

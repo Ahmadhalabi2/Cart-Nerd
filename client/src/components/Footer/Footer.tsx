@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, YoutubeLogo } from '@phosphor-icons/react'
 import logoImg from '../../assets/images/logo.svg'
 // نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
-import logoLightImg from '../../assets/images/كرت ونرد معدلcopy.svg'
+import logoLightImg from '../../assets/images/logo-light.svg'
 import { useAuth } from '../../context/AuthContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useHomeLink } from '../../lib/useHomeLink'

@@ -15,7 +15,7 @@ import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import { categoryVisual } from '../../lib/categoryIcons'
 
 // ── الصور الرئيسية ──
-import heroImg from '../../assets/images/مجموعة.svg'
+import heroImg from '../../assets/images/group.svg'
 
 // ── قطع اللعب العائمة (ديكور) ──
 import FloatingPieces, { type Piece } from '../../components/FloatingPieces/FloatingPieces'

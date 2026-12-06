@@ -3,7 +3,7 @@ import { List, Moon, SignIn, Storefront, Sun, Tote, Translate, User, UserPlus, X
 import { useCallback, useState } from 'react'
 
 import logoImg from '../../assets/images/logo.svg'
-import logoLightImg from '../../assets/images/كرت ونرد معدلcopy.svg'
+import logoLightImg from '../../assets/images/logo-light.svg'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'

@@ -1191,3 +1191,8 @@
   border-radius: inherit;
   background: var(--gold, currentColor);
 }
+
+.acc-sub-countdown {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -263,3 +263,17 @@
     justify-content: flex-end;
   }
 }
+
+/* نصوص طويلة (عنوان/وصف) ما تكسر التصميم على الشاشات الصغيرة */
+.detail-item span,
+.application-description,
+.rejection-reason span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* زر «عرض المزيد» */
+.admin-cafe-applications > .filter-btn:last-child {
+  display: block;
+  margin: var(--space-6) auto 0;
+}

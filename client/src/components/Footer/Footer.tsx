@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, YoutubeLogo } from '@phosphor-icons/react'
+import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react'
 import logoImg from '../../assets/images/logo.svg'
 // نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
 import logoLightImg from '../../assets/images/logo-light.svg'
@@ -11,7 +11,7 @@ import './Footer.css'
 const SOCIALS = [
   { href: 'https://www.instagram.com/kartwnard/', label: 'Instagram', Icon: InstagramLogo },
   { href: 'https://www.facebook.com/kartwnard/', label: 'Facebook', Icon: FacebookLogo },
-  { href: 'https://www.youtube.com/@kartwnard', label: 'YouTube', Icon: YoutubeLogo },
+  { href: 'https://wa.me/963940000094', label: 'WhatsApp', Icon: WhatsappLogo },
 ]
 
 export default function Footer() {
@@ -59,10 +59,10 @@ export default function Footer() {
           </div>
 
           <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
-            {SOCIALS.map(({ label, Icon }) => (
-              <Link key={label} to="/not-found-social" aria-label={label}>
+            {SOCIALS.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
                 <Icon size={18} />
-              </Link>
+              </a>
             ))}
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function Footer() {
             <span>
               <MapPin size={15} aria-hidden="true" /> {t('دمشق-العفيف', 'Damascus - Afif')}
             </span>
-            <a href="tel:+963933456789" dir="ltr">
+            <a href="tel:+963940000094" dir="ltr">
               <Phone size={15} aria-hidden="true" /> 0940000094
             </a>
             <a href="mailto:salam@kartwnard.sy" dir="ltr">

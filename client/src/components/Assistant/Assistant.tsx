@@ -526,6 +526,7 @@ export default function Assistant({ open, onClose }: Props) {
   const empty = items.length === 0
 
   return (
+    // Escape بيسكّر المحادثة من أي عنصر جواها (تنقّل كيبورد مكمّل، مو بديل عن زر الإغلاق)
     <div
       className={`kc${open ? ' kc--open' : ''}`}
       role="dialog"

@@ -80,7 +80,7 @@ export default function Checkout() {
     const p = user as unknown as Record<string, unknown>
     if (!form.getValues('fullName')) form.setValue('fullName', str(p.full_name) || str(p.name))
     if (!form.getValues('phone')) form.setValue('phone', str(p.phone))
-  }, [user])
+  }, [user, form])
 
   /* ── تعبئة المدينة والعنوان من أول عنوان محفوظ (بدون قائمة اختيار) ── */
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function Checkout() {
       })
       .catch(() => undefined)
     return () => ctrl.abort()
-  }, [user, isAdmin])
+  }, [user, isAdmin, form])
 
   /* ── كوبونات الإيجار (GET /coupons/me): بس المتاحة هلق واللي بتنطبق على الإيجار.
      الكوبون بينبعت مع طلب الإيجار بس (coupon_code)، والشراء بدون كوبون ── */

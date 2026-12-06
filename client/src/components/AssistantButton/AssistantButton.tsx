@@ -51,6 +51,8 @@ export default function AssistantButton() {
       sessionStorage.removeItem(REOPEN_KEY)
       show()
     }
+    // المطلوب: تشتغل عند تغيّر المستخدم بس (show بتتعرّف من جديد بكل رسم)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
 
   // تلميح بعد 6 ثواني مرة بكل جلسة (مو بلوحة الأدمن)، وبيختفي لحاله بعد 12 ثانية

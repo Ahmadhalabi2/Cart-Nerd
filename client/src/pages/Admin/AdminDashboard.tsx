@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { formatDay } from '../../lib/format'
 import { usePreferences } from '../../context/PreferencesContext'
 import { errorMessage } from '../../lib/api'
 import { adminCafeApplicationsApi, adminStatisticsApi, type StatsPeriod } from '../../lib/endpoints'
@@ -51,7 +52,7 @@ interface StatsPayload {
 type StatsResponse = StatsPayload & { data?: StatsPayload }
 
 export default function AdminDashboard() {
-  const { t, language } = usePreferences()
+  const { t } = usePreferences()
   usePageMeta(
     t('لوحة المعلومات', 'Dashboard'),
     t('إحصائيات ومعلومات المتجر', 'Store statistics and information')
@@ -222,9 +223,7 @@ export default function AdminDashboard() {
 
   const activeAlerts = alerts.filter(a => a.show)
 
-  const today = new Date().toLocaleDateString(language === 'ar' ? 'ar-SY' : 'en-GB', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-  })
+  const today = formatDay(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   const quickLinks = [
     { to: '/admin/games', Icon: GameController, label: t('إدارة الألعاب', 'Manage games') },

@@ -87,6 +87,11 @@ export function formatDate(iso: string | null | undefined, withTime = false): st
   })
 }
 
+/** تاريخ للعرض بصيغة موحّدة (أرقام لاتينية + أسماء الأشهر حسب اللغة)، مع خيارات اختيارية (يوم الأسبوع…) */
+export function formatDay(d: Date, options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }): string {
+  return d.toLocaleDateString(`${locale()}-u-nu-latn`, options)
+}
+
 export const playersLabel = (min: number, max: number) =>
   min === max
     ? tr(`${min} لاعبين`, `${min} ${min === 1 ? 'player' : 'players'}`)

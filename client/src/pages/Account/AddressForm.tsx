@@ -1,4 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import Field from '../../components/ui/Field'
+import { tr } from '../../lib/i18n'
 import { FloppyDisk } from '@phosphor-icons/react'
 import { FormError } from '../../components/ui/ui'
 import type { Address, AddressInput } from '../../lib/types'
@@ -14,26 +19,33 @@ interface Props {
   onCancel?: () => void
 }
 
+const addressSchema = () =>
+  z.object({
+    city: z.string().trim().min(1, tr('اكتب المدينة.', 'Enter the city.')).max(100),
+    address: z.string().trim().min(1, tr('اكتب العنوان التفصيلي.', 'Enter the street address.')).max(1000),
+    notes: z.string().max(1000),
+  })
+type AddressValues = z.infer<ReturnType<typeof addressSchema>>
+
 export default function AddressForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
   const { t } = usePreferences()
-  const [address, setAddress] = useState(initial?.address ?? '')
-  const [city, setCity] = useState(initial?.city ?? t('دمشق', 'Damascus'))
-  const [notes, setNotes] = useState(initial?.notes ?? '')
+  const form = useForm<AddressValues>({
+    resolver: (values, ctx, opts) => zodResolver(addressSchema())(values, ctx, opts),
+    defaultValues: { city: initial?.city ?? t('دمشق', 'Damascus'), address: initial?.address ?? '', notes: initial?.notes ?? '' },
+    shouldFocusError: true,
+  })
+  const errors = form.formState.errors
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+  async function submit(values: AddressValues) {
     setError(null)
-    if (!address.trim() || !city.trim())
-      return setError(t('العنوان والمدينة مطلوبين.', 'Address and city are required.'))
-
     setSaving(true)
     try {
       await onSubmit({
-        address: address.trim(),
-        city: city.trim(),
-        notes: notes.trim() || null,
+        address: values.address.trim(),
+        city: values.city.trim(),
+        notes: values.notes.trim() || null,
         location: initial?.location ?? DEFAULT_LOCATION,
       })
     } catch (err) {
@@ -44,36 +56,19 @@ export default function AddressForm({ initial, submitLabel, onSubmit, onCancel }
   }
 
   return (
-    <form className="ui-form" onSubmit={handleSubmit} noValidate>
+    <form className="ui-form" onSubmit={form.handleSubmit(submit)} noValidate>
       <div className="ui-form-row">
-        <label className="ui-field">
-          <span>{t('المدينة', 'City')}</span>
-          <input
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            maxLength={100}
-          />
-        </label>
-        <label className="ui-field">
-          <span>{t('العنوان التفصيلي', 'Street address')}</span>
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            maxLength={1000}
-            placeholder={t('المزة، بناء 12، طابق 3', 'Mazzeh, Building 12, Floor 3')}
-          />
-        </label>
+        <Field className="ui-field" errorClassName="ui-field-error" label={t('المدينة', 'City')} error={errors.city?.message}>
+          {(c) => <input {...c} {...form.register('city')} maxLength={100} />}
+        </Field>
+        <Field className="ui-field" errorClassName="ui-field-error" label={t('العنوان التفصيلي', 'Street address')} error={errors.address?.message}>
+          {(c) => <input {...c} {...form.register('address')} maxLength={1000} placeholder={t('المزة، بناء 12، طابق 3', 'Mazzeh, Building 12, Floor 3')} />}
+        </Field>
       </div>
 
-      <label className="ui-field">
-        <span>{t('ملاحظات للتوصيل (اختياري)', 'Delivery notes (optional)')}</span>
-        <input
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          maxLength={1000}
-          placeholder={t('اتصل قبل الوصول', 'Call before arriving')}
-        />
-      </label>
+      <Field className="ui-field" label={t('ملاحظات للتوصيل (اختياري)', 'Delivery notes (optional)')}>
+        {(c) => <input {...c} {...form.register('notes')} maxLength={1000} placeholder={t('اتصل قبل الوصول', 'Call before arriving')} />}
+      </Field>
 
       <FormError message={error} />
 

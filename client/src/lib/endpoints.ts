@@ -1,4 +1,8 @@
 import { shrinkImages } from './imageResize'
+import type { components } from './api-types'
+
+/** أنواع الـAPI المولّدة من Swagger (npm run gen:api-types) */
+type ApiSchemas = components['schemas']
 
 // ══════════════════════════════════════════════════════════════════════
 // Backend API - Frontend متصل بالـ Backend الحقيقي
@@ -52,7 +56,7 @@ export const gamesApi = {
   list: (signal?: AbortSignal) => cached('games', () => api.get('/games', { signal })),
   /** صفحة ألعاب (10) من السيرفر مع فلترة: q (بالاسم)، category_id، level_game. cursor من الصفحة السابقة. */
   page: (query: { q?: string; category_id?: number | string; level_game?: string; cursor?: string }, signal?: AbortSignal) =>
-    api.get<{ items: GameListItem[]; next_cursor: string | null; has_more: boolean }>(`/games${qs(query)}`, { signal }),
+    api.get<Omit<ApiSchemas['GamePageDto'], 'items'> & { items: GameListItem[] }>(`/games${qs(query)}`, { signal }),
   topRated: (signal?: AbortSignal) => cached('top-rated', () => api.get<TopRatedGame[]>('/games/top-rated', { signal })),
   get: (id: number | string, signal?: AbortSignal) => api.get<GameDetail>(`/games/${id}`, { signal }),
 

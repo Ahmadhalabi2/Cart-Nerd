@@ -2,7 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { CaretDown, CaretUp, ShieldCheck, ShoppingCartSimple, X } from '@phosphor-icons/react'
-import { formatPrice, toNumber } from '../../lib/format'
+import { formatDay, formatPrice, toNumber } from '../../lib/format'
+import { isoDate } from '../../pages/Checkout/checkoutMath'
 import CustomSelect from '../CustomSelect/CustomSelect'
 import { useShopActions } from '../../lib/useShopActions'
 import { useAuth } from '../../context/AuthContext'
@@ -140,10 +141,12 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
         const d = new Date()
         d.setDate(d.getDate() + i + 1)
         return {
-          value: d.toLocaleDateString('en-CA'),
-          label: d.toLocaleDateString(t('ar-SY', 'en-US'), { weekday: 'short', month: 'short', day: 'numeric' }),
+          value: isoDate(d),
+          label: formatDay(d, { weekday: 'short', month: 'short', day: 'numeric' }),
         }
       }),
+    // t: التسميات بتتبع اللغة الحالية، فلازم يعاد الحساب لما تتغيّر
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t],
   )
 

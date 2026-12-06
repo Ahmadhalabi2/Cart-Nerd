@@ -5,6 +5,7 @@ import { EmptyState, PageShell } from '../../components/ui/ui'
 import { type CartItem } from '../../context/CartContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { bookingsLabel, formatPrice, itemsLabel, toNumber } from '../../lib/format'
+import { isoDate } from '../Checkout/checkoutMath'
 import type { OrderType } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
 import { useToast } from '../../context/ToastContext'
@@ -29,7 +30,7 @@ const RENT_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 21, 28, 30].map((d) => ({
   en: `${d} ${d === 1 ? 'day' : 'days'}`,
 }))
 const MAX_ADVANCE = 7
-const isoLocal = (d: Date) => d.toLocaleDateString('en-CA')
+const isoLocal = isoDate
 const plusDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return isoLocal(d) }
 
 export default function Cart() {

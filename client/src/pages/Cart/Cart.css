@@ -654,3 +654,7 @@
 }
 
 .cart-field-error { display: block; margin-top: 4px; color: var(--danger-solid, #c0392b); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+
+.cart-address { display: grid; gap: 6px; margin-bottom: var(--space-4, 16px); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--cart-muted); }
+.cart-address input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-md, 10px); background: var(--surface); color: var(--heading); font: inherit; font-weight: var(--fw-semibold); }
+.cart-address input::placeholder { color: var(--subtle, var(--muted)); font-weight: var(--fw-semibold); }

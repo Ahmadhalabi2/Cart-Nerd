@@ -34,7 +34,7 @@ const plusDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + 
 export default function Cart() {
   const { t } = usePreferences()
   usePageMeta(t('السلة', 'Cart'), undefined, { noindex: true })
-  const { items, update, removeFromCart } = useShopActions()
+  const { items, update, removeFromCart, address, setAddress } = useShopActions()
   useCartStockCheck()
   const navigate = useNavigate()
   const { isAdmin } = useAuth()
@@ -206,6 +206,18 @@ export default function Cart() {
         {/* الملخص (يسار) */}
         <aside className="cart-summary-card">
           <h2 className="cart-summary-title">{t('ملخص السلة الموحد', 'Unified cart summary')}</h2>
+
+          <label className="cart-address">
+            <span>{t('عنوان التوصيل', 'Delivery address')}</span>
+            <input
+              type="text"
+              value={address}
+              maxLength={300}
+              autoComplete="street-address"
+              placeholder={t('مثال: دمشق - المزة، بناء 12', 'e.g. Damascus - Mazzeh, Building 12')}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </label>
 
           <dl className="cart-summary-section">
             <div>

@@ -59,7 +59,7 @@ export default function Checkout() {
   const { user, isAdmin } = useAuth()
   const { notify } = useToast()
   const undo = useUndoSend()
-  const { items, clearMode } = useShopActions()
+  const { items, clearMode, address: cartAddress } = useShopActions()
   useCartStockCheck()
   const placing = useRef(false)
 
@@ -80,7 +80,7 @@ export default function Checkout() {
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [city, setCity] = useState(CITIES[0])
-  const [detail, setDetail] = useState('')
+  const [detail, setDetail] = useState(cartAddress)
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -105,7 +105,7 @@ export default function Checkout() {
       .then((list) => {
         const first = list[0]
         if (first) {
-          setDetail((cur) => cur || formatAddress(first))
+          setDetail((cur) => cur.trim() || formatAddress(first))
           if (CITIES.includes(first.city)) setCity(first.city)
         }
       })
@@ -194,7 +194,7 @@ export default function Checkout() {
       ))
 
     const address = [
-      `${city} - ${detail.trim()}`,
+      detail.trim().includes(city) ? detail.trim() : `${city} - ${detail.trim()}`,
       notes.trim() && `${t('ملاحظات', 'Notes')}: ${notes.trim()}`,
       `${fullName.trim()} - ${phone.trim()}`,
     ]

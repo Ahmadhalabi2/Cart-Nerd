@@ -64,7 +64,7 @@ function QuantityField({ label, value, onChange, incLabel, decLabel, max, maxNot
 /* ═══ الـ Popup ═══ */
 export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const { t } = usePreferences()
-  const { addToCart } = useShopActions()
+  const { addToCart, address: savedAddress } = useShopActions()
   const isRental = mode === 'RENTAL'
   const titleId = useId()
 
@@ -77,6 +77,8 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const [days,     setDays]     = useState(3)
   const [pickup,   setPickup]   = useState('')
   const [pickupError, setPickupError] = useState(false)
+  const [address, setAddress] = useState(savedAddress)
+  const [addressError, setAddressError] = useState(false)
   // الموافقة على السياسة بتنحفظ على الجهاز: بيكبسها الزبون مرة وحدة (إيجار أو شراء) وبتضل مكبوسة بالاتنين (طلب محمد، 5 كانون الأول)
   const [agreed,   setAgreedState] = useState(() => {
     try { return ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].some((k) => localStorage.getItem(k) === '1') } catch { return false }
@@ -127,9 +129,11 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
     )
 
   function handleAdd() {
-    if (isRental && !pickup) { setPickupError(true); return }
-    // التاريخ والمدة بينتقلوا للسلة تلقائياً وبيقدر يعدّلهم هناك. العنوان بينكتب مرة وحدة بصفحة الدفع
-    addToCart(game, mode, { quantity, days, ...(isRental ? { deliveryDate: pickup } : {}) })
+    if (isRental && !pickup) setPickupError(true)
+    if (address.trim().length < 3) setAddressError(true)
+    if ((isRental && !pickup) || address.trim().length < 3) return
+    // التاريخ والمدة والعنوان بينتقلوا للسلة (والدفع) تلقائياً وبيقدر يعدّلهم هناك
+    addToCart(game, mode, { quantity, days, address, ...(isRental ? { deliveryDate: pickup } : {}) })
     onClose()
   }
 
@@ -211,6 +215,23 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
               />
             </div>
           )}
+
+          {/* ══ عنوان التوصيل ══ */}
+          <div className="acp-field">
+            <label className="acp-field-label" htmlFor="acp-addr">{t('عنوان التوصيل', 'Delivery address')}</label>
+            <input
+              id="acp-addr"
+              type="text"
+              className="acp-input"
+              value={address}
+              placeholder={t('مثال: دمشق - المزة، بناء 12', 'e.g. Damascus - Mazzeh, Building 12')}
+              aria-invalid={addressError || undefined}
+              maxLength={300}
+              autoComplete="street-address"
+              onChange={(e) => { setAddress(e.target.value); setAddressError(false) }}
+            />
+            {addressError && <span className="acp-field-error" role="alert">{t('اكتب عنوان التوصيل (3 أحرف على الأقل).', 'Enter the delivery address (at least 3 characters).')}</span>}
+          </div>
 
           {/* ══ ملخص الأسعار ══ */}
           <div className="acp-summary">

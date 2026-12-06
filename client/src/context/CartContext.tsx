@@ -39,8 +39,11 @@ export const maxQtyOf = (available?: number) =>
 interface CartValue {
   items: CartItem[]
   count: number
-  add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string }) => void
+  add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string; address?: string }) => void
   update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
+  /** عنوان التوصيل اللي كتبه الزبون بنافذة الإضافة (بينعبّى فيه الدفع وبيتعدّل بالسلة) */
+  address: string
+  setAddress: (v: string) => void
   remove: (key: string) => void
   clearMode: (mode: OrderType) => void
   /** بيجيب النسخ المتوفرة والصورة من جديد لكل لعبة بالسلة وبينقّص الكمية الزايدة؛ بيرجّع اللي تنقّص */
@@ -79,6 +82,14 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   const cartKey = storageKey('kart-cart', userId)
   const favKey  = storageKey('kart-favorites', userId)
 
+  const addrKey = storageKey('kart-address', userId)
+  const addrKeyRef = useRef(addrKey)
+  addrKeyRef.current = addrKey
+  const [address, setAddressState] = useState<string>(() => readJson<string>(addrKey, ''))
+  const setAddress = useCallback((v: string) => {
+    setAddressState(v)
+    try { localStorage.setItem(addrKeyRef.current, JSON.stringify(v)) } catch { /* تخزين ممنوع */ }
+  }, [])
   const [items,     setItems]     = useState<CartItem[]>(() => readJson<CartItem[]>(cartKey, []))
   const [favorites, setFavorites] = useState<number[]>(() => readJson<number[]>(favKey, []))
   /** true بعد ما تصير المفضلة متزامنة مع السيرفر */
@@ -94,6 +105,8 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   useEffect(() => {
     const prev = prevUser.current
     prevUser.current = userId
+    // العنوان: بينحمّل لحساب المستخدم، وإذا فاضي بياخد عنوان الزائر
+    setAddressState(readJson<string>(addrKey, '') || (userId !== null ? readJson<string>(storageKey('kart-address', null), '') : ''))
     const guestCart = storageKey('kart-cart', null)
     const guestFav = storageKey('kart-favorites', null)
     if (userId !== null && prev === null) {
@@ -151,7 +164,8 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
   useEffect(() => localStorage.setItem(cartKey, JSON.stringify(items)), [cartKey, items])
   useEffect(() => localStorage.setItem(favKey, JSON.stringify(favorites)), [favKey, favorites])
 
-  const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string }) => {
+  const add = useCallback((game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string; address?: string }) => {
+    if (opts?.address?.trim()) setAddress(opts.address.trim())
     const key = `${mode}-${game.id}`
     const days = clamp(opts?.days ?? 1, 1, MAX_RENTAL_DAYS)
     const maxQty = maxQtyOf(game.available_quantity)
@@ -266,6 +280,8 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
       items,
       count: items.reduce((sum, i) => sum + i.quantity, 0),
       add,
+      address,
+      setAddress,
       update,
       remove,
       clearMode,
@@ -274,7 +290,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
       isFavorite: (id) => favorites.includes(id),
       toggleFavorite,
     }),
-    [items, favorites, add, update, remove, clearMode, refreshStock, toggleFavorite],
+    [items, favorites, address, setAddress, add, update, remove, clearMode, refreshStock, toggleFavorite],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

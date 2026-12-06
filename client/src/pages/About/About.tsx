@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { Users, Heart, Target, Star, DiceFive } from '@phosphor-icons/react'
-import kareemImg from '../../assets/images/كريم (2).svg'
+import kareemImg from '../../assets/photos/كريم-واقف.svg'
 import reemImg from '../../assets/images/ريمم.svg'
 import team2Img from '../../assets/images/team-2.jpg'
 import team3Img from '../../assets/images/team-3.jpg'
@@ -100,7 +100,7 @@ export default function About() {
               </p>
               <span className="about-center-line" />
             </div>
-            <img src={kareemImg} alt={t('كريم', 'Kareem')} className="about-hero-character" />
+            <img src={kareemImg} alt={t('كريم', 'Kareem')} className="about-hero-character about-hero-character--kareem" />
             <img src={reemImg} alt={t('ريم', 'Reem')} className="about-hero-character" />
           </div>
         </div>

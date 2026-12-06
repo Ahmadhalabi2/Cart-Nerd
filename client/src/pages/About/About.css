@@ -604,3 +604,19 @@
   .about-cta-btn:hover { transform: none; }
   .about-hero-character:hover { transform: scale(1.35); }
 }
+/* صورة كريم الواقفة مقصوصة على المحتوى (بدون هوامش): نحدّد الارتفاع بدل التكبير */
+.about-hero-character.about-hero-character--kareem {
+  width: auto;
+  height: 340px;
+  max-height: 66vw;
+  margin-inline: 0;
+  transform: none;
+  transform-origin: 50% 100%;
+}
+.about-hero-character.about-hero-character--kareem:hover { transform: translateY(-8px); }
+
+/* نفتح مساحة بين كريم وريم لنص «العب • اضحك • شارك» (الشاشات العريضة فقط) */
+@media (min-width: 981px) {
+  .about-hero-character:not(.about-hero-character--kareem) { translate: -70px 0; }
+  .about-hero-character--kareem { translate: 24px 0; }
+}

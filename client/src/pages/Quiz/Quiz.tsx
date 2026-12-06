@@ -26,7 +26,7 @@ import imgJumpingF from '../../assets/photos/عم تقفز من الفرحة.svg
 import imgTogether from '../../assets/photos/كريم وريم سوا.svg'
 import imgChristmasM from '../../assets/photos/كريم كرسمسسسس.svg'
 import imgChristmasF from '../../assets/photos/كرسمسسسس.svg'
-import imgWelcome from '../../assets/photos/خلفية محتار (2).svg'
+import imgWelcome from '../../assets/photos/خلفية محتار (3).svg'
 
 import './Quiz.css'
 import { usePageMeta } from '../../lib/usePageMeta'

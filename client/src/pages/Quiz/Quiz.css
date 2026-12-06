@@ -40,15 +40,15 @@
 
 .quiz-welcome-stage {
   /* ── ضبط مكان النص بقلب الغيمة (عدّلهم إذا بدك تحريك بسيط) ── */
-  --cloud-x: 52%;   /* مركز الغيمة أفقياً من عرض الصورة */
-  --cloud-y: 41%;   /* مركز الغيمة عمودياً من ارتفاع الصورة */
-  --cloud-w: 27%;   /* عرض منطقة النص: ضمن الجزء العريض من الغيمة، بعيد عن أطرافها */
+  --cloud-x: 54.5%;   /* مركز الغيمة أفقياً من عرض الصورة */
+  --cloud-y: 40%;   /* مركز الغيمة عمودياً من ارتفاع الصورة */
+  --cloud-w: 24%;   /* عرض منطقة النص: ضمن الجزء العريض من الغيمة، بعيد عن أطرافها */
 
   position: relative;
   flex: none;
   width: min(1200px, 100%);
-  /* الصورة فيها فراغ شفاف من فوق (~14.6% من عرضها)، فنرفعها بنفس النسبة ليضل مكانها صح بكل الشاشات */
-  margin-top: calc(min(1200px, 100vw - var(--gutter) * 2) * -0.146);
+  /* الصورة الجديدة مقصوصة على المحتوى: ما في فراغ شفاف نعوّضه */
+  margin-top: 0;
   container-type: inline-size;
   animation: quiz-welcome-float 6s ease-in-out infinite;
 }
@@ -195,8 +195,8 @@
   .quiz-welcome-stage {
     width: 124%;
     max-width: none;
-    --cloud-w: 29%;
-    margin-top: calc(100vw * -0.181); /* الفراغ الشفاف من فوق: 14.6% من عرض الصورة (124% من الشاشة) */
+    --cloud-w: 24%;
+    margin-top: var(--space-4);
   }
 
   .quiz-welcome-bubble p,
@@ -210,7 +210,7 @@
     align-items: center;
     gap: var(--space-3);
     width: min(100%, 420px);
-    margin-top: calc(100vw * -0.1);
+    margin-top: calc(100vw * -0.02);
     padding-inline: var(--gutter);
     text-align: center;
     position: relative;

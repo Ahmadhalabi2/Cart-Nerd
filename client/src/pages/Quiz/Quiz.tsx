@@ -15,11 +15,11 @@ import GameProductCard from '../Games/GameProductCard'
 // استيراد صور الشخصيات (بحسب المحتوى والمعنى)
 import imgKnowingSelfM from '../../assets/photos/عم يعرف عن حالو.svg'
 import imgKnowingSelfF from '../../assets/photos/عم تعرف على حالها.svg'
-import imgPlayingCardsM from '../../assets/photos/كريم-شدة.svg'
+import imgPlayingCardsM from '../../assets/photos/عم يلعب شدة.svg'
 import imgPlayingCardsF from '../../assets/photos/عم تلعب شدة.svg'
 import imgIdeaM from '../../assets/photos/عم يعطي فكرة.svg'
 import imgIdeaF from '../../assets/photos/عم تعطي فكرة.svg'
-import imgDiceM from '../../assets/photos/كريم-نرد.svg'
+import imgDiceM from '../../assets/photos/عم يرمي النرد.svg'
 import imgDiceF from '../../assets/photos/عم ترمي النرد.svg'
 import imgJumpingM from '../../assets/photos/عم يقفز من الفرحة.svg'
 import imgJumpingF from '../../assets/photos/عم تقفز من الفرحة.svg'
@@ -185,8 +185,7 @@ function getStepImage(step: number): string {
 
   // باقي الأوقات: نستخدم صور السؤال المناسبة
   const images = STEP_IMAGES[step] || STEP_IMAGES[0]
-  // كريم (index 0) بالأسئلة 2 و4 (صوره الجديدة: الشدة والنرد)، وريم بالباقي لحد ما تنزل صورها الجديدة
-  return step % 2 === 0 ? images[1] : images[0]
+  return step % 2 === 0 ? images[0] : images[1]
 }
 
 export default function Quiz() {

@@ -1,7 +1,8 @@
 import NotFound from '../NotFound/NotFound'
 import { usePageMeta } from '../../lib/usePageMeta'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import AddToCartPopup from '../../components/AddToCartPopup/AddToCartPopup'
 import GameDetails, { type GameDetailsData, type GameReview, type RelatedGame, type ReviewDraft } from './GameDetails'
 import { ErrorState } from '../../components/ui/ui'
 import { GameDetailSkeleton } from '../../components/ui/Skeleton'
@@ -77,7 +78,9 @@ export default function GameDetailsPage() {
   const navigate = useNavigate()
   const { t, language } = usePreferences()
   const { notify } = useToast()
-  const { addToCart: addGame, favorites, toggleFavoriteWithToast } = useShopActions()
+  const { favorites, toggleFavoriteWithToast } = useShopActions()
+  /* شراء/استئجار: نفس النافذة المنبثقة المستعملة بباقي الموقع (عنوان، تاريخ، كمية، موافقة السياسة) */
+  const [popup, setPopup] = useState<{ gid: string; mode: OrderType } | null>(null)
 
   const { user } = useAuth()
   const confirm = useConfirm()
@@ -147,10 +150,10 @@ export default function GameDetailsPage() {
     return catalog.data?.games.find((g) => g.id === n)
   }
 
-  const addToCart = (mode: OrderType) => (gid: string) => {
-    const game = findGame(gid)
-    if (game) addGame(game, mode)
+  const openPopup = (mode: OrderType) => (gid: string) => {
+    if (findGame(gid)) setPopup({ gid, mode })
   }
+  const popupGame = popup ? findGame(popup.gid) : undefined
 
   const reviews: GameReview[] = (reviewsAsync.data?.items ?? []).map(toGameReview)
 
@@ -179,6 +182,7 @@ export default function GameDetailsPage() {
   }
 
   return (
+    <>
     <GameDetails
       game={view.details}
       reviews={reviews}
@@ -188,13 +192,17 @@ export default function GameDetailsPage() {
       onBrowseAll={() => navigate('/games')}
       onOpenGame={(gid) => navigate(`/games/${gid}`)}
       onToggleFavorite={(gid) => toggleFavoriteWithToast(Number(gid), findGame(gid)?.name ?? t('اللعبة', 'the game'))}
-      onBuy={addToCart('PURCHASE')}
-      onRent={addToCart('RENTAL')}
+      onBuy={openPopup('PURCHASE')}
+      onRent={openPopup('RENTAL')}
       {...(user
         ? { onSubmitReview: handleSubmitReview }
         : { reviewsNotice: t('سجّل دخول لتتمكن من كتابة تعليق على اللعبة.', 'Log in to leave a review for this game.') }
       )}
       {...(user?.role === 'ADMIN' ? { onDeleteReview: handleDeleteReview } : {})}
     />
+    {popup && popupGame && (
+      <AddToCartPopup game={popupGame} mode={popup.mode} onClose={() => setPopup(null)} />
+    )}
+    </>
   )
 }

@@ -1,0 +1,67 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { gamesApi } from '../../lib/endpoints'
+import type { GameListItem } from '../../lib/types'
+
+export interface GamesQuery {
+  q?: string
+  category_id?: string
+  level_game?: string
+}
+
+/**
+ * ألعاب من السيرفر بصفحات (10 بكل طلب) مع فلترة السيرفر (q / category_id / level_game).
+ * loadAll = كمّل جلب الصفحات لحالك (بنحتاجه للترتيب والفلاتر اللي ما إلها بارامتر بالـAPI والمفضلة).
+ * بتغيّر الفلتر بيرجع من أول صفحة (cursor بيتصفّر).
+ */
+export function useGamesPages(query: GamesQuery, loadAll: boolean) {
+  const [items, setItems] = useState<GameListItem[]>([])
+  const [cursor, setCursor] = useState<string | null>(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<unknown>()
+  const [nonce, setNonce] = useState(0)
+  const key = JSON.stringify(query)
+  const generation = useRef(0)
+
+  const fetchPage = useCallback(
+    async (after: string | undefined, gen: number, signal: AbortSignal) => {
+      setLoading(true)
+      try {
+        const page = await gamesApi.page({ ...(JSON.parse(key) as GamesQuery), cursor: after }, signal)
+        if (gen !== generation.current) return
+        setItems((cur) => (after ? [...cur, ...page.items] : page.items))
+        setCursor(page.next_cursor)
+        setHasMore(page.has_more && !!page.next_cursor)
+        setError(undefined)
+      } catch (err) {
+        if (gen === generation.current && !signal.aborted) setError(err)
+      } finally {
+        if (gen === generation.current && !signal.aborted) setLoading(false)
+      }
+    },
+    [key],
+  )
+
+  // فلتر جديد (أو إعادة محاولة): ابدأ من الصفحة الأولى
+  useEffect(() => {
+    const ctrl = new AbortController()
+    const gen = ++generation.current
+    setItems([])
+    setCursor(null)
+    setHasMore(false)
+    void fetchPage(undefined, gen, ctrl.signal)
+    return () => ctrl.abort()
+  }, [fetchPage, nonce])
+
+  const loadMore = useCallback(() => {
+    if (!hasMore || loading || !cursor) return
+    void fetchPage(cursor, generation.current, new AbortController().signal)
+  }, [hasMore, loading, cursor, fetchPage])
+
+  // تحميل باقي الصفحات تلقائياً عند الحاجة
+  useEffect(() => {
+    if (loadAll) loadMore()
+  }, [loadAll, loadMore])
+
+  return { items, hasMore, loading, error, loadMore, reload: () => setNonce((n) => n + 1) }
+}

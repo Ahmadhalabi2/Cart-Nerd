@@ -8,6 +8,7 @@ import GamesPager from './GamesPager'
 import { ErrorState } from '../../components/ui/ui'
 import { GameGridSkeleton } from '../../components/ui/Skeleton'
 import { categoriesApi, gamesApi } from '../../lib/endpoints'
+import { useGamesPages } from './useGamesPages'
 import { LEVEL_LABEL, normalizeArabic } from '../../lib/format'
 import type { Category, GameListItem, TopRatedGame } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
@@ -158,7 +159,12 @@ export default function Games() {
   )
   const { playerOptions, timeOptions, ageOptions, difficultyOptions } = useMemo(() => getFilterOptions(t), [t])
   const [params, setParams] = useSearchParams()
-  const { data, error, loading, reload } = useAsync(() => loadCatalog(), [])
+  // الفئات والتقييمات (طلب خفيف) — الألعاب نفسها بتجي من السيرفر بصفحات وفلترة
+  const meta = useAsync(async () => {
+    const [categories, top]: [Category[], TopRatedGame[]] = await Promise.all([categoriesApi.list(), gamesApi.topRated().catch(() => [] as TopRatedGame[])])
+    return { categories, ratings: new Map(top.map((t) => [t.id, t])) }
+  }, [])
+  const data = meta.data
   const { favorites } = useShopActions()
 
   // كل الفلاتر والبحث والترتيب محفوظين بالرابط: الزبون ينسخه وبيبعته وبيفتح نفس النتيجة
@@ -175,6 +181,16 @@ export default function Games() {
   const sort: SortKey = SORT_KEYS.includes(sortParam as SortKey) ? (sortParam as SortKey) : 'default'
   const [search, setSearch] = useState(() => params.get('q') ?? '')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
+
+  // فلترة السيرفر: البحث بالاسم + الفئة + الصعوبة. باقي الفلاتر (لاعبين/مدة/عمر كمدى) والترتيب والمفضلة بتشتغل على الألعاب المحمّلة،
+  // فعند استعمالها بنكمّل جلب كل الصفحات (10 بكل طلب) حتى تكون النتيجة كاملة.
+  const urlQ = (params.get('q') ?? '').trim()
+  const serverQuery = onlyFavorites
+    ? {}
+    : { q: urlQ || undefined, category_id: category === ALL ? undefined : category, level_game: difficulty === ALL ? undefined : difficulty }
+  const needAll = onlyFavorites || sort !== 'default' || players !== ALL || time !== ALL || age !== ALL
+  const pages = useGamesPages(serverQuery, needAll)
+  const { error, loading, reload } = { error: pages.error ?? meta.error, loading: pages.loading && pages.items.length === 0, reload: () => { pages.reload(); meta.reload() } }
 
   /** بيحدّث بارامتر واحد بالرابط (القيمة الافتراضية/الفاضية بتنشال منه) */
   const setParam = (key: string, value: string, empty: string = ALL) =>
@@ -224,23 +240,13 @@ export default function Games() {
   const changeSort = (value: string) => setParam('sort', value, 'default')
 
   const visibleGames = useMemo(() => {
-    const games = data?.games ?? []
+    const games = pages.items
     const ordered = (list: GameListItem[]) => (sort === 'default' ? list : [...list].sort(SORTERS[sort]))
     // المفضلة قائمة شخصية: بتنعرض كاملة بدون بحث ولا فلاتر (والفلاتر بتضل محفوظة للرجعة)
     if (onlyFavorites) return ordered(games.filter((g) => favorites.includes(g.id)))
-    const term = normalizeArabic(search)
-    return ordered(games.filter((g) => {
-      const haystack = normalizeArabic(`${g.name} ${categoryName.get(g.category_id) ?? ''} ${g.description}`)
-      return (
-        (!term || haystack.includes(term)) &&
-        (category === ALL || String(g.category_id) === category) &&
-        matchesPlayers(g, players) &&
-        matchesTime(g, time) &&
-        matchesAge(g, age) &&
-        (difficulty === ALL || g.level_game === difficulty)
-      )
-    }))
-  }, [data, search, category, players, time, age, difficulty, onlyFavorites, favorites, categoryName, sort])
+    // البحث والفئة والصعوبة جايين مفلترين من السيرفر؛ هون بس المدى (لاعبين/مدة/عمر)
+    return ordered(games.filter((g) => matchesPlayers(g, players) && matchesTime(g, time) && matchesAge(g, age)))
+  }, [pages.items, players, time, age, onlyFavorites, favorites, sort])
 
   const resetFilters = () => {
     setSearch('')
@@ -313,7 +319,7 @@ export default function Games() {
         </section>
         )}
 
-        {loading && !data ? (
+        {loading || !data ? (
           <GameGridSkeleton count={9} />
         ) : error ? (
           <ErrorState error={error} onRetry={reload} />
@@ -342,7 +348,7 @@ export default function Games() {
                   ) : (
                     <>
                       <SlidersHorizontal size={14} />
-                      {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{data?.games.length ?? 0}</b>{' '}
+                      {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{pages.hasMore ? `${pages.items.length}+` : pages.items.length}</b>{' '}
                       {t('لعبة', 'games')}
                     </>
                   )}
@@ -369,7 +375,16 @@ export default function Games() {
 
             {/* بطاقات الألعاب */}
             {visibleGames.length > 0 ? (
-              <GamesPager games={visibleGames} categoryName={categoryName} ratings={data?.ratings} />
+              <>
+                <GamesPager games={visibleGames} categoryName={categoryName} ratings={data?.ratings} />
+                {pages.hasMore && (
+                  <div className="games-load-more">
+                    <button type="button" className="games-reset" onClick={pages.loadMore} disabled={pages.loading}>
+                      {pages.loading ? t('جارٍ التحميل...', 'Loading...') : t('عرض المزيد من الألعاب', 'Show more games')}
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               onlyFavorites ? (
                 // المفضلة فاضية: منشرح كيف تنضاف الألعاب بدل رسالة "ما لقينا نتائج"

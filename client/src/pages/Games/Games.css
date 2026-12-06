@@ -1050,3 +1050,19 @@
     inset-inline-end: -4px;
   }
 }
+
+/* زر «عرض المزيد» (صفحات السيرفر: 10 ألعاب بكل طلب) */
+.games-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+.games-load-more .games-reset {
+  padding: 10px 22px;
+  font-size: var(--fs-sm);
+  min-height: 44px;
+}
+.games-load-more .games-reset:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

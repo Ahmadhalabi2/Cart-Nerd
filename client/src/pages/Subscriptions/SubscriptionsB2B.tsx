@@ -85,27 +85,16 @@ export const CAFE_PLANS: CafePlan[] = [
   },
 ]
 
-export const SWAP_DAYS = [
-  { value: 'sat', ar: 'السبت', en: 'Saturday' },
-  { value: 'sun', ar: 'الأحد', en: 'Sunday' },
-  { value: 'mon', ar: 'الاثنين', en: 'Monday' },
-  { value: 'tue', ar: 'الثلاثاء', en: 'Tuesday' },
-  { value: 'wed', ar: 'الأربعاء', en: 'Wednesday' },
-  { value: 'thu', ar: 'الخميس (قبل الويكند)', en: 'Thursday (before the weekend)' },
-  { value: 'fri', ar: 'الجمعة', en: 'Friday' },
-]
-
 export const CITIES_AR = ['دمشق', 'حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس', 'دير الزور', 'الرقة', 'درعا', 'السويداء', 'القنيطرة', 'إدلب', 'أخرى']
 export const CITIES_EN = ['Damascus', 'Aleppo', 'Homs', 'Hama', 'Latakia', 'Tartus', 'Deir ez-Zor', 'Raqqa', "Dar'a", 'As-Suwayda', 'Quneitra', 'Idlib', 'Other']
 
 export interface CafeFormData {
   cafeName: string
-  ownerName: string
   phone: string
   city: string
   address: string
-  tableCount: string
-  swapDay: string
+  opensAt: string
+  closesAt: string
   notes: string
 }
 
@@ -126,7 +115,16 @@ export function readCafeDraft(): { planId: CafePlanId; form: CafeFormData } | nu
     if (!raw) return null
     sessionStorage.removeItem(CAFE_DRAFT_KEY)
     const draft = JSON.parse(raw)
-    if ((draft?.planId === 'pro' || draft?.planId === 'max') && draft.form) return draft
+    if ((draft?.planId === 'pro' || draft?.planId === 'max') && draft.form) {
+      const f = draft.form
+      return {
+        planId: draft.planId,
+        form: {
+          cafeName: f.cafeName ?? '', phone: f.phone ?? '', city: f.city ?? '', address: f.address ?? '',
+          opensAt: f.opensAt || '09:00', closesAt: f.closesAt || '23:00', notes: f.notes ?? '',
+        },
+      }
+    }
   } catch {
     /* مسودة تالفة: منبلش من الصفر */
   }
@@ -168,20 +166,19 @@ export function B2BSection() {
   const cities = en ? CITIES_EN : CITIES_AR
   const [form, setForm] = useState<CafeFormData>(() => draft?.form ?? {
     cafeName: '',
-    ownerName: '',
     phone: '',
     city: cities[0],
     address: '',
-    tableCount: '',
-    swapDay: 'thu',
+    opensAt: '09:00',
+    closesAt: '23:00',
     notes: '',
   })
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState<null | 'application' | 'subscription'>(null)
 
   const isValid = !!(
-    form.cafeName.trim() && form.ownerName.trim() && form.phone.trim() &&
-    form.city && form.address.trim() && form.tableCount && form.swapDay
+    form.cafeName.trim() && form.phone.trim() && form.city && form.address.trim() &&
+    form.opensAt && form.closesAt
   )
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -240,22 +237,12 @@ export function B2BSection() {
       }
 
       if (!isValid) return
-      const swap = SWAP_DAYS.find((d) => d.value === form.swapDay)
-      /* الحقول اللي ما إلها مكان بطلب المقهى بتنضاف للوصف، لتشوفها الإدارة وقت المراجعة */
-      const description = [
-        t(`الباقة المطلوبة: ${plan.label} (${gamesOf(plan)} ألعاب/أسبوع، ${fmtPrice(priceOf(plan))} ل.س/شهر)`,
-          `Requested plan: ${plan.label} (${gamesOf(plan)} games/week, ${fmtPrice(priceOf(plan))} SYP/month)`),
-        t(`المسؤول: ${form.ownerName.trim()}`, `Person in charge: ${form.ownerName.trim()}`),
-        t(`عدد الطاولات: ${form.tableCount}`, `Tables: ${form.tableCount}`),
-        swap && t(`يوم التبديل: ${swap.ar}`, `Swap day: ${swap.en}`),
-        form.notes.trim() && t(`ملاحظات: ${form.notes.trim()}`, `Notes: ${form.notes.trim()}`),
-      ].filter(Boolean).join(' — ')
-
+      /* الباكند بياخد بس: الاسم، الدوام، العنوان، الهاتف (+ وصف وصورة اختياريين). الباقة بتنختار بعد الموافقة */
       await cafeApplicationsApi.submit({
         name: form.cafeName.trim(),
-        description,
-        opens_at: '09:00',
-        closes_at: '23:00',
+        ...(form.notes.trim() ? { description: form.notes.trim().slice(0, 2000) } : {}),
+        opens_at: form.opensAt,
+        closes_at: form.closesAt,
         address: `${form.city}، ${form.address.trim()}`,
         phone: form.phone.trim(),
       })
@@ -275,10 +262,16 @@ export function B2BSection() {
 
   const sendLabel = submitting
     ? t('جارٍ الإرسال...', 'Sending...')
-    : t(`إرسال طلب الاشتراك بباقة ${plan.label}`, `Send the ${plan.label} request`)
+    : approved
+      ? t(`اشترك بباقة ${plan.label}`, `Subscribe to ${plan.label}`)
+      : t('إرسال طلب تسجيل المقهى', 'Send café registration')
   const note = t(
-    'سيتواصل معك فريقنا خلال 24 ساعة لتأكيد الاشتراك وتحديد ألعاب أول أسبوع.',
-    'Our team will contact you within 24 hours to confirm the subscription and pick the first week’s games.',
+    approved
+      ? 'الإدارة بتراجع طلب الاشتراك وبتتواصل معك لتفعيله وتحديد ألعاب أول أسبوع.'
+      : 'الخطوة 1: تسجيل المقهى والموافقة عليه من الإدارة. الخطوة 2: اختيار الباقة.',
+    approved
+      ? 'The team reviews the subscription and contacts you to activate it and pick the first week’s games.'
+      : 'Step 1: register the café and get it approved. Step 2: choose a plan.',
   )
 
   return (
@@ -342,7 +335,7 @@ export function B2BSection() {
                   }}
                 >
                   {selected ? (
-                    <>✓ {t(`تعبئة طلب باقة ${p.label} بالأسفل`, `Fill in the ${p.label} request below`)}</>
+                    <>✓ {t(`المتابعة بالأسفل (${p.label})`, `Continue below (${p.label})`)}</>
                   ) : (
                     <>
                       {t(`اختيار باقة ${p.label}`, `Choose ${p.label}`)}
@@ -367,7 +360,9 @@ export function B2BSection() {
               <span className="b2b-form-price">{fmtPrice(priceOf(plan))} {t('ل.س / شهر', 'SYP / month')}</span>
             </div>
             <h2 id="cafe-request-title" className="b2b-form-title">
-              {t(`نموذج تعبئة طلب اشتراك مقهى — باقة ${plan.label}`, `Café subscription request — ${plan.label} plan`)}
+              {approved
+                ? t(`اشتراك المقهى — باقة ${plan.label}`, `Café subscription — ${plan.label} plan`)
+                : t('تسجيل مقهى جديد', 'Register your café')}
             </h2>
           </div>
           <div className="b2b-plan-toggle" role="radiogroup" aria-label={t('الباقة', 'Plan')}>
@@ -406,8 +401,8 @@ export function B2BSection() {
                 <h3>{t('وصل طلب مقهاك!', 'Your café request was sent!')}</h3>
                 <p>
                   {note}{' '}
-                  {t(`بعد الموافقة على المقهى بترجع لهون وبتأكد طلب باقة ${plan.label} بضغطة.`,
-                    `Once your café is approved, come back here to confirm the ${plan.label} plan in one tap.`)}
+                  {t('بعد الموافقة على المقهى بترجع لهون وبتختار الباقة.',
+                    'Once your café is approved, come back here to choose a plan.')}
                 </p>
               </>
             )}
@@ -442,14 +437,6 @@ export function B2BSection() {
                 />
               </div>
               <div className="b2b-field">
-                <label className="b2b-label" htmlFor="cafe-owner">{t('اسم الشخص المسؤول *', 'Person in charge *')}</label>
-                <input
-                  id="cafe-owner" name="ownerName" value={form.ownerName} onChange={handleChange}
-                  className="b2b-input" required
-                  placeholder={t('الاسم الكامل', 'Full name')}
-                />
-              </div>
-              <div className="b2b-field">
                 <label className="b2b-label" htmlFor="cafe-phone">{t('رقم الموبايل / واتساب *', 'Mobile / WhatsApp *')}</label>
                 <input
                   id="cafe-phone" name="phone" value={form.phone} onChange={handleChange}
@@ -457,9 +444,6 @@ export function B2BSection() {
                   placeholder="09XXXXXXXX"
                 />
               </div>
-            </div>
-
-            <div className="b2b-form-row b2b-form-row--place">
               <div className="b2b-field">
                 <label className="b2b-label">{t('المدينة *', 'City *')}</label>
                 <CustomSelect
@@ -470,6 +454,9 @@ export function B2BSection() {
                   ariaLabel={t('المدينة', 'City')}
                 />
               </div>
+            </div>
+
+            <div className="b2b-form-row b2b-form-row--place">
               <div className="b2b-field">
                 <label className="b2b-label" htmlFor="cafe-address">{t('المنطقة / العنوان التفصيلي *', 'Area / full address *')}</label>
                 <input
@@ -479,32 +466,22 @@ export function B2BSection() {
                 />
               </div>
               <div className="b2b-field">
-                <label className="b2b-label" htmlFor="cafe-tables">{t('عدد الطاولات التقريبي *', 'Approx. number of tables *')}</label>
-                <input
-                  id="cafe-tables" name="tableCount" value={form.tableCount} onChange={handleChange}
-                  className="b2b-input" required type="number" inputMode="numeric" min="1" max="200"
-                  placeholder="16"
-                />
+                <label className="b2b-label" htmlFor="cafe-opens">{t('بداية الدوام *', 'Opens at *')}</label>
+                <input id="cafe-opens" name="opensAt" value={form.opensAt} onChange={handleChange} className="b2b-input" required type="time" dir="ltr" />
+              </div>
+              <div className="b2b-field">
+                <label className="b2b-label" htmlFor="cafe-closes">{t('نهاية الدوام *', 'Closes at *')}</label>
+                <input id="cafe-closes" name="closesAt" value={form.closesAt} onChange={handleChange} className="b2b-input" required type="time" dir="ltr" />
               </div>
             </div>
 
             <div className="b2b-form-row b2b-form-row--extra">
               <div className="b2b-field">
-                <label className="b2b-label">{t('يوم التبديل الأسبوعي المفضل *', 'Preferred weekly swap day *')}</label>
-                <CustomSelect
-                  placeholder={t('اختر اليوم', 'Select a day')}
-                  value={form.swapDay}
-                  options={SWAP_DAYS.map((d) => ({ label: en ? d.en : d.ar, value: d.value }))}
-                  onChange={(v) => setForm((prev) => ({ ...prev, swapDay: v }))}
-                  ariaLabel={t('يوم التبديل الأسبوعي المفضل', 'Preferred weekly swap day')}
-                />
-              </div>
-              <div className="b2b-field">
-                <label className="b2b-label" htmlFor="cafe-notes">{t('ملاحظات إضافية (اختياري)', 'Extra notes (optional)')}</label>
+                <label className="b2b-label" htmlFor="cafe-notes">{t('وصف المقهى (اختياري)', 'About the café (optional)')}</label>
                 <input
                   id="cafe-notes" name="notes" value={form.notes} onChange={handleChange}
-                  className="b2b-input"
-                  placeholder={t('مثال: حابين ننسق موعد سهرة Game Master الافتتاحية', 'e.g. we’d like to plan the opening Game Master night')}
+                  className="b2b-input" maxLength={2000}
+                  placeholder={t('مثال: مقهى ألعاب بـ 16 طاولة', 'e.g. a games café with 16 tables')}
                 />
               </div>
             </div>

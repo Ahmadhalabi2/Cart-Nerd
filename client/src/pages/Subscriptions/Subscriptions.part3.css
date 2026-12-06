@@ -255,11 +255,11 @@
 }
 
 .b2b-form-row--place {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .b2b-form-row--extra {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .b2b-field {
@@ -442,9 +442,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .b2b-form-row--place .b2b-field:nth-child(2) {
+  .b2b-form-row--place .b2b-field:first-child {
     grid-column: 1 / -1;
-    order: 3;
   }
 }
 
@@ -482,10 +481,6 @@
   .b2b-form-row--place,
   .b2b-form-row--extra {
     grid-template-columns: 1fr;
-  }
-
-  .b2b-form-row--place .b2b-field:nth-child(2) {
-    order: 0;
   }
 
   .b2b-input,

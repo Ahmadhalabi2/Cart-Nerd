@@ -8,7 +8,7 @@ import { useConfirm } from '../../context/ConfirmContext'
 import { ApiError, errorMessage } from '../../lib/api'
 import { adminOrdersApi, adminReturnInspectionsApi, invalidate } from '../../lib/endpoints'
 import { ITEM_STATUS_FLOW, ITEM_STATUS_LABEL, STATUS_TONE } from '../../lib/format'
-import CustomSelect from '../../components/CustomSelect/CustomSelect'
+import CustomSelect, { type SelectTone } from '../../components/CustomSelect/CustomSelect'
 import type { OrderItem, OrderItemStatus } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import OrderView from '../Orders/OrderView'
@@ -141,6 +141,14 @@ function ReturnInspection({ orderId, item, onCompleted }: { orderId: number; ite
   }
 
   /* بتغيير الحالة منعدّل الكميات تلقائياً لتضل متوافقة مع شرط السيرفر */
+  /* نقطة ملوّنة لكل حالة بقائمة الاختيار */
+  const conditionTone: Record<ReturnCondition, SelectTone> = {
+    GOOD: 'success',
+    DAMAGED: 'orange',
+    MISSING_PARTS: 'gold',
+    UNUSABLE: 'danger',
+  }
+
   function pickCondition(next: ReturnCondition) {
     setCondition(next)
     if (next === 'GOOD') {
@@ -210,14 +218,20 @@ function ReturnInspection({ orderId, item, onCompleted }: { orderId: number; ite
   return (
     <div className="ord-admin-actions">
       <div className="ui-form" style={{ width: '100%' }}>
-        <label className="ui-field">
+        <div className="ui-field">
           <span>{t('حالة اللعبة', 'Game condition')}</span>
-          <select value={condition} onChange={(e) => pickCondition(e.target.value as ReturnCondition)}>
-            {(Object.keys(conditionLabels) as ReturnCondition[]).map((value) => (
-              <option key={value} value={value}>{conditionLabels[value]}</option>
-            ))}
-          </select>
-        </label>
+          <CustomSelect
+            ariaLabel={t('حالة اللعبة', 'Game condition')}
+            placeholder={t('اختر الحالة', 'Select condition')}
+            value={condition}
+            onChange={(v) => pickCondition(v as ReturnCondition)}
+            options={(Object.keys(conditionLabels) as ReturnCondition[]).map((value) => ({
+              value,
+              label: conditionLabels[value],
+              tone: conditionTone[value],
+            }))}
+          />
+        </div>
 
         <div className="ui-form-row">
           <label className="ui-field">

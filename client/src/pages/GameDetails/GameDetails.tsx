@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext'
 import { useId, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Cake, CalendarCheck, Clock, FileText, Gauge, Heart, ChatCircle, PencilSimple, PlayCircle, PaperPlaneTilt, Sparkle, Star, Tote, Trash, Truck, Users } from '@phosphor-icons/react'
 import './GameDetails.css'
@@ -191,7 +192,10 @@ export default function GameDetails({
   const [activeImage, setActiveImage] = useState(0)
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
 
-  const [author, setAuthor] = useState('')
+  const { user } = useAuth()
+  const knownName = (user?.name ?? '').trim()
+  const [authorInput, setAuthor] = useState('')
+  const author = knownName || authorInput
   const [rating, setRating] = useState(5)
   const [text, setText] = useState('')
   const [errors, setErrors] = useState<{ author?: string; text?: string; submit?: string }>({})
@@ -379,6 +383,8 @@ export default function GameDetails({
             <form className="gd-form" onSubmit={handleSubmit} noValidate>
               <h3><PencilSimple size={15} aria-hidden="true" /> {t('شاركنا رأيك وتجربتك', 'Share your thoughts')}</h3>
 
+              {!knownName && (
+                <>
               <label htmlFor={`${uid}-name`}>{t('اسمك', 'Your name')}</label>
               <input
                 id={`${uid}-name`}
@@ -390,6 +396,8 @@ export default function GameDetails({
                 aria-describedby={errors.author ? `${uid}-name-err` : undefined}
               />
               {errors.author && <p className="gd-error" id={`${uid}-name-err`} role="alert">{errors.author}</p>}
+                </>
+              )}
 
               <span className="gd-label" id={`${uid}-rating`}>{t('تقييمك للعبة', 'Your rating')}</span>
               <div className="gd-rate-input" role="radiogroup" aria-labelledby={`${uid}-rating`}>

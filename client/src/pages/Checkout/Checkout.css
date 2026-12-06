@@ -680,3 +680,4 @@
 [data-theme='light'] .co-summary-total strong {
   color: var(--co-gold-dark);
 }
+.co-inv-address { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }

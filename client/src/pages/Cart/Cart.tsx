@@ -7,6 +7,7 @@ import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { formatPrice, toNumber } from '../../lib/format'
 import type { OrderType } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
+import { useToast } from '../../context/ToastContext'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import './Cart.css'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -34,9 +35,10 @@ const plusDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + 
 export default function Cart() {
   const { t } = usePreferences()
   usePageMeta(t('السلة', 'Cart'), undefined, { noindex: true })
-  const { items, update, removeFromCart, address, setAddress } = useShopActions()
+  const { items, update, removeFromCart } = useShopActions()
   useCartStockCheck()
   const navigate = useNavigate()
+  const { notify } = useToast()
   const { isAdmin } = useAuth()
 
   const groups = useMemo(
@@ -168,6 +170,7 @@ export default function Cart() {
                             {!item.deliveryDate && (
                               <span className="cart-field-error" role="alert">{t('اختر تاريخ التوصيل (خلال 7 أيام).', 'Choose a delivery date (within 7 days).')}</span>
                             )}
+
                           </div>
                           <div className="cart-mini-field">
                             <span className="cart-mini-label">⌛ {t('مدة الاستئجار:', 'Rental period:')}</span>
@@ -184,6 +187,23 @@ export default function Cart() {
                           </div>
                         </div>
                       )}
+
+                      <div className="cart-mini-item-address">
+                        <span className="cart-mini-label">📍 {t('عنوان التوصيل:', 'Delivery address:')}</span>
+                        <input
+                          type="text"
+                          className="cart-address-input"
+                          value={item.address || ''}
+                          maxLength={300}
+                          autoComplete="street-address"
+                          placeholder={t('مثال: دمشق - المزة، بناء 12', 'e.g. Damascus - Mazzeh, Building 12')}
+                          aria-invalid={(item.address || '').trim().length < 3 || undefined}
+                          onChange={(e) => update(item.key, { address: e.target.value })}
+                        />
+                        {(item.address || '').trim().length < 3 && (
+                          <span className="cart-field-error" role="alert">{t('اكتب عنوان التوصيل لهاللعبة.', 'Enter the delivery address for this game.')}</span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -206,18 +226,6 @@ export default function Cart() {
         {/* الملخص (يسار) */}
         <aside className="cart-summary-card">
           <h2 className="cart-summary-title">{t('ملخص السلة الموحد', 'Unified cart summary')}</h2>
-
-          <label className="cart-address">
-            <span>{t('عنوان التوصيل', 'Delivery address')}</span>
-            <input
-              type="text"
-              value={address}
-              maxLength={300}
-              autoComplete="street-address"
-              placeholder={t('مثال: دمشق - المزة، بناء 12', 'e.g. Damascus - Mazzeh, Building 12')}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-          </label>
 
           <dl className="cart-summary-section">
             <div>
@@ -256,7 +264,19 @@ export default function Cart() {
               <button
                 type="button"
                 className="cart-btn-checkout"
-                onClick={() => navigate('/checkout')}
+                onClick={() => {
+                  const bad = items.find((i) => (i.address || '').trim().length < 3 || (i.mode === 'RENTAL' && !i.deliveryDate))
+                  if (bad) {
+                    notify(
+                      (bad.address || '').trim().length < 3
+                        ? t(`اكتب عنوان التوصيل لـ «${bad.name}».`, `Enter the delivery address for "${bad.name}".`)
+                        : t(`اختر تاريخ التوصيل لـ «${bad.name}».`, `Choose a delivery date for "${bad.name}".`),
+                      'error',
+                    )
+                    return
+                  }
+                  navigate('/checkout')
+                }}
               >
                 ← {t('المتابعة لإتمام الدفع', 'Continue to checkout')}
               </button>

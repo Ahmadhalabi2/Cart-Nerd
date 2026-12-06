@@ -59,18 +59,24 @@ export default function Checkout() {
   const { user, isAdmin } = useAuth()
   const { notify } = useToast()
   const undo = useUndoSend()
-  const { items, clearMode, address: cartAddress } = useShopActions()
+  const { items, remove, address: cartAddress } = useShopActions()
   useCartStockCheck()
   const placing = useRef(false)
 
   /* ── فاتورة لكل نوع: الإيجار ثم الشراء ── */
-  const groups = useMemo(
-    () =>
-      (['RENTAL', 'PURCHASE'] as OrderType[])
-        .map((mode) => ({ mode, items: items.filter((i) => i.mode === mode) }))
-        .filter((g) => g.items.length > 0),
-    [items],
-  )
+  const groups = useMemo(() => {
+    const out: { mode: OrderType; address: string; items: CartItem[] }[] = []
+    for (const mode of ['RENTAL', 'PURCHASE'] as OrderType[]) {
+      // طلب مستقل لكل نوع ولكل عنوان توصيل (كل لعبة إلها عنوانها)
+      const byAddress = new Map<string, CartItem[]>()
+      for (const i of items.filter((x) => x.mode === mode)) {
+        const k = (i.address || '').trim()
+        byAddress.set(k, [...(byAddress.get(k) ?? []), i])
+      }
+      for (const [address, its] of byAddress) out.push({ mode, address, items: its })
+    }
+    return out
+  }, [items])
 
   useEffect(() => {
     if (groups.length === 0 && !placing.current) navigate('/cart', { replace: true })
@@ -141,11 +147,13 @@ export default function Checkout() {
   const rentalTotal = groupTotal(items.filter((i) => i.mode === 'RENTAL'))
   /* خصم تقديري على فاتورة الإيجار؛ الخصم الفعلي بيحسبه السيرفر وبيبيّن بصفحة الطلب */
   const coupon = hasRental ? coupons.find((c) => c.code === couponCode) : undefined
+  // الكوبون بينطبق على أول طلب إيجار بس
+  const couponBase = groupTotal(groups.find((g) => g.mode === 'RENTAL')?.items ?? [])
   const couponOff = coupon
     ? Math.min(
-        rentalTotal,
+        couponBase,
         coupon.discount_type === 'PERCENTAGE'
-          ? (rentalTotal * toNumber(coupon.discount_value)) / 100
+          ? (couponBase * toNumber(coupon.discount_value)) / 100
           : toNumber(coupon.discount_value),
       )
     : 0
@@ -167,18 +175,19 @@ export default function Checkout() {
       return setError(t('اكتب اسمك الكامل.', 'Enter your full name.'))
     if (phone.replace(/\D/g, '').length < 7)
       return setError(t('اكتب رقم موبايل صحيح.', 'Enter a valid phone number.'))
-    if (detail.trim().length < 3)
+    // العنوان العام مطلوب بس للألعاب اللي ما إلها عنوان خاص بالسلة
+    if (groups.some((g) => !g.address) && detail.trim().length < 3)
       return setError(t('اكتب العنوان التفصيلي (3 أحرف على الأقل).', 'Enter the detailed address (at least 3 characters).'))
 
-    const rental = groups.find((g) => g.mode === 'RENTAL')
-    const bad = rental?.items.find((i) => i.days < 1 || i.days > MAX_RENTAL_DAYS)
+    const rental = { items: groups.filter((g) => g.mode === 'RENTAL').flatMap((g) => g.items) }
+    const bad = rental.items.find((i) => i.days < 1 || i.days > MAX_RENTAL_DAYS)
     if (bad)
       return setError(t(
         `مدة إيجار ${bad.name} لازم تكون بين يوم و ${MAX_RENTAL_DAYS} يوم.`,
         `Rental duration for ${bad.name} must be between 1 and ${MAX_RENTAL_DAYS} days.`,
       ))
 
-    const noDate = rental?.items.find((i) => !i.deliveryDate)
+    const noDate = rental.items.find((i) => !i.deliveryDate)
     if (noDate)
       return setError(t(
         `اختر تاريخ توصيل ${noDate.name} من السلة.`,
@@ -186,20 +195,24 @@ export default function Checkout() {
       ))
 
     const maxStart = addDays(today, MAX_ADVANCE_DAYS)
-    const badStart = rental?.items.find((i) => startOf(i) < today || startOf(i) > maxStart)
+    const badStart = rental.items.find((i) => startOf(i) < today || startOf(i) > maxStart)
     if (badStart)
       return setError(t(
         `تاريخ توصيل ${badStart.name} لازم يكون بين ${today} و ${maxStart}. عدّله من السلة.`,
         `Delivery date for ${badStart.name} must be between ${today} and ${maxStart}. Edit it in the cart.`,
       ))
 
-    const address = [
-      detail.trim().includes(city) ? detail.trim() : `${city} - ${detail.trim()}`,
-      notes.trim() && `${t('ملاحظات', 'Notes')}: ${notes.trim()}`,
-      `${fullName.trim()} - ${phone.trim()}`,
-    ]
-      .filter(Boolean)
-      .join(' | ')
+    const fallback = detail.trim().includes(city) ? detail.trim() : `${city} - ${detail.trim()}`
+    const addressFor = (own: string) =>
+      [
+        own || fallback,
+        notes.trim() && `${t('ملاحظات', 'Notes')}: ${notes.trim()}`,
+        `${fullName.trim()} - ${phone.trim()}`,
+      ]
+        .filter(Boolean)
+        .join(' | ')
+    // الكوبون بينطبق على أول طلب إيجار بس
+    const couponGroup = groups.find((g) => g.mode === 'RENTAL')
 
     undo.start(() => void (async () => {
     setSubmitting(true)
@@ -211,8 +224,8 @@ export default function Checkout() {
         failing = g
         const input: CreateOrderInput = {
           order_type: g.mode,
-          address,
-          ...(g.mode === 'RENTAL' && coupon ? { coupon_code: coupon.code } : {}),
+          address: addressFor(g.address),
+          ...(g === couponGroup && coupon ? { coupon_code: coupon.code } : {}),
           items: g.items.map((i) => ({
             game_id: i.gameId,
             quantity: i.quantity,
@@ -227,12 +240,12 @@ export default function Checkout() {
         }
         const order = await ordersApi.create(input)
         created.push({ mode: g.mode, id: order.id })
-        clearMode(g.mode)
+        g.items.forEach((i) => remove(i.key))
       }
       invalidate('games')
       notify(
         created.length > 1
-          ? t('تم إصدار الفاتورتين بنجاح 🎉', 'Both invoices were issued 🎉')
+          ? t(`تم إصدار ${created.length} فواتير بنجاح 🎉`, `${created.length} invoices were issued 🎉`)
           : t(`تم إرسال طلبك رقم #${created[0].id} 🎉`, `Order #${created[0].id} placed 🎉`),
       )
       navigate(created.length === 1 ? `/orders/${created[0].id}` : '/orders', { replace: true })
@@ -283,7 +296,9 @@ export default function Checkout() {
           <span className="co-eyebrow">⚡ {t('إتمام سريع بواجهة واحدة بدون تكرار', 'One-page checkout, no repeats')}</span>
           <h1>{t('إتمام الطلب والدفع', 'Checkout & payment')}</h1>
           <p>
-            {two
+            {groups.length > 2
+              ? t(`سيتم إصدار ${groups.length} فواتير منفصلة (حسب النوع وعنوان التوصيل)`, `${groups.length} separate invoices will be issued (by type and delivery address)`)
+              : two
               ? t('سيتم إصدار فاتورتين منفصلتين (#PUR للشراء + #RNT للإيجار)', 'Two separate invoices will be issued (#PUR for purchase + #RNT for rental)')
               : t('سيتم إصدار فاتورة واحدة لطلبك', 'One invoice will be issued for your order')}
           </p>
@@ -302,15 +317,15 @@ export default function Checkout() {
             <div className="co-card-head">
               <h2 id="co-preview-title">{t('1. معاينة الفواتير المنفصلة', '1. Invoice preview')}</h2>
               <span className="co-pill co-pill--outline">
-                {two ? t('فاتورتين مستقلتين', 'Two separate invoices') : t('فاتورة واحدة', 'One invoice')} ({groups.length})
+                {groups.length > 2 ? t('فواتير مستقلة', 'Separate invoices') : two ? t('فاتورتين مستقلتين', 'Two separate invoices') : t('فاتورة واحدة', 'One invoice')} ({groups.length})
               </span>
             </div>
 
             <div className="co-previews">
-              {groups.map(({ mode, items: group }) => {
+              {groups.map(({ mode, address, items: group }) => {
                 const isRental = mode === 'RENTAL'
                 return (
-                  <article key={mode} className={`co-inv ${isRental ? 'is-rental' : 'is-purchase'}`}>
+                  <article key={`${mode}-${address}`} className={`co-inv ${isRental ? 'is-rental' : 'is-purchase'}`}>
                     <div className="co-inv-top">
                       <h3>
                         <span>{isRental ? '🎲' : '🛍️'}</span>{' '}
@@ -320,6 +335,8 @@ export default function Checkout() {
                         {group.length} {isRental ? t('حجوزات', 'bookings') : t('أصناف', 'items')}
                       </span>
                     </div>
+
+                    {address && <p className="co-inv-address">📍 {address}</p>}
 
                     <ul className="co-inv-lines">
                       {group.map((i) => (
@@ -402,8 +419,8 @@ export default function Checkout() {
             </h2>
 
             <dl className="co-summary-lines">
-              {[...groups].reverse().map(({ mode, items: group }) => (
-                <div key={mode}>
+              {[...groups].reverse().map(({ mode, address, items: group }) => (
+                <div key={`${mode}-${address}`}>
                   <dt>{mode === 'PURCHASE' ? t('إجمالي فاتورة الشراء', 'Purchase invoice total') : t('إجمالي فاتورة الإيجار', 'Rental invoice total')}</dt>
                   <dd>{formatPrice(groupTotal(group))}</dd>
                 </div>

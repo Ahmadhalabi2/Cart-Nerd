@@ -20,6 +20,8 @@ export interface CartItem {
   days: number
   /** تاريخ التوصيل (YYYY-MM-DD)، للإيجار فقط */
   deliveryDate?: string
+  /** عنوان توصيل هاللعبة (كل لعبة ممكن تنتوصل لعنوان) */
+  address?: string
   name: string
   image: string | null
   rentPrice: string
@@ -40,7 +42,7 @@ interface CartValue {
   items: CartItem[]
   count: number
   add: (game: CartGame, mode: OrderType, opts?: { quantity?: number; days?: number; deliveryDate?: string; address?: string }) => void
-  update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => void
+  update: (key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate' | 'address'>>) => void
   /** عنوان التوصيل اللي كتبه الزبون بنافذة الإضافة (بينعبّى فيه الدفع وبيتعدّل بالسلة) */
   address: string
   setAddress: (v: string) => void
@@ -172,7 +174,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
     const quantity = clamp(opts?.quantity ?? 1, 1, maxQty)
     setItems((cur) => {
       const existing = cur.find((i) => i.key === key)
-      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty, quantity: Math.min(maxQty, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days, ...(mode === 'RENTAL' && opts?.deliveryDate ? { deliveryDate: opts.deliveryDate } : {}) } : i))
+      if (existing) return cur.map((i) => (i.key === key ? { ...i, maxQty, quantity: Math.min(maxQty, i.quantity + quantity), days: mode === 'RENTAL' ? days : i.days, ...(mode === 'RENTAL' && opts?.deliveryDate ? { deliveryDate: opts.deliveryDate } : {}), ...(opts?.address?.trim() ? { address: opts.address.trim() } : {}) } : i))
       return [
         ...cur,
         {
@@ -182,6 +184,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
           quantity,
           days: mode === 'RENTAL' ? days : 1,
           ...(mode === 'RENTAL' && opts?.deliveryDate ? { deliveryDate: opts.deliveryDate } : {}),
+          ...(opts?.address?.trim() ? { address: opts.address.trim() } : {}),
           name: game.name,
           image: game.primary_image_url,
           rentPrice: game.rental_price_per_day,
@@ -192,7 +195,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
     })
   }, [])
 
-  const update = useCallback((key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate'>>) => {
+  const update = useCallback((key: string, patch: Partial<Pick<CartItem, 'quantity' | 'days' | 'deliveryDate' | 'address'>>) => {
     setItems((cur) =>
       cur.map((i) =>
         i.key !== key
@@ -202,6 +205,7 @@ export function CartProvider({ children, userId, isCustomer }: CartProviderProps
               ...(patch.quantity !== undefined ? { quantity: clamp(patch.quantity, 1, i.maxQty ?? 99) } : {}),
               ...(patch.days !== undefined ? { days: clamp(patch.days, 1, MAX_RENTAL_DAYS) } : {}),
               ...(patch.deliveryDate !== undefined ? { deliveryDate: patch.deliveryDate } : {}),
+              ...(patch.address !== undefined ? { address: patch.address } : {}),
             },
       ),
     )

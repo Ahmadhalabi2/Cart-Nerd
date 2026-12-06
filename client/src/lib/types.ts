@@ -169,8 +169,8 @@ export interface Address {
 export type AddressInput = Omit<Address, 'id'>
 
 export type OrderType = 'RENTAL' | 'PURCHASE'
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'DELIVERING' | 'DELIVERED' | 'COMPLETED'
-export type OrderItemStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'DELIVERING' | 'DELIVERED' | 'RETURNED' | 'COMPLETED'
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'DELIVERING' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED'
+export type OrderItemStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'DELIVERING' | 'DELIVERED' | 'RETURNED' | 'COMPLETED' | 'CANCELLED'
 
 export interface OrderSummary {
   id: number
@@ -209,9 +209,13 @@ export interface Order {
   address_id: number | null
   address_snapshot: string
   user_coupon_id: number | null
+  /** طلب أسبوعي من اشتراك: ما بينلغى لحالو (بينلغى مع الاشتراك) */
+  subscription_id?: number | null
   order_type: OrderType
   status: OrderStatus
   discount_amount: number
+  /** تأمين مسترد عند الإرجاع (25% من رسوم الإيجار)، داخل total_amount */
+  security_deposit_total?: number
   total_amount: number
   created_at: string
   updated_at: string

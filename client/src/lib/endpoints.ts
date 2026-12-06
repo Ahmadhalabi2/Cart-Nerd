@@ -55,7 +55,22 @@ export const gamesApi = {
    */
   list: (signal?: AbortSignal) => cached('games', () => api.get('/games', { signal })),
   /** صفحة ألعاب (10) من السيرفر مع فلترة: q (بالاسم)، category_id، level_game. cursor من الصفحة السابقة. */
-  page: (query: { q?: string; category_id?: number | string; level_game?: string; cursor?: string }, signal?: AbortSignal) =>
+  page: (
+    query: {
+      q?: string
+      category_id?: number | string
+      level_game?: string
+      sort?: string
+      min_players?: number
+      max_players?: number
+      min_duration?: number
+      max_duration?: number
+      min_age?: number
+      max_age?: number
+      cursor?: string
+    },
+    signal?: AbortSignal,
+  ) =>
     api.get<Omit<ApiSchemas['GamePageDto'], 'items'> & { items: GameListItem[] }>(`/games${qs(query)}`, { signal }),
   topRated: (signal?: AbortSignal) => cached('top-rated', () => api.get<TopRatedGame[]>('/games/top-rated', { signal })),
   get: (id: number | string, signal?: AbortSignal) => api.get<GameDetail>(`/games/${id}`, { signal }),
@@ -139,6 +154,8 @@ export const ordersApi = {
   quote: (input: Omit<CreateOrderInput, 'address'> & { address?: string }) => api.post('/orders/quote', input),
   list: (query: OrderQuery, signal?: AbortSignal) => api.get(`/orders${qs(query)}`, { signal }),
   get: (id: number | string, signal?: AbortSignal) => api.get(`/orders/${id}`, { signal }),
+  /** إلغاء طلبي: بس وهو «قيد المراجعة» (كل ألعابه PENDING). بيرجع الطلب ملغي، والكوبون برجع للزبون */
+  cancel: (id: number | string) => api.post(`/orders/${id}/cancel`),
 }
 
 export const adminOrdersApi = {
@@ -146,6 +163,8 @@ export const adminOrdersApi = {
   get: (id: number | string, signal?: AbortSignal) => api.get(`/admin/orders/${id}`, { signal }),
   updateItemStatus: (orderId: number, itemId: number, status: OrderItemStatus) =>
     api.patch(`/admin/orders/${orderId}/items/${itemId}/status`, { status }),
+  /** إلغاء طلب قبل ما يطلع من المحل (كل ألعابه PENDING أو CONFIRMED أو PREPARING) */
+  cancel: (id: number | string) => api.post(`/admin/orders/${id}/cancel`),
 }
 
 /** ── المفضلة ── */

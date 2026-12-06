@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CaretRight, Package } from '@phosphor-icons/react'
+import { CaretRight, Package, XCircle } from '@phosphor-icons/react'
 import { ErrorState, PageShell } from '../../components/ui/ui'
 import { OrderSkeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../context/ToastContext'
@@ -9,7 +9,7 @@ import { ApiError, errorMessage } from '../../lib/api'
 import { adminOrdersApi, adminReturnInspectionsApi, invalidate } from '../../lib/endpoints'
 import { ITEM_STATUS_FLOW, ITEM_STATUS_LABEL, STATUS_TONE } from '../../lib/format'
 import CustomSelect, { type SelectTone } from '../../components/CustomSelect/CustomSelect'
-import type { OrderItem, OrderItemStatus } from '../../lib/types'
+import type { Order, OrderItem, OrderItemStatus } from '../../lib/types'
 import { useAsync } from '../../lib/useAsync'
 import OrderView from '../Orders/OrderView'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -36,7 +36,9 @@ export default function AdminOrderDetails() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data ? (
-        <OrderView order={data} renderItemActions={(item) =>
+        <OrderView order={data} summaryActions={<AdminCancelOrder order={data} onCancelled={reload} />} renderItemActions={(item) =>
+            /* الملغي ما إلو خطوة جاية */
+            item.status === 'CANCELLED' ? null :
             /* إيجار تم تسليمه: بينتهي بفحص الإرجاع بدل «مكتمل» (السيرفر بيطلب الفحص قبل الإكمال) */
             item.item_type === 'RENTAL' && item.status === 'DELIVERED' ? (
               <ReturnInspection key={item.status} orderId={data.id} item={item} onCompleted={reload} />
@@ -46,6 +48,49 @@ export default function AdminOrderDetails() {
           } />
       ) : null}
     </PageShell>
+  )
+}
+
+/** الإدارة بتلغي الطلب كامل قبل ما يطلع للتوصيل (كل عناصره قيد المراجعة أو مؤكدة أو قيد التجهيز).
+ *  المخزون ما بيتحرّك قبل التوصيل، فما في شي يرجع؛ الكوبون المستعمل برجع للزبون. */
+const ADMIN_CANCELLABLE: readonly OrderItemStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING']
+
+function AdminCancelOrder({ order, onCancelled }: { order: Order; onCancelled: () => void }) {
+  const { t } = usePreferences()
+  const { notify } = useToast()
+  const confirm = useConfirm()
+  const [busy, setBusy] = useState(false)
+  if (order.status === 'CANCELLED' || order.subscription_id) return null
+  if (!order.items.every((i) => ADMIN_CANCELLABLE.includes(i.status))) return null
+
+  async function cancel() {
+    const ok = await confirm({
+      title: t(`إلغاء الطلب #${order.id}؟`, `Cancel order #${order.id}?`),
+      message: t(
+        'كل عناصره بتصير «ملغي» وما فيك ترجع عنها. المخزون ما بيتغيّر، والكوبون المستعمل برجع للزبون.',
+        "Every item becomes “Cancelled”, and this can't be undone. Stock doesn't change; a used coupon goes back to the customer.",
+      ),
+      confirmLabel: t('إلغاء الطلب', 'Cancel order'),
+      cancelLabel: t('رجوع', 'Back'),
+      tone: 'danger',
+    })
+    if (!ok) return
+    setBusy(true)
+    try {
+      await adminOrdersApi.cancel(order.id)
+      notify(t(`انلغى الطلب #${order.id}`, `Order #${order.id} cancelled`))
+    } catch (err) {
+      notify(errorMessage(err), 'error')
+    } finally {
+      setBusy(false)
+      onCancelled()
+    }
+  }
+
+  return (
+    <button type="button" className="ui-btn ui-btn--danger ord-cancel" disabled={busy} onClick={() => void cancel()}>
+      <XCircle size={16} /> {busy ? t('عم نلغي…', 'Cancelling…') : t('إلغاء الطلب', 'Cancel order')}
+    </button>
   )
 }
 

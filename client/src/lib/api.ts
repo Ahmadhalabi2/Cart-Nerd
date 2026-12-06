@@ -32,6 +32,9 @@ const CODE_MESSAGES = (): Record<string, string> => ({
   CAFE_ALREADY_REGISTERED: tr('مقهاك مسجّل عنا من قبل.', 'Your café is already registered.'),
   CAFE_NOT_REGISTERED: tr('لازم تسجّل مقهاك وتنوافق عليه الإدارة أولاً قبل اختيار الباقة.', 'Register your café and get it approved first, then choose a plan.'),
   CAFE_INACTIVE: tr('مقهاك مو مفعّل حالياً. تواصل مع الإدارة.', 'Your café isn’t active right now. Please contact the team.'),
+  ORDER_NOT_CANCELLABLE: tr('ما عاد فيك تلغي هالطلب: انأكّد أو طلع من المحل.', 'This order can’t be cancelled any more: it was confirmed or has left the shop.'),
+  ORDER_ALREADY_CANCELLED: tr('هالطلب ملغي من قبل.', 'This order is already cancelled.'),
+  SUBSCRIPTION_ORDER_NOT_CANCELLABLE: tr('طلبات الاشتراك بتنلغى مع الاشتراك نفسه، من صفحة اشتراكاتي.', 'Subscription orders are cancelled with the subscription, from My subscriptions.'),
 })
 
 // ترجمة رسائل الباك إند (إنكليزي) لرسائل مفهومة للمستخدم.

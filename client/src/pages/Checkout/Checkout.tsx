@@ -100,11 +100,19 @@ export default function Checkout() {
   }, [user, isAdmin, hasRental, couponsNonce])
 
   /* ── حسابات السعر ── */
-  const purchaseTotal = groupTotal(items.filter((i) => i.mode === 'PURCHASE'))
-  /* المبالغ من الباك (POST /orders/quote): رسوم الإيجار + التأمين (25%) − الخصم؛ الكوبون على أول طلب إيجار بس.
+  /* المبالغ من الباك (POST /orders/quote) لكل فاتورة: الشراء = سعر اللعبة الحالي × الكمية؛
+     الإيجار = رسوم الإيجار + التأمين (25%) − الخصم، والكوبون على أول طلب إيجار بس.
      لحد ما يوصل الرد (أو إذا فشل) منعرض تقدير بنفس المعادلات */
   const coupon = hasRental ? coupons.find((c) => c.code === couponCode) : undefined
   const { quotes, exact: quoteExact, refresh: refreshQuotes } = useOrderQuotes(groups, coupon?.code, !!user && !isAdmin)
+  /** مجموع الفاتورة قبل التأمين والخصم: من رد الـ quote إذا وصل، وإلا من أسعار السلة */
+  const invoiceSubtotal = (idx: number) => {
+    const g = groups[idx]
+    const q = quotes[idx]
+    if (!q) return groupTotal(g.items)
+    return g.mode === 'RENTAL' ? q.rental_fee : q.total_amount
+  }
+  const purchaseTotal = groups.reduce((s, g, idx) => (g.mode === 'PURCHASE' ? s + invoiceSubtotal(idx) : s), 0)
   const couponIdx = groups.findIndex((g) => g.mode === 'RENTAL')
   const rentalQuotes = groups.map((g, idx) => {
     if (g.mode !== 'RENTAL') return null
@@ -176,7 +184,8 @@ export default function Checkout() {
           order_type: g.mode,
           address: addressFor(g.address),
           ...(g === couponGroup && coupon ? { coupon_code: coupon.code } : {}),
-          ...(g.mode === 'RENTAL' && quoteExact && quotes[groups.indexOf(g)]
+          // السعر اللي شافه الزبون: إذا تغيّر بالسيرفر بيرجع ORDER_PRICE_CHANGED بدل ما ينحسب سعر تاني
+          ...(quoteExact && quotes[groups.indexOf(g)]
             ? { expected_total_amount: quotes[groups.indexOf(g)]!.total_amount }
             : {}),
           items: g.items.map((i) => ({
@@ -281,7 +290,7 @@ export default function Checkout() {
             </div>
 
             <div className="co-previews">
-              {groups.map(({ mode, address, items: group }) => {
+              {groups.map(({ mode, address, items: group }, idx) => {
                 const isRental = mode === 'RENTAL'
                 return (
                   <article key={`${mode}-${address}`} className={`co-inv ${isRental ? 'is-rental' : 'is-purchase'}`}>
@@ -312,7 +321,7 @@ export default function Checkout() {
 
                     <div className="co-inv-total">
                       <span>{isRental ? t('مجموع الإيجار:', 'Rental total:') : t('مجموع الشراء:', 'Purchase total:')}</span>
-                      <b>{formatPrice(groupTotal(group))}</b>
+                      <b>{formatPrice(invoiceSubtotal(idx))}</b>
                     </div>
                   </article>
                 )
@@ -371,10 +380,10 @@ export default function Checkout() {
             </h2>
 
             <dl className="co-summary-lines">
-              {[...groups].reverse().map(({ mode, address, items: group }) => (
-                <div key={`${mode}-${address}`}>
-                  <dt>{mode === 'PURCHASE' ? t('إجمالي فاتورة الشراء', 'Purchase invoice total') : t('إجمالي فاتورة الإيجار', 'Rental invoice total')}</dt>
-                  <dd>{formatPrice(groupTotal(group))}</dd>
+              {[...groups].reverse().map((g) => (
+                <div key={`${g.mode}-${g.address}`}>
+                  <dt>{g.mode === 'PURCHASE' ? t('إجمالي فاتورة الشراء', 'Purchase invoice total') : t('إجمالي فاتورة الإيجار', 'Rental invoice total')}</dt>
+                  <dd>{formatPrice(invoiceSubtotal(groups.indexOf(g)))}</dd>
                 </div>
               ))}
               {depositTotal > 0 && (

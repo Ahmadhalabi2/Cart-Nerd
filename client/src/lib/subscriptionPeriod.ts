@@ -26,5 +26,17 @@ export function subscriptionPeriod(s: Pick<Subscription, 'status' | 'first_deliv
   const total = Math.round((end.getTime() - start.getTime()) / DAY)
   const daysLeft = Math.max(0, Math.round((end.getTime() - today.getTime()) / DAY))
   const elapsed = Math.min(total, Math.max(0, Math.round((today.getTime() - start.getTime()) / DAY)))
-  return { start: isoDate(start), end: isoDate(end), daysLeft, total, progress: total ? elapsed / total : 0, ended: today >= end }
+  return { start: isoDate(start), end: isoDate(end), endMs: end.getTime(), startMs: start.getTime(), daysLeft, total, progress: total ? elapsed / total : 0, ended: today >= end }
+}
+
+/** المتبقي بالأيام/الساعات/الدقايق/الثواني (صفر إذا خلص) */
+export function splitRemaining(endMs: number, nowMs: number) {
+  const total = Math.max(0, Math.floor((endMs - nowMs) / 1000))
+  return {
+    days: Math.floor(total / 86_400),
+    hours: Math.floor((total % 86_400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+    done: total === 0,
+  }
 }

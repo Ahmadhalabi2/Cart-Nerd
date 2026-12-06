@@ -1176,23 +1176,3 @@
 .acc-week-edit {
   justify-self: start;
 }
-
-.acc-sub-bar {
-  height: 6px;
-  margin-top: var(--space-2);
-  border-radius: 999px;
-  background: var(--border);
-  overflow: hidden;
-}
-
-.acc-sub-bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--gold, currentColor);
-}
-
-.acc-sub-countdown {
-  min-width: 0;
-  max-width: 100%;
-}

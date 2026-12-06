@@ -23,3 +23,14 @@ describe('subscriptionPeriod', () => {
     expect(subscriptionPeriod({ ...base, status: 'PENDING' })).toBeNull()
   })
 })
+
+import { splitRemaining } from './subscriptionPeriod'
+describe('splitRemaining', () => {
+  it('بيقسم الوقت لأيام وساعات ودقايق وثواني', () => {
+    const r = splitRemaining(1_000_000 + (2 * 86_400 + 3 * 3600 + 4 * 60 + 5) * 1000, 1_000_000)
+    expect(r).toMatchObject({ days: 2, hours: 3, minutes: 4, seconds: 5, done: false })
+  })
+  it('صفر بعد الانتهاء', () => {
+    expect(splitRemaining(1000, 5000)).toMatchObject({ days: 0, seconds: 0, done: true })
+  })
+})

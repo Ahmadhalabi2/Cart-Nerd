@@ -14,6 +14,7 @@ import { weekFromGames, type WeekPick } from '../../lib/subscriptionDraft'
 import { EditWeekModal } from './EditWeekModal'
 import { useAsync } from '../../lib/useAsync'
 import { subscriptionPeriod } from '../../lib/subscriptionPeriod'
+import { SubscriptionTimer } from '../../components/SubscriptionTimer/SubscriptionTimer'
 
 
 /* ═══════════════ طلباتي ═══════════════ */
@@ -121,21 +122,7 @@ export function AccountSubscriptions() {
                         )}
                       </p>
                     )}
-                    {period && (
-                      <div className="acc-sub-countdown">
-                        <p className="ui-note">
-                          <CalendarCheck size={13} /> {period.ended
-                            ? t(`انتهت مدة الاشتراك بتاريخ ${formatDate(period.end)}`, `The subscription period ended on ${formatDate(period.end)}`)
-                            : t(
-                              `باقي ${period.daysLeft} ${period.daysLeft === 1 ? 'يوم' : period.daysLeft === 2 ? 'يومين' : period.daysLeft <= 10 ? 'أيام' : 'يوم'} وينتهي الاشتراك (${formatDate(period.end)})`,
-                              `${period.daysLeft} ${period.daysLeft === 1 ? 'day' : 'days'} left — ends ${formatDate(period.end)}`,
-                            )}
-                        </p>
-                        <div className="acc-sub-bar" role="progressbar" aria-valuemin={0} aria-valuemax={period.total} aria-valuenow={Math.round(period.progress * period.total)} aria-label={t('تقدّم مدة الاشتراك', 'Subscription progress')}>
-                          <span style={{ width: `${Math.round(period.progress * 100)}%` }} />
-                        </div>
-                      </div>
-                    )}
+                    {period && <SubscriptionTimer period={period} />}
                     {s.selection_deadline_at && s.status === 'APPROVED' && (
                       <p className="ui-note">
                         {t(

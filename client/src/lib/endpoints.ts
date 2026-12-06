@@ -247,7 +247,7 @@ export const adminCafeApplicationsApi = {
   /** قبول طلب وإنشاء المقهى */
   approve: (id: number) => api.patch(`/admin/cafe-applications/${id}/approve`),
   /** رفض طلب مع سبب */
-  reject: (id: number, reason?: string) => api.patch(`/admin/cafe-applications/${id}/reject`, { reason }),
+  reject: (id: number, reason: string) => api.patch(`/admin/cafe-applications/${id}/reject`, { reason }),
 }
 
 /* ═══════════════════════ إحصائيات المدير ═══════════════════════ */

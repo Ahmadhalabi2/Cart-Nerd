@@ -6,19 +6,13 @@ import { errorMessage } from '../../lib/api'
 import { Check, X, Clock, MapPin, Phone, User, WarningCircle } from '@phosphor-icons/react'
 import './AdminCafeApplications.css'
 import { formatDate } from '../../lib/format'
+import type { CafeApplication } from '../../lib/types'
 
-interface CafeApplication {
-  id: number
-  owner_name: string
-  cafe_name: string
-  email: string
-  phone: string
-  address: string
-  description?: string
-  status: 'PENDING' | 'APPROVED' | 'REJECTED'
-  rejection_reason?: string
-  image_url?: string
-  created_at: string
+/* شكل الرد الفعلي من الباك: name وmedia وopens_at/closes_at؛ وممكن يجي معه بيانات المتقدّم */
+type AdminApplication = CafeApplication & {
+  user_name?: string | null
+  user_email?: string | null
+  user?: { name?: string | null; email?: string | null } | null
 }
 
 export default function AdminCafeApplications() {
@@ -29,7 +23,7 @@ export default function AdminCafeApplications() {
   )
 
   const [loading, setLoading] = useState(true)
-  const [applications, setApplications] = useState<CafeApplication[]>([])
+  const [applications, setApplications] = useState<AdminApplication[]>([])
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('PENDING')
   const [processingId, setProcessingId] = useState<number | null>(null)
 
@@ -67,12 +61,17 @@ export default function AdminCafeApplications() {
   }
 
   const handleReject = async (id: number) => {
-    const reason = prompt(t('سبب الرفض (اختياري):', 'Rejection reason (optional):'))
+    /* الباك بيطلب سبب 3 أحرف على الأقل وبيظهر للمتقدّم */
+    const reason = prompt(t('سبب الرفض (مطلوب، 3 أحرف على الأقل، بيشوفه صاحب الطلب):', 'Rejection reason (required, min 3 chars, shown to the applicant):'))
     if (reason === null) return
+    if (reason.trim().length < 3) {
+      alert(t('اكتب سبب الرفض (3 أحرف على الأقل).', 'Enter a rejection reason (at least 3 characters).'))
+      return
+    }
     
     try {
       setProcessingId(id)
-      await adminCafeApplicationsApi.reject(id, reason || undefined)
+      await adminCafeApplicationsApi.reject(id, reason.trim())
       await loadApplications()
     } catch (err) {
       alert(errorMessage(err) || t('فشل رفض الطلب', 'Failed to reject'))
@@ -129,16 +128,16 @@ export default function AdminCafeApplications() {
         <div className="applications-list">
           {applications.map((app) => (
             <article key={app.id} className="application-card">
-              {app.image_url && (
+              {app.media?.[0]?.url && (
                 <div className="application-image">
-                  <img width={400} height={300} src={app.image_url} alt={app.cafe_name} loading="lazy" />
+                  <img width={400} height={300} src={(app.media.find((m) => m.is_primary) ?? app.media[0]).url} alt={app.name} loading="lazy" />
                 </div>
               )}
               
               <div className="application-content">
                 <div className="application-header">
                   <div>
-                    <h3>{app.cafe_name}</h3>
+                    <h3>{app.name}</h3>
                     <span className={`status-badge status-badge--${statusColors[app.status]}`}>
                       {statusLabels[app.status]}
                     </span>
@@ -168,7 +167,11 @@ export default function AdminCafeApplications() {
                 <div className="application-details">
                   <div className="detail-item">
                     <User size={16} weight="duotone" />
-                    <span>{app.owner_name}</span>
+                    <span>{app.user?.name ?? app.user_name ?? app.user?.email ?? app.user_email ?? `#${app.user_id}`}</span>
+                  </div>
+                  <div className="detail-item">
+                    <Clock size={16} weight="duotone" />
+                    <span dir="ltr">{app.opens_at} – {app.closes_at}</span>
                   </div>
                   <div className="detail-item">
                     <Phone size={16} weight="duotone" />

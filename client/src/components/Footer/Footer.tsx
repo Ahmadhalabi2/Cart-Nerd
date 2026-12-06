@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react'
+import { EnvelopeSimple, FacebookLogo, InstagramLogo, MapPin, Phone } from '@phosphor-icons/react'
 import logoImg from '../../assets/images/logo.svg'
 // نسخة الوضع النهاري: حروف بيضا بإطار بنفسجي (بتبين على الخلفية الفاتحة)
 import logoLightImg from '../../assets/images/logo-light.svg'
@@ -9,9 +9,8 @@ import { useHomeLink } from '../../lib/useHomeLink'
 import './Footer.css'
 
 const SOCIALS = [
-  { label: 'Instagram', Icon: InstagramLogo },
-  { label: 'Facebook', Icon: FacebookLogo },
-  { label: 'WhatsApp', Icon: WhatsappLogo },
+  { href: 'https://www.instagram.com/kart.w.nard', label: 'Instagram', Icon: InstagramLogo },
+  { href: 'https://www.facebook.com/share/1RFKcNcmmY/', label: 'Facebook', Icon: FacebookLogo },
 ]
 
 export default function Footer() {
@@ -59,10 +58,10 @@ export default function Footer() {
           </div>
 
           <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
-            {SOCIALS.map(({ label, Icon }) => (
-              <Link key={label} to="/not-found-social" aria-label={label}>
+            {SOCIALS.map(({ href, label, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
                 <Icon size={18} />
-              </Link>
+              </a>
             ))}
           </div>
         </div>

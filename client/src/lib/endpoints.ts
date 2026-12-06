@@ -135,6 +135,8 @@ export const addressesApi = {
 
 export const ordersApi = {
   create: (input: CreateOrderInput) => api.post('/orders', input),
+  /** تسعير بدون إنشاء طلب (رسوم الإيجار والتأمين والخصم والمجموع) */
+  quote: (input: Omit<CreateOrderInput, 'address'> & { address?: string }) => api.post('/orders/quote', input),
   list: (query: OrderQuery, signal?: AbortSignal) => api.get(`/orders${qs(query)}`, { signal }),
   get: (id: number | string, signal?: AbortSignal) => api.get(`/orders/${id}`, { signal }),
 }

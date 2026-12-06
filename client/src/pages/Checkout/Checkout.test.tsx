@@ -28,7 +28,7 @@ vi.mock('../../lib/useShopActions', () => ({
 vi.mock('../../lib/endpoints', () => ({
   addressesApi: { list: () => Promise.resolve([]) },
   couponsApi: { listMine: () => Promise.resolve([]) },
-  ordersApi: { create: vi.fn() },
+  ordersApi: { create: vi.fn(), quote: vi.fn(() => Promise.reject(new Error('offline'))) },
   invalidate: vi.fn(),
 }))
 

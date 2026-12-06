@@ -258,6 +258,8 @@ export interface CreateOrderInput {
   address: string
   /** كود كوبون من كوبوناتي (GET /coupons/me): للإيجار بس، أو null بدون كوبون */
   coupon_code?: string | null
+  /** المبلغ المعروض للزبون (من /orders/quote)؛ إذا تغيّر السعر الباك بيرد 409 */
+  expected_total_amount?: number
   items: CreateOrderItemInput[]
 }
 

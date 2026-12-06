@@ -1,3 +1,4 @@
+import { DEPOSIT_RATE } from '../../lib/orderQuote'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -16,7 +17,6 @@ import type { OrderType } from '../../lib/types'
 import './AddToCartPopup.css'
 
 /* ── ثوابت: مصدر واحد للأرقام اللي بتظهر بأكتر من مكان ── */
-const DEPOSIT = 50_000
 const MAX_QTY = 99
 const MAX_RENT_DAYS = 30 // الباك بيسمح حتى 30 يوم (MAX_RENTAL_DAYS)
 const MAX_PICKUP_DAYS = 7
@@ -127,7 +127,9 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
   const unitBuy   = toNumber(game.purchase_price)
   const rentTotal = unitRent * quantity * days
   const buyTotal  = unitBuy  * quantity
-  const total     = isRental ? rentTotal + DEPOSIT : buyTotal
+  /* التأمين عند الباك 25% من رسوم الإيجار */
+  const deposit   = Math.round(rentTotal * DEPOSIT_RATE)
+  const total     = isRental ? rentTotal + deposit : buyTotal
 
   /* أيام الاستلام (7 أيام قادمة) — التاريخ محلي مش UTC حتى ما يتأخر يوم بعد منتصف الليل */
   const pickupDates = useMemo(
@@ -287,7 +289,7 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
                 </div>
                 <div className="acp-sum-row acp-sum-row--muted">
                   <span>{t('تأمين مسترد عند الإرجاع:', 'Refundable deposit:')}</span>
-                  <b>{formatPrice(DEPOSIT)}</b>
+                  <b>{formatPrice(deposit)}</b>
                 </div>
               </>
             )}

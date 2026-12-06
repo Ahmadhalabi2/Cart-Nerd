@@ -5,7 +5,8 @@ import { EmptyState, PageShell } from '../../components/ui/ui'
 import { type CartItem } from '../../context/CartContext'
 import { useCartStockCheck, useShopActions } from '../../lib/useShopActions'
 import { bookingsLabel, formatPrice, itemsLabel, toNumber } from '../../lib/format'
-import { isoDate } from '../Checkout/checkoutMath'
+import { buildGroups, isoDate } from '../Checkout/checkoutMath'
+import { estimateRental, useOrderQuotes } from '../../lib/orderQuote'
 import type { OrderType } from '../../lib/types'
 import DatePicker from '../../components/ui/DatePicker'
 import { useToast } from '../../context/ToastContext'
@@ -14,8 +15,6 @@ import './Cart.css'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
 import { useAuth } from '../../context/AuthContext'
-
-const SHIPPING_FEE = 15000
 
 // rentPrice = سعر اليوم، والإيجار الأسبوعي = rentPrice × 7
 const lineTotal = (i: CartItem) =>
@@ -40,7 +39,7 @@ export default function Cart() {
   useCartStockCheck()
   const navigate = useNavigate()
   const { notify } = useToast()
-  const { isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
 
   const groups = useMemo(
     () =>
@@ -49,6 +48,10 @@ export default function Cart() {
         .filter((g) => g.items.length > 0),
     [items],
   )
+
+  /* مبالغ الإيجار من الباك (رسوم + تأمين 25%)، وتقدير محلي بنفس المعادلات لحد ما يوصل الرد */
+  const invoices = useMemo(() => buildGroups(items), [items])
+  const { quotes, exact } = useOrderQuotes(invoices, undefined, !!user && !isAdmin)
 
   if (items.length === 0) {
     return (
@@ -67,8 +70,9 @@ export default function Cart() {
     items.filter((i) => i.mode === mode).reduce((s, i) => s + lineTotal(i), 0)
   const purchaseTotal = totalOf('PURCHASE')
   const rentalTotal = totalOf('RENTAL')
-  const shipping = SHIPPING_FEE
-  const grandTotal = purchaseTotal + rentalTotal + shipping
+  const rentalQuotes = invoices.map((g, idx) => (g.mode === 'RENTAL' ? quotes[idx] ?? estimateRental(g.items) : null))
+  const depositTotal = rentalQuotes.reduce((s, q) => s + (q?.security_deposit_total ?? 0), 0)
+  const grandTotal = purchaseTotal + rentalQuotes.reduce((s, q) => s + (q?.total_amount ?? 0), 0)
 
   /* المتابعة للدفع: إذا ناقص عنوان أو تاريخ، منسكرول للحقل الناقص ومنركّز عليه حتى يعرف الزبون شو يعبّي */
   const goCheckout = () => {
@@ -259,13 +263,13 @@ export default function Cart() {
               <dd>{formatPrice(rentalTotal)}</dd>
             </div>
             <div>
-              <dt>{t('أجور التوصيل:', 'Delivery fee:')}</dt>
-              <dd>{formatPrice(shipping)}</dd>
+              <dt>{t('تأمين مسترد (25% من الإيجار):', 'Refundable deposit (25% of rental):')}</dt>
+              <dd>{formatPrice(depositTotal)}</dd>
             </div>
           </dl>
 
           <div className="cart-summary-total">
-            <span>{t('الإجمالي التقديري:', 'Estimated total:')}</span>
+            <span>{exact ? t('الإجمالي:', 'Total:') : t('الإجمالي التقديري:', 'Estimated total:')}</span>
             <strong className="cart-summary-total-amount">{formatPrice(grandTotal)}</strong>
           </div>
 

@@ -19,11 +19,9 @@ import { usePageMeta } from '../../lib/usePageMeta'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
 import { checkoutSchema, type CheckoutValues } from './checkoutSchema'
 import Field from '../../components/ui/Field'
+import { estimateRental, useOrderQuotes } from '../../lib/orderQuote'
 import { MAX_ADVANCE_DAYS, MAX_RENTAL_DAYS, addDays, buildGroups, estimateCouponOff, groupTotal, isoDate, lineSubtotal } from './checkoutMath'
 import './Checkout.css'
-
-/* ── أجور التوصيل (ل.س) ── */
-const SHIPPING_FEE = 15000
 
 /* ── قواعد الإيجار عند الباك: البدء خلال 7 أيام، المدة 1..30 يوم ── */
 
@@ -123,13 +121,19 @@ export default function Checkout() {
 
   /* ── حسابات السعر ── */
   const purchaseTotal = groupTotal(items.filter((i) => i.mode === 'PURCHASE'))
-  const rentalTotal = groupTotal(items.filter((i) => i.mode === 'RENTAL'))
-  /* خصم تقديري على فاتورة الإيجار؛ الخصم الفعلي بيحسبه السيرفر وبيبيّن بصفحة الطلب */
+  /* المبالغ من الباك (POST /orders/quote): رسوم الإيجار + التأمين (25%) − الخصم؛ الكوبون على أول طلب إيجار بس.
+     لحد ما يوصل الرد (أو إذا فشل) منعرض تقدير بنفس المعادلات */
   const coupon = hasRental ? coupons.find((c) => c.code === couponCode) : undefined
-  // الكوبون بينطبق على أول طلب إيجار بس
-  const couponBase = groupTotal(groups.find((g) => g.mode === 'RENTAL')?.items ?? [])
-  const couponOff = coupon ? estimateCouponOff(couponBase, coupon) : 0
-  const grandTotal = purchaseTotal + rentalTotal - couponOff + SHIPPING_FEE
+  const { quotes, exact: quoteExact, refresh: refreshQuotes } = useOrderQuotes(groups, coupon?.code, !!user && !isAdmin)
+  const couponIdx = groups.findIndex((g) => g.mode === 'RENTAL')
+  const rentalQuotes = groups.map((g, idx) => {
+    if (g.mode !== 'RENTAL') return null
+    const est = idx === couponIdx && coupon ? estimateCouponOff(groupTotal(g.items), coupon) : 0
+    return quotes[idx] ?? estimateRental(g.items, est)
+  })
+  const depositTotal = rentalQuotes.reduce((s, q) => s + (q?.security_deposit_total ?? 0), 0)
+  const couponOff = rentalQuotes.reduce((s, q) => s + (q?.discount_amount ?? 0), 0)
+  const grandTotal = purchaseTotal + rentalQuotes.reduce((s, q) => s + (q?.total_amount ?? 0), 0)
 
   const durationLabel = (days: number) => {
     if (days % 7 !== 0) return t(`${days} يوم`, `${days} days`)
@@ -193,6 +197,9 @@ export default function Checkout() {
           order_type: g.mode,
           address: addressFor(g.address),
           ...(g === couponGroup && coupon ? { coupon_code: coupon.code } : {}),
+          ...(g.mode === 'RENTAL' && quoteExact && quotes[groups.indexOf(g)]
+            ? { expected_total_amount: quotes[groups.indexOf(g)]!.total_amount }
+            : {}),
           items: g.items.map((i) => ({
             game_id: i.gameId,
             quantity: i.quantity,
@@ -219,6 +226,12 @@ export default function Checkout() {
     } catch (err) {
       placing.current = false
       if (created.length > 0) invalidate('games')
+      // السعر تغيّر بين العرض والتأكيد: منحدّث المبالغ وبيراجعها الزبون
+      if (err instanceof ApiError && err.status === 409 && !/stock|coupon/i.test(err.raw ?? '') && /total|price|amount|changed/i.test(err.raw ?? '')) {
+        refreshQuotes()
+        setError(t('تغيّر السعر. حدّثنا المبالغ، راجعها وأكّد الطلب من جديد.', 'The price changed. Amounts were refreshed; review them and confirm again.'))
+        return
+      }
       // الكوبون انرفض (مستخدم، منتهي، الحد الأدنى…): منشيله ومنحدّث القائمة، والرسالة بالعربي من الباك
       if (err instanceof ApiError && /coupon/i.test(err.raw ?? '')) {
         setCouponCode('')
@@ -389,16 +402,18 @@ export default function Checkout() {
                   <dd>{formatPrice(groupTotal(group))}</dd>
                 </div>
               ))}
+              {depositTotal > 0 && (
+                <div>
+                  <dt>{t('تأمين مسترد عند الإرجاع (25% من الإيجار)', 'Refundable deposit (25% of rental)')}</dt>
+                  <dd>{formatPrice(depositTotal)}</dd>
+                </div>
+              )}
               {coupon && couponOff > 0 && (
                 <div>
-                  <dt>{t(`خصم الكوبون ${coupon.code} (تقديري)`, `Coupon ${coupon.code} discount (estimate)`)}</dt>
+                  <dt>{quoteExact ? t(`خصم الكوبون ${coupon.code}`, `Coupon ${coupon.code} discount`) : t(`خصم الكوبون ${coupon.code} (تقديري)`, `Coupon ${coupon.code} discount (estimate)`)}</dt>
                   <dd>− {formatPrice(couponOff)}</dd>
                 </div>
               )}
-              <div>
-                <dt>{t('رسوم التوصيل', 'Delivery fee')}</dt>
-                <dd>{formatPrice(SHIPPING_FEE)}</dd>
-              </div>
             </dl>
 
             {user && !isAdmin && hasRental && coupons.length > 0 && (

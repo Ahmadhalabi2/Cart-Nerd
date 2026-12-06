@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { DownloadSimple, MagnifyingGlass, Receipt, SpinnerGap, X } from '@phosphor-icons/react'
 import { EmptyState, ErrorState, PageShell, Pagination } from '../../components/ui/ui'
 import { TableSkeleton } from '../../components/ui/Skeleton'
+import DatePicker from '../../components/ui/DatePicker'
 import { useToast } from '../../context/ToastContext'
 import { errorMessage } from '../../lib/api'
 import { adminOrdersApi } from '../../lib/endpoints'
@@ -117,14 +118,30 @@ export default function AdminOrders() {
               aria-label={t('بحث', 'Search')}
             />
           </label>
-          <label className="adm-date">
-            <span>{t('من', 'From')}</span>
-            <input type="date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setQuery((q) => ({ ...q, page: 1 })) }} />
-          </label>
-          <label className="adm-date">
-            <span>{t('إلى', 'To')}</span>
-            <input type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setQuery((q) => ({ ...q, page: 1 })) }} />
-          </label>
+          <div className="adm-date">
+            <label htmlFor="adm-date-from">{t('من', 'From')}</label>
+            <DatePicker
+              id="adm-date-from"
+              allowPast
+              value={from}
+              max={to || undefined}
+              placeholder={t('من تاريخ', 'From date')}
+              onChange={(v) => { setFrom(v); setQuery((q) => ({ ...q, page: 1 })) }}
+              onClear={() => { setFrom(''); setQuery((q) => ({ ...q, page: 1 })) }}
+            />
+          </div>
+          <div className="adm-date">
+            <label htmlFor="adm-date-to">{t('إلى', 'To')}</label>
+            <DatePicker
+              id="adm-date-to"
+              allowPast
+              value={to}
+              min={from || undefined}
+              placeholder={t('إلى تاريخ', 'To date')}
+              onChange={(v) => { setTo(v); setQuery((q) => ({ ...q, page: 1 })) }}
+              onClear={() => { setTo(''); setQuery((q) => ({ ...q, page: 1 })) }}
+            />
+          </div>
           {extra && (
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={clearExtra}>
               <X size={14} aria-hidden="true" /> {t('مسح البحث', 'Clear search')}

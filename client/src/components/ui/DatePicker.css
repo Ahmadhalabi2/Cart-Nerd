@@ -192,3 +192,22 @@
   overflow-y: auto;
   box-sizing: border-box;
 }
+
+/* زر مسح التاريخ (للفلاتر) */
+.dp-clear {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.dp-clear:hover {
+  color: var(--gold);
+}

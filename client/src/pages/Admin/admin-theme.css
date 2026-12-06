@@ -372,21 +372,14 @@
   font-weight: var(--fw-heavy);
 }
 
-.adm-page .adm-date input {
-  min-height: 42px;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
+.adm-page .adm-date .dp-wrap {
+  width: 168px;
 }
 
-.adm-page .adm-date input:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-soft);
+.adm-page .adm-date .dp-trigger {
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
 }
 
 .adm-page .acf-toolbar + .ui-filters { margin-bottom: var(--space-4); }

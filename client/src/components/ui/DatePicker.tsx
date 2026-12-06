@@ -28,9 +28,13 @@ interface DatePickerProps {
   max?: string         // YYYY-MM-DD
   placeholder?: string
   id?: string
+  /** للفلاتر: بيسمح باختيار تواريخ ماضية (الافتراضي: من اليوم وطالع) */
+  allowPast?: boolean
+  /** بيظهر زر «مسح» بالتقويم لما يكون في تاريخ مختار */
+  onClear?: () => void
 }
 
-export default function DatePicker({ value, onChange, min, max, placeholder = 'اختر تاريخ', id }: DatePickerProps) {
+export default function DatePicker({ value, onChange, min, max, placeholder = 'اختر تاريخ', id, allowPast = false, onClear }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -38,8 +42,8 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
   const panelStyle = useAnchoredPanel(open, triggerRef, { width: 280, maxHeight: 340 })
 
   const selected = parseYMD(value)
-  const minDate = parseYMD(min ?? '') ?? new Date()
-  minDate.setHours(0, 0, 0, 0)
+  const minDate = parseYMD(min ?? '') ?? (allowPast ? null : new Date())
+  minDate?.setHours(0, 0, 0, 0)
   const maxDate = parseYMD(max ?? '')
   maxDate?.setHours(0, 0, 0, 0)
 
@@ -93,7 +97,7 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
   function isDisabled(day: number) {
     const d = new Date(viewYear, viewMonth, day)
     d.setHours(0, 0, 0, 0)
-    return d < minDate || (maxDate != null && d > maxDate)
+    return (minDate != null && d < minDate) || (maxDate != null && d > maxDate)
   }
 
   function isSelected(day: number) {
@@ -173,6 +177,12 @@ export default function DatePicker({ value, onChange, min, max, placeholder = '�
               )
             )}
           </div>
+
+          {onClear && selected && (
+            <button type="button" className="dp-clear" onClick={() => { onClear(); setOpen(false) }}>
+              مسح التاريخ
+            </button>
+          )}
         </div>,
         document.body,
       )}

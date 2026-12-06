@@ -348,7 +348,7 @@ export default function Games() {
                   ) : (
                     <>
                       <SlidersHorizontal size={14} />
-                      {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{pages.hasMore ? `${pages.items.length}+` : pages.items.length}</b>{' '}
+                      {t('عرض', 'Showing')} <b>{visibleGames.length}</b> {t('من أصل', 'of')} <b>{!needAll && pages.total !== null ? pages.total : pages.hasMore ? `${pages.items.length}+` : pages.items.length}</b>{' '}
                       {t('لعبة', 'games')}
                     </>
                   )}
@@ -380,7 +380,11 @@ export default function Games() {
                 {pages.hasMore && (
                   <div className="games-load-more">
                     <button type="button" className="games-reset" onClick={pages.loadMore} disabled={pages.loading}>
-                      {pages.loading ? t('جارٍ التحميل...', 'Loading...') : t('عرض المزيد من الألعاب', 'Show more games')}
+                      {pages.loading
+                        ? t('جارٍ التحميل...', 'Loading...')
+                        : pages.total !== null
+                          ? t(`عرض المزيد (${Math.max(0, pages.total - pages.items.length)} لعبة متبقية)`, `Show more (${Math.max(0, pages.total - pages.items.length)} left)`)
+                          : t('عرض المزيد من الألعاب', 'Show more games')}
                     </button>
                   </div>
                 )}

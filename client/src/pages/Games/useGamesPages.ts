@@ -17,6 +17,7 @@ export function useGamesPages(query: GamesQuery, loadAll: boolean) {
   const [items, setItems] = useState<GameListItem[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
   const [hasMore, setHasMore] = useState(false)
+  const [total, setTotal] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<unknown>()
   const [nonce, setNonce] = useState(0)
@@ -32,6 +33,7 @@ export function useGamesPages(query: GamesQuery, loadAll: boolean) {
         setItems((cur) => (after ? [...cur, ...page.items] : page.items))
         setCursor(page.next_cursor)
         setHasMore(page.has_more && !!page.next_cursor)
+        if (typeof page.total === 'number') setTotal(page.total)
         setError(undefined)
       } catch (err) {
         if (gen === generation.current && !signal.aborted) setError(err)
@@ -49,6 +51,7 @@ export function useGamesPages(query: GamesQuery, loadAll: boolean) {
     setItems([])
     setCursor(null)
     setHasMore(false)
+    setTotal(null)
     void fetchPage(undefined, gen, ctrl.signal)
     return () => ctrl.abort()
   }, [fetchPage, nonce])
@@ -63,5 +66,5 @@ export function useGamesPages(query: GamesQuery, loadAll: boolean) {
     if (loadAll) loadMore()
   }, [loadAll, loadMore])
 
-  return { items, hasMore, loading, error, loadMore, reload: () => setNonce((n) => n + 1) }
+  return { items, total, hasMore, loading, error, loadMore, reload: () => setNonce((n) => n + 1) }
 }

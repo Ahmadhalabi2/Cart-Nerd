@@ -1481,6 +1481,8 @@ export interface components {
             /** @description Pass as ?cursor= to get the next page; null on the last page */
             next_cursor: string | null;
             has_more: boolean;
+            /** @description Number of games matching the filters across all pages (ignores cursor) */
+            total: number;
         };
         MediaResponseDto: {
             id: number;

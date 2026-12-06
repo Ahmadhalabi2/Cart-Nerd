@@ -8,8 +8,9 @@ import { usePreferences } from '../../context/PreferencesContext'
 import { useHomeLink } from '../../lib/useHomeLink'
 import './Footer.css'
 
-const SOCIALS = [
-  { label: 'Instagram', Icon: InstagramLogo },
+// href: the real account (opens in a new tab). Without one, the icon goes to the "coming soon" page.
+const SOCIALS: { label: string; Icon: typeof InstagramLogo; href?: string }[] = [
+  { label: 'Instagram', Icon: InstagramLogo, href: 'https://www.instagram.com/kart.w.nard' },
   { label: 'Facebook', Icon: FacebookLogo },
   { label: 'WhatsApp', Icon: WhatsappLogo },
 ]
@@ -59,11 +60,17 @@ export default function Footer() {
           </div>
 
           <div className="footer-socials" aria-label={t('تابعنا', 'Follow us')}>
-            {SOCIALS.map(({ label, Icon }) => (
-              <Link key={label} to="/not-found-social" aria-label={label}>
-                <Icon size={18} />
-              </Link>
-            ))}
+            {SOCIALS.map(({ label, Icon, href }) =>
+              href ? (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  <Icon size={18} />
+                </a>
+              ) : (
+                <Link key={label} to="/not-found-social" aria-label={label}>
+                  <Icon size={18} />
+                </Link>
+              ),
+            )}
           </div>
         </div>
 

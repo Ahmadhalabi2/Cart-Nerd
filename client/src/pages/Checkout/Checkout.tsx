@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Info } from '@phosphor-icons/react'
 import { FormError } from '../../components/ui/ui'
@@ -15,6 +17,8 @@ import type { CartItem } from '../../context/CartContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { usePageMeta } from '../../lib/usePageMeta'
 import CustomSelect from '../../components/CustomSelect/CustomSelect'
+import { checkoutSchema, type CheckoutValues } from './checkoutSchema'
+import Field from '../../components/ui/Field'
 import { MAX_ADVANCE_DAYS, MAX_RENTAL_DAYS, addDays, buildGroups, estimateCouponOff, groupTotal, isoDate, lineSubtotal } from './checkoutMath'
 import './Checkout.css'
 
@@ -51,15 +55,20 @@ export default function Checkout() {
   }, [groups.length, navigate])
 
   /* ── الحالة ── */
-  const [fullName, setFullName] = useState('')
-  const [phone, setPhone] = useState('')
   const [city, setCity] = useState(CITIES[0])
-  const [detail, setDetail] = useState(cartAddress)
   const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
-  /** أخطاء الحقول (كل حقل برسالته) */
-  const [fieldErrors, setFieldErrors] = useState<{ fullName?: string; phone?: string; detail?: string }>({})
-  const clearFieldError = (k: 'fullName' | 'phone' | 'detail') => setFieldErrors((e) => (e[k] ? { ...e, [k]: undefined } : e))
+  /* الاسم والموبايل والعنوان: react-hook-form + zod (العنوان العام مطلوب بس للألعاب اللي ما إلها عنوان بالسلة) */
+  const needsDetail = groups.some((g) => !g.address)
+  const form = useForm<CheckoutValues>({
+    resolver: (values, ctx, opts) => zodResolver(checkoutSchema(needsDetail))(values, ctx, opts),
+    defaultValues: { fullName: '', phone: '', detail: cartAddress },
+    shouldFocusError: true,
+  })
+  const fullName = form.watch('fullName')
+  const phone = form.watch('phone')
+  const detail = form.watch('detail')
+  const fieldErrors = form.formState.errors
   const [submitting, setSubmitting] = useState(false)
 
   const today = isoDate(new Date())
@@ -69,8 +78,8 @@ export default function Checkout() {
   useEffect(() => {
     if (!user) return
     const p = user as unknown as Record<string, unknown>
-    setFullName((c) => c || str(p.full_name) || str(p.name))
-    setPhone((c) => c || str(p.phone))
+    if (!form.getValues('fullName')) form.setValue('fullName', str(p.full_name) || str(p.name))
+    if (!form.getValues('phone')) form.setValue('phone', str(p.phone))
   }, [user])
 
   /* ── تعبئة المدينة والعنوان من أول عنوان محفوظ (بدون قائمة اختيار) ── */
@@ -82,7 +91,7 @@ export default function Checkout() {
       .then((list) => {
         const first = list[0]
         if (first) {
-          setDetail((cur) => cur.trim() || formatAddress(first))
+          if (!form.getValues('detail').trim()) form.setValue('detail', formatAddress(first))
           if (CITIES.includes(first.city)) setCity(first.city)
         }
       })
@@ -135,19 +144,7 @@ export default function Checkout() {
     setError(null)
 
     // كل الحقول مع بعض: بتظهر كل الأخطاء مرة وحدة تحت حقولها، والتركيز على أول حقل خاطئ
-    const fe: { fullName?: string; phone?: string; detail?: string } = {}
-    if (fullName.trim().length < 2) fe.fullName = t('اكتب اسمك الكامل.', 'Enter your full name.')
-    if (phone.replace(/\D/g, '').length < 7) fe.phone = t('اكتب رقم موبايل صحيح.', 'Enter a valid phone number.')
-    // العنوان العام مطلوب بس للألعاب اللي ما إلها عنوان خاص بالسلة
-    if (groups.some((g) => !g.address) && detail.trim().length < 3)
-      fe.detail = t('اكتب العنوان التفصيلي (3 أحرف على الأقل).', 'Enter the detailed address (at least 3 characters).')
-    setFieldErrors(fe)
-    const firstBad = (['fullName', 'phone', 'detail'] as const).find((k) => fe[k])
-    if (firstBad) {
-      const ids = { fullName: 'co-fullname', phone: 'co-phone', detail: 'co-detail' }
-      document.getElementById(ids[firstBad])?.focus()
-      return
-    }
+    if (!(await form.trigger(undefined, { shouldFocus: true }))) return
 
     const rental = { items: groups.filter((g) => g.mode === 'RENTAL').flatMap((g) => g.items) }
     const bad = rental.items.find((i) => i.days < 1 || i.days > MAX_RENTAL_DAYS)
@@ -338,17 +335,13 @@ export default function Checkout() {
             </div>
 
             <div className="co-form">
-              <label className="co-field">
-                <span>{t('الاسم الكامل *', 'Full name *')}</span>
-                <input id="co-fullname" type="text" value={fullName} onChange={(e) => { setFullName(e.target.value); clearFieldError('fullName') }} maxLength={80} autoComplete="name" aria-invalid={fieldErrors.fullName ? true : undefined} aria-describedby={fieldErrors.fullName ? 'co-fullname-err' : undefined} />
-                {fieldErrors.fullName && <small id="co-fullname-err" className="co-field-error" role="alert">{fieldErrors.fullName}</small>}
-              </label>
+              <Field className="co-field" errorClassName="co-field-error" label={t('الاسم الكامل *', 'Full name *')} error={fieldErrors.fullName?.message}>
+                {(c) => <input type="text" {...c} {...form.register('fullName', { onChange: () => form.clearErrors('fullName') })} maxLength={80} autoComplete="name" />}
+              </Field>
 
-              <label className="co-field">
-                <span>{t('رقم الموبايل *', 'Mobile number *')}</span>
-                <input id="co-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); clearFieldError('phone') }} maxLength={20} autoComplete="tel" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby={fieldErrors.phone ? 'co-phone-err' : undefined} />
-                {fieldErrors.phone && <small id="co-phone-err" className="co-field-error" role="alert">{fieldErrors.phone}</small>}
-              </label>
+              <Field className="co-field" errorClassName="co-field-error" label={t('رقم الموبايل *', 'Mobile number *')} error={fieldErrors.phone?.message}>
+                {(c) => <input type="tel" inputMode="tel" {...c} {...form.register('phone', { onChange: () => form.clearErrors('phone') })} maxLength={20} autoComplete="tel" />}
+              </Field>
 
               <div className="co-form-row">
                 <div className="co-field">
@@ -362,11 +355,9 @@ export default function Checkout() {
                   />
                 </div>
 
-                <label className="co-field">
-                  <span>{t('العنوان التفصيلي *', 'Detailed address *')}</span>
-                  <input id="co-detail" type="text" value={detail} onChange={(e) => { setDetail(e.target.value); clearFieldError('detail') }} maxLength={300} autoComplete="street-address" placeholder={t('مثال: المزة، بناء 12، طابق 3', 'e.g. Mazzeh, Building 12, Floor 3')} aria-invalid={fieldErrors.detail ? true : undefined} aria-describedby={fieldErrors.detail ? 'co-detail-err' : undefined} />
-                  {fieldErrors.detail && <small id="co-detail-err" className="co-field-error" role="alert">{fieldErrors.detail}</small>}
-                </label>
+                <Field className="co-field" errorClassName="co-field-error" label={t('العنوان التفصيلي *', 'Detailed address *')} error={fieldErrors.detail?.message}>
+                  {(c) => <input type="text" {...c} {...form.register('detail', { onChange: () => form.clearErrors('detail') })} maxLength={300} autoComplete="street-address" placeholder={t('مثال: المزة، بناء 12، طابق 3', 'e.g. Mazzeh, Building 12, Floor 3')} />}
+                </Field>
               </div>
 
               <label className="co-field co-field--full">

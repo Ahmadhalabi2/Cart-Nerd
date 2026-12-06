@@ -1,3 +1,4 @@
+import { shrinkImages } from './imageResize'
 // ══════════════════════════════════════════════════════════════════════
 // Backend API - Frontend متصل بالـ Backend الحقيقي
 // ══════════════════════════════════════════════════════════════════════
@@ -69,12 +70,12 @@ export const gamesApi = {
   /**
    * إنشاء لعبة مع صورها
    */
-  create: (input: GameInput, files: File[], primaryIndex: number) => {
+  create: async (input: GameInput, files: File[], primaryIndex: number) => {
     const formData = new FormData()
     Object.entries(input).forEach(([key, value]) => {
       if (value !== undefined && value !== null) formData.append(key, String(value))
     })
-    files.forEach((file) => formData.append('files', file))
+    ;(await shrinkImages(files)).forEach((file) => formData.append('files', file))
     formData.append('primary_index', String(primaryIndex))
     return api.postForm('/admin/games', formData)
   },
@@ -84,9 +85,9 @@ export const gamesApi = {
   /** استرجاع لعبة محذوفة */
   restore: (id: number) => api.post(`/admin/games/${id}/restore`),
   /** رفع صور إضافية */
-  addMedia: (id: number, files: File[], primaryIndex?: number) => {
+  addMedia: async (id: number, files: File[], primaryIndex?: number) => {
     const formData = new FormData()
-    files.forEach((file) => formData.append('files', file))
+    ;(await shrinkImages(files)).forEach((file) => formData.append('files', file))
     if (primaryIndex !== undefined) formData.append('primary_index', String(primaryIndex))
     return api.postForm(`/admin/games/${id}/media`, formData)
   },
@@ -114,9 +115,9 @@ export const adminCafesApi = {
   },
   update: (id: number, input: Partial<CafeInput>) => api.patch(`/cafes/${id}`, input),
   remove: (id: number) => api.patch(`/cafes/${id}/deactivate`),
-  addMedia: (id: number, files: File[], primaryIndex?: number) => {
+  addMedia: async (id: number, files: File[], primaryIndex?: number) => {
     const formData = new FormData()
-    files.forEach((file) => formData.append('files', file))
+    ;(await shrinkImages(files)).forEach((file) => formData.append('files', file))
     if (primaryIndex !== undefined) formData.append('primary_index', String(primaryIndex))
     return api.postForm(`/cafes/${id}/media`, formData)
   },

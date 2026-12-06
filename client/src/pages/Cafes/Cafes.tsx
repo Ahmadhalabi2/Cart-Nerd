@@ -122,7 +122,7 @@ function CafeCard({ cafe }: { cafe: CafeListItem }) {
       {/* ── صورة ── */}
       <Link to={`/cafes/${cafe.id}`} className="cafe-card-img-wrap" tabIndex={-1} aria-hidden="true">
         {cafe.primary_image_url
-          ? <img src={cafe.primary_image_url} alt={cafe.name} loading="lazy" />
+          ? <img src={cafe.primary_image_url} alt={cafe.name} width={400} height={300} loading="lazy" decoding="async" />
           : <div className="cafe-card-img-placeholder"><Coffee size={42} /></div>
         }
         {/* التقييم بيظهر بس إذا السيرفر بعت رقم حقيقي */}

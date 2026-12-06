@@ -31,7 +31,7 @@ export default function GameProductCard({ game, categoryName, rating, badge, ext
     <>
       <article className={`game-product-card ${className}`}>
         <div className="game-product-image">
-          <img src={gameImage(game.primary_image_url)} alt={game.name} loading="lazy" />
+          <img src={gameImage(game.primary_image_url)} alt={game.name} width={400} height={300} loading="lazy" decoding="async" />
 
           <span className={`game-product-tag ${state.available ? '' : 'is-unavailable'}`}>{state.label}</span>
 

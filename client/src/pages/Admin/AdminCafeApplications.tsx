@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { usePreferences } from '../../context/PreferencesContext'
 import { adminCafeApplicationsApi } from '../../lib/endpoints'
 import { usePageMeta } from '../../lib/usePageMeta'
+import { errorMessage } from '../../lib/api'
 import { Check, X, Clock, MapPin, Phone, User, WarningCircle } from '@phosphor-icons/react'
 import './AdminCafeApplications.css'
 import { formatDate } from '../../lib/format'
@@ -56,8 +57,8 @@ export default function AdminCafeApplications() {
       setProcessingId(id)
       await adminCafeApplicationsApi.approve(id)
       await loadApplications()
-    } catch (err: any) {
-      alert(err.message || t('فشل قبول الطلب', 'Failed to approve'))
+    } catch (err) {
+      alert(errorMessage(err) || t('فشل قبول الطلب', 'Failed to approve'))
     } finally {
       setProcessingId(null)
     }
@@ -71,8 +72,8 @@ export default function AdminCafeApplications() {
       setProcessingId(id)
       await adminCafeApplicationsApi.reject(id, reason || undefined)
       await loadApplications()
-    } catch (err: any) {
-      alert(err.message || t('فشل رفض الطلب', 'Failed to reject'))
+    } catch (err) {
+      alert(errorMessage(err) || t('فشل رفض الطلب', 'Failed to reject'))
     } finally {
       setProcessingId(null)
     }

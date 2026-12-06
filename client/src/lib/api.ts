@@ -117,7 +117,9 @@ export function errorMessage(err: unknown): string {
 
 const BASE_URL = '/api/v1'
 
-async function request(path: string, options: RequestInit = {}): Promise<any> {
+/* T افتراضيها any حتى ما نكسر الاستدعاءات القديمة؛ الاستدعاءات الجديدة بتمرّر النوع: api.get<Order[]>('/orders') */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function request<T = any>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${BASE_URL}${path}`
   
   const response = await fetch(url, {
@@ -171,7 +173,7 @@ async function request(path: string, options: RequestInit = {}): Promise<any> {
     
     // If data is null, return null
     if (payload === null) {
-      return null
+      return null as T
     }
     
     // Otherwise return the data object as-is (e.g., Order with items property)
@@ -182,36 +184,36 @@ async function request(path: string, options: RequestInit = {}): Promise<any> {
 }
 
 export const api = {
-  async get(path: string, options?: RequestInit) {
-    return request(path, { ...options, method: 'GET' })
+  async get<T = any>(path: string, options?: RequestInit) {
+    return request<T>(path, { ...options, method: 'GET' })
   },
 
-  async post(path: string, body?: any, options?: RequestInit) {
-    return request(path, {
+  async post<T = any>(path: string, body?: unknown, options?: RequestInit) {
+    return request<T>(path, {
       ...options,
       method: 'POST',
       body: body ? JSON.stringify(body) : undefined,
     })
   },
 
-  async patch(path: string, body?: any, options?: RequestInit) {
-    return request(path, {
+  async patch<T = any>(path: string, body?: unknown, options?: RequestInit) {
+    return request<T>(path, {
       ...options,
       method: 'PATCH',
       body: body ? JSON.stringify(body) : undefined,
     })
   },
 
-  async put(path: string, body?: any, options?: RequestInit) {
-    return request(path, {
+  async put<T = any>(path: string, body?: unknown, options?: RequestInit) {
+    return request<T>(path, {
       ...options,
       method: 'PUT',
       body: body ? JSON.stringify(body) : undefined,
     })
   },
 
-  async del(path: string, options?: RequestInit) {
-    return request(path, { ...options, method: 'DELETE' })
+  async del<T = any>(path: string, options?: RequestInit) {
+    return request<T>(path, { ...options, method: 'DELETE' })
   },
 
   // For multipart/form-data (file uploads)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePreferences } from '../../context/PreferencesContext'
+import { errorMessage } from '../../lib/api'
 import { adminCafeApplicationsApi, adminStatisticsApi, type StatsPeriod } from '../../lib/endpoints'
 import { loadDashboard as loadOrdersDashboard } from './dashboardData'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -115,8 +116,8 @@ export default function AdminDashboard() {
         overdue_rentals: d.overdue.length,
         pending_cafe_applications: appItems.length,
       })
-    } catch (err: any) {
-      setError(err.message || t('فشل تحميل البيانات', 'Failed to load data'))
+    } catch (err) {
+      setError(errorMessage(err) || t('فشل تحميل البيانات', 'Failed to load data'))
     } finally {
       setLoading(false)
     }

@@ -75,7 +75,7 @@ export default function CafesCarousel({ items, autoplayDelay = 4500 }: Props) {
                 onClick={(e) => !isActive && e.preventDefault()}
               >
                 {cafe.primary_image_url ? (
-                  <img src={cafe.primary_image_url} alt={cafe.name} />
+                  <img width={400} height={300} src={cafe.primary_image_url} alt={cafe.name} />
                 ) : (
                   <div className="cc-img-placeholder">
                     <Coffee size={42} />

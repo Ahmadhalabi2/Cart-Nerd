@@ -178,7 +178,7 @@ function GameCard({ game, isSelected, isDisabled, onToggle }: {
       {/* صورة */}
       <div className="sg-img-wrap">
         {game.primary_image_url
-          ? <img src={game.primary_image_url} alt={game.name} loading="lazy" />
+          ? <img width={400} height={300} src={game.primary_image_url} alt={game.name} loading="lazy" />
           : null}
         <span className="sg-available">{t('متاحة', 'Available')}</span>
         {game.rating > 0 && <span className="sg-rating"><Star size={11} weight="fill" /> {game.rating}</span>}

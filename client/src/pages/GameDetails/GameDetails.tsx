@@ -269,7 +269,7 @@ export default function GameDetails({
                     aria-pressed={i === activeImage}
                     onClick={() => setActiveImage(i)}
                   >
-                    <img src={img.src} alt="" loading="lazy" decoding="async" />
+                    <img width={200} height={150} src={img.src} alt="" loading="lazy" decoding="async" />
                   </button>
                 ))}
               </div>

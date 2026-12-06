@@ -131,7 +131,7 @@ export default function AdminCafeApplications() {
             <article key={app.id} className="application-card">
               {app.image_url && (
                 <div className="application-image">
-                  <img src={app.image_url} alt={app.cafe_name} loading="lazy" />
+                  <img width={400} height={300} src={app.image_url} alt={app.cafe_name} loading="lazy" />
                 </div>
               )}
               

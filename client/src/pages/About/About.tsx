@@ -145,7 +145,7 @@ export default function About() {
           {characters.map((c) => (
             <article key={c.name} className="about-character-card">
               <div className="about-character-img">
-                <img src={c.img} alt={c.alt} loading="lazy" />
+                <img width={600} height={400} src={c.img} alt={c.alt} loading="lazy" />
               </div>
               <div className="about-character-info">
                 <h3>{c.name}</h3>
@@ -189,13 +189,13 @@ export default function About() {
 
         <div className="about-team-gallery">
           <figure className="about-team-photo">
-            <img src={team2Img} alt={t('كريم وريم مع الفريق', 'Kareem and Reem with the team')} loading="lazy" />
+            <img width={800} height={600} src={team2Img} alt={t('كريم وريم مع الفريق', 'Kareem and Reem with the team')} loading="lazy" />
           </figure>
           <figure className="about-team-photo">
-            <img src={team4Img} alt={t('جلسة لعب', 'Gaming session')} loading="lazy" />
+            <img width={800} height={600} src={team4Img} alt={t('جلسة لعب', 'Gaming session')} loading="lazy" />
           </figure>
           <figure className="about-team-photo">
-            <img src={team3Img} alt={t('اجتماع الفريق', 'Team meeting')} loading="lazy" />
+            <img width={800} height={600} src={team3Img} alt={t('اجتماع الفريق', 'Team meeting')} loading="lazy" />
           </figure>
         </div>
       </section>

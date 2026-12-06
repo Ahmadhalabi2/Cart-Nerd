@@ -118,7 +118,7 @@ export default function AdminGames() {
                   <tr key={g.id}>
                     <td className="ui-td-main">
                       <span className="agm-game">
-                        <img src={gameImage(g.primary_image_url)} alt="" loading="lazy" />
+                        <img width={80} height={80} src={gameImage(g.primary_image_url)} alt="" loading="lazy" />
                         <span>
                           <b>{g.name}</b>
                           <small>#{g.id}</small>

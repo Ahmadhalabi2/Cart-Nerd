@@ -104,10 +104,10 @@ export default function GamesCarousel({ items, autoplayDelay = 4000, onRent, onB
                 {/* صورة الكرت النشط بتفتح صفحة اللعبة (الكروت الجانبية بتنقل الكاروسيل بس) */}
                 {item.id && isActive ? (
                   <Link to={`/games/${item.id}`} className="gc-art-link" aria-label={t(`تفاصيل ${item.title}`, `${item.title} details`)} tabIndex={-1}>
-                    {item.image ? <img src={item.image} className="gc-art-img" alt="" /> : <span className="gc-emoji">{item.icon}</span>}
+                    {item.image ? <img width={400} height={300} src={item.image} className="gc-art-img" alt="" /> : <span className="gc-emoji">{item.icon}</span>}
                   </Link>
                 ) : item.image ? (
-                  <img src={item.image} className="gc-art-img" alt={item.title} />
+                  <img width={400} height={300} src={item.image} className="gc-art-img" alt={item.title} />
                 ) : (
                   <span className="gc-emoji">{item.icon}</span>
                 )}

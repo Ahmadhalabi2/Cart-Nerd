@@ -99,7 +99,7 @@ export default function CafeDetails() {
                 <div className="cd-games-grid">
                   {cafe.games.map((g) => (
                     <Link key={g.id} to={`/games/${g.id}`} className="cd-game-item">
-                      <img src={gameImage(g.primary_image_url)} alt={g.name} loading="lazy" />
+                      <img width={400} height={300} src={gameImage(g.primary_image_url)} alt={g.name} loading="lazy" />
                       <div className="cd-game-info">
                         <span className="cd-game-name">{g.name}</span>
                         <span className="cd-game-players">{shelfPlayers(g)}</span>

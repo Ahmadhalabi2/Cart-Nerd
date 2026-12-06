@@ -114,7 +114,7 @@ export default function Cart() {
                     <div key={item.key} className={`cart-mini-item ${isRental ? 'is-rental' : 'is-purchase'}`}>
                       <div className="cart-mini-item-top">
                         <div className={`cart-mini-item-icon${item.image ? ' has-img' : ''}`}>
-                          {item.image ? <img src={item.image} alt="" loading="lazy" /> : '🏝️'}
+                          {item.image ? <img width={80} height={80} src={item.image} alt="" loading="lazy" /> : '🏝️'}
                         </div>
                         <div className="cart-mini-item-info">
                           <h3>{item.name}</h3>

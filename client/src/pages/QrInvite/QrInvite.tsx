@@ -267,7 +267,7 @@ export default function QrInvite() {
                   <Link to={`/games/${g.id}`} className="qr-card" key={g.id}>
                     <div className="qr-cover">
                       {g.primary_image_url && (
-                        <img src={g.primary_image_url} alt="" loading="lazy" decoding="async" />
+                        <img width={400} height={300} src={g.primary_image_url} alt="" loading="lazy" decoding="async" />
                       )}
                     </div>
                     {/* الاسم عربي دايماً: bdi لحتى ما تنقلب «!» بالإنجليزي */}

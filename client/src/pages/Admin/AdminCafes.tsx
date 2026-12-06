@@ -139,7 +139,7 @@ export default function AdminCafes() {
                       <span className="acf-cafe">
                         <span className="acf-cafe-img">
                           {cafe.primary_image_url
-                            ? <img src={cafe.primary_image_url} alt="" loading="lazy" />
+                            ? <img width={80} height={80} src={cafe.primary_image_url} alt="" loading="lazy" />
                             : <Storefront size={22} />}
                         </span>
                         <span>

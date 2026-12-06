@@ -664,3 +664,50 @@
 .cart-mini-item .cart-address-input::placeholder { color: var(--muted); font-weight: var(--fw-medium); }
 .cart-mini-item .cart-address-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.15); }
 .cart-mini-item .cart-address-input[aria-invalid='true'] { border-color: var(--danger-solid, #c0392b); }
+
+/* ══════ شريط المتابعة الثابت (جوال/تابلت) ══════ */
+.cart-sticky-bar { display: none; }
+
+@media (max-width: 1024px) {
+  /* الزر داخل الملخص (فوق) بيتخبّى: الزر الثابت تحت بدالو */
+  .cart-btn-checkout--card { display: none; }
+
+  .cart-sticky-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 10px var(--space-4) calc(10px + env(safe-area-inset-bottom, 0px));
+    /* مسافة جانبية من جهة زر المساعد العائم حتى ما يغطي زر المتابعة */
+    padding-inline-end: 96px;
+    border-top: 1.5px solid var(--cart-border, rgba(246, 185, 77, 0.38));
+    background: var(--cart-card, #1b1a40);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .cart-sticky-total {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    color: var(--cart-muted, #a9a7c4);
+    font-size: var(--fs-xs);
+  }
+  .cart-sticky-total strong {
+    color: var(--cart-gold, #f6b94d);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-black);
+    white-space: nowrap;
+  }
+  .cart-btn-checkout--bar {
+    flex: 1;
+    width: auto;
+    height: 48px;
+    min-width: 0;
+  }
+  /* المحتوى ما بيتغطى بالشريط */
+  main.cart-page-wrapper { padding-bottom: calc(var(--space-6) + 96px); }
+}
+[data-theme='light'] .cart-sticky-bar { background: #ffffff; }
+[data-theme='light'] .cart-sticky-total strong { color: #1f2937; }

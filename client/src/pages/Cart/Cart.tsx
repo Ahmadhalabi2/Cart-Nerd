@@ -70,6 +70,25 @@ export default function Cart() {
   const shipping = SHIPPING_FEE
   const grandTotal = purchaseTotal + rentalTotal + shipping
 
+  /* المتابعة للدفع: إذا ناقص عنوان أو تاريخ، منسكرول للحقل الناقص ومنركّز عليه حتى يعرف الزبون شو يعبّي */
+  const goCheckout = () => {
+    const bad = items.find((i) => (i.address || '').trim().length < 3 || (i.mode === 'RENTAL' && !i.deliveryDate))
+    if (bad) {
+      const missingAddress = (bad.address || '').trim().length < 3
+      notify(
+        missingAddress
+          ? t(`اكتب عنوان التوصيل لـ «${bad.name}».`, `Enter the delivery address for "${bad.name}".`)
+          : t(`اختر تاريخ التوصيل لـ «${bad.name}».`, `Choose a delivery date for "${bad.name}".`),
+        'error',
+      )
+      const el = document.getElementById(missingAddress ? `cart-addr-${bad.key}` : `cart-date-${bad.key}`)
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      window.setTimeout(() => el?.focus({ preventScroll: true }), 350)
+      return
+    }
+    navigate('/checkout')
+  }
+
   return (
     <main className="cart-page-wrapper">
       <header className="cart-page-head">
@@ -162,6 +181,7 @@ export default function Cart() {
                           <div className="cart-mini-field">
                             <span className="cart-mini-label">📅 {t('تاريخ التوصيل:', 'Delivery date:')}</span>
                             <DatePicker
+                              id={`cart-date-${item.key}`}
                               value={item.deliveryDate || ''}
                               onChange={(date) => update(item.key, { deliveryDate: date })}
                               min={plusDays(0)}
@@ -192,6 +212,7 @@ export default function Cart() {
                       <div className="cart-mini-item-address">
                         <span className="cart-mini-label">📍 {t('عنوان التوصيل:', 'Delivery address:')}</span>
                         <input
+                          id={`cart-addr-${item.key}`}
                           type="text"
                           className="cart-address-input"
                           value={item.address || ''}
@@ -262,23 +283,7 @@ export default function Cart() {
             </p>
           ) : (
             <>
-              <button
-                type="button"
-                className="cart-btn-checkout"
-                onClick={() => {
-                  const bad = items.find((i) => (i.address || '').trim().length < 3 || (i.mode === 'RENTAL' && !i.deliveryDate))
-                  if (bad) {
-                    notify(
-                      (bad.address || '').trim().length < 3
-                        ? t(`اكتب عنوان التوصيل لـ «${bad.name}».`, `Enter the delivery address for "${bad.name}".`)
-                        : t(`اختر تاريخ التوصيل لـ «${bad.name}».`, `Choose a delivery date for "${bad.name}".`),
-                      'error',
-                    )
-                    return
-                  }
-                  navigate('/checkout')
-                }}
-              >
+              <button type="button" className="cart-btn-checkout cart-btn-checkout--card" onClick={goCheckout}>
                 ← {t('المتابعة لإتمام الدفع', 'Continue to checkout')}
               </button>
               <button type="button" className="cart-btn-continue" onClick={() => navigate('/games')}>
@@ -288,6 +293,19 @@ export default function Cart() {
           )}
         </aside>
       </div>
+
+      {/* شريط ثابت تحت (جوال/تابلت): الإجمالي وزر المتابعة دايماً ظاهرين */}
+      {!isAdmin && (
+        <div className="cart-sticky-bar">
+          <div className="cart-sticky-total">
+            <span>{t('الإجمالي التقديري', 'Estimated total')}</span>
+            <strong>{formatPrice(grandTotal)}</strong>
+          </div>
+          <button type="button" className="cart-btn-checkout cart-btn-checkout--bar" onClick={goCheckout}>
+            ← {t('المتابعة لإتمام الدفع', 'Continue to checkout')}
+          </button>
+        </div>
+      )}
     </main>
   )
 }

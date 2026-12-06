@@ -62,7 +62,7 @@ export default function Auth() {
         navigate(next, { replace: true })
       } else {
         notify(t('بعتنالك كود تأكيد على إيميلك.', 'We sent a verification code to your email.'))
-        navigate(`/verify?email=${encodeURIComponent(email)}`, { replace: true })
+        navigate(`/verify?email=${encodeURIComponent(email)}${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`, { replace: true })
       }
     } catch (err) {
       setRegFormError(errorMessage(err))
@@ -92,7 +92,7 @@ export default function Auth() {
       if (err instanceof ApiError && err.status === 403 &&
           (err.code === 'EMAIL_NOT_VERIFIED' || /verification required/i.test(err.raw ?? ''))) {
         const email = loginEmail.trim().toLowerCase()
-        navigate(`/verify?email=${encodeURIComponent(email)}&resend=1`, { replace: true })
+        navigate(`/verify?email=${encodeURIComponent(email)}&resend=1${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`, { replace: true })
         return
       }
       setLoginError(errorMessage(err))

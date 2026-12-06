@@ -7,6 +7,8 @@ import { errorMessage } from '../../lib/api'
 import { authApi } from '../../lib/endpoints'
 import { usePageMeta } from '../../lib/usePageMeta'
 import { usePreferences } from '../../context/PreferencesContext'
+import { useAuth } from '../../context/AuthContext'
+import { safeNext } from './Login'
 import './VerifyOtp.css'
 
 const RESEND_COOLDOWN = 60
@@ -18,6 +20,8 @@ export default function VerifyOtp() {
   const [params] = useSearchParams()
   const { notify } = useToast()
   const navigate = useNavigate()
+  const { refresh } = useAuth()
+  const next = safeNext(params.get('next'))
 
   const [email, setEmail]       = useState(params.get('email') ?? '')
   const [editingEmail, setEditingEmail] = useState(false)
@@ -100,8 +104,16 @@ export default function VerifyOtp() {
     try {
       const normalized = email.trim().toLowerCase()
       await authApi.verifyOtp(normalized, otp)
-      notify(t('تم تأكيد إيميلك ✅ سجّل دخولك هلأ.', 'Email verified ✅ You can log in now.'))
-      navigate(`/auth?tab=login&email=${encodeURIComponent(normalized)}`, { replace: true })
+      // السيرفر بيفتح الجلسة عند التأكيد (verify-otp): منحمّل المستخدم وبنكمّل على طول بدون تسجيل دخول تاني
+      const me = await refresh()
+      if (me) {
+        notify(t('تم تأكيد إيميلك، أهلاً فيك! 🎉', 'Email verified — welcome! 🎉'))
+        navigate(me.role === 'ADMIN' && !params.get('next') ? '/admin' : next, { replace: true })
+      } else {
+        // ما انفتحت جلسة (سلوك قديم بالسيرفر): نرجع لتسجيل الدخول متل قبل
+        notify(t('تم تأكيد إيميلك ✅ سجّل دخولك هلأ.', 'Email verified ✅ You can log in now.'))
+        navigate(`/auth?tab=login&email=${encodeURIComponent(normalized)}${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`, { replace: true })
+      }
     } catch (err) {
       setError(errorMessage(err))
       setDigits(Array(DIGITS).fill(''))

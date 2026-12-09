@@ -575,7 +575,7 @@ export default function Home() {
           <StepsJourney steps={steps} />
 
           <div className="section-more">
-            <Link to="/about">
+            <Link to="/how-it-works">
               {t('كيف بتشتغل كرت ونرد بالتفصيل', 'How Kart W Nard works, in detail')}
               <ArrowLeft size={15} aria-hidden="true" className="dir-flip" />
             </Link>

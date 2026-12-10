@@ -97,12 +97,19 @@ export default function AddToCartPopup({ game, mode, onClose }: Props) {
     addressesApi.list(ctrl.signal).then((list: Address[]) => { if (!ctrl.signal.aborted) setSaved(list) }).catch(() => undefined)
     return () => ctrl.abort()
   }, [user, isAdmin])
-  // الموافقة على السياسة: الزبون لازم يكبسها بكل مرة (إيجار أو شراء)، ما بتنحفظ ولا بتنعبّى لحالها
-  const [agreed, setAgreed] = useState(false)
-  useEffect(() => {
-    // تنظيف القيمة المحفوظة من النسخة القديمة حتى ما ترجع تظهر مكبوسة
-    try { ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE'].forEach((k) => localStorage.removeItem(k)) } catch { /* تخزين ممنوع */ }
-  }, [])
+  // الموافقة على السياسة: الزبون بيكبسها مرة وحدة، وبتنحفظ على الجهاز للإيجار والشراء (قرار عيشات، 10 كانون الأول)
+  // إذا شالها، بتنمسح وبيرجع يُطلب منه يكبسها
+  const AGREE_KEYS = ['kart-agreed', 'kart-agreed:RENTAL', 'kart-agreed:PURCHASE']
+  const [agreed, setAgreedState] = useState(() => {
+    try { return AGREE_KEYS.some((k) => localStorage.getItem(k) === '1') } catch { return false }
+  })
+  const setAgreed = (v: boolean) => {
+    setAgreedState(v)
+    try {
+      if (v) localStorage.setItem('kart-agreed', '1')
+      else AGREE_KEYS.forEach((k) => localStorage.removeItem(k))
+    } catch { /* تخزين ممنوع */ }
+  }
   
   const backdropRef = useRef<HTMLDivElement>(null)
 
